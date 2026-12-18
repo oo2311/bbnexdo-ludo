@@ -191,16 +191,16 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .base{position:absolute;width:40%;height:40%;z-index:2}
 .base .panel{position:absolute;left:11.5%;top:11.5%;width:77%;height:77%;border-radius:10%;background:#ffffff;
   background-image:radial-gradient(#e3eef5 1.6px,transparent 1.7px);background-size:16px 16px;
-  box-shadow:0 4px 0 rgba(23,50,74,.22),inset 0 0 0 3.5px var(--c,#bfe6f7)}
+  box-shadow:0 4px 0 rgba(23,50,74,.22),inset 0 0 0 3.5px var(--cd,var(--c,#bfe6f7))}
 .base .spot{position:absolute;width:26.5%;height:26.5%;border-radius:50%;transform:translate(-50%,-50%);
   background:radial-gradient(circle at 38% 30%,rgba(255,255,255,.55),transparent 55%),var(--c);
   box-shadow:inset 0 0 0 3px rgba(255,255,255,.7),inset 0 -4px 0 rgba(0,0,0,.12),0 2px 4px rgba(23,50,74,.22)}
-.base .bname{position:absolute;bottom:1.2%;font-size:clamp(8px,2.2vw,11.5px);font-weight:800;color:var(--c);letter-spacing:.3px;z-index:3}
+.base .bname{position:absolute;bottom:1.2%;font-size:clamp(8px,2.2vw,11.5px);font-weight:800;color:var(--cd,var(--c));letter-spacing:.3px;z-index:3}
 .base .bname{left:0;right:0;text-align:center}
 .base.name-r .bname{text-align:right;padding-right:6%}
 .base.name-l .bname{text-align:left;padding-left:6%}
-.base.empty .panel{box-shadow:0 4px 0 rgba(23,50,74,.14),inset 0 0 0 3.5px #d9ecf7;background-color:#f4fbff}
-.base .emptyhouse{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;opacity:.85}
+.base.empty .panel{box-shadow:0 4px 0 rgba(23,50,74,.14),inset 0 0 0 3.5px var(--cd,#d9ecf7);background-color:#ffffff}
+.base .emptyhouse{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;opacity:.75}
 .base .emptyhouse svg{width:38%;height:auto}
 /* small full-body figure standing outside the board, by its own corner */
 .basefig{position:absolute;width:11.5%;height:16%;z-index:8;pointer-events:none}
@@ -291,14 +291,52 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 /* controls */
 .controls{display:flex;align-items:center;gap:11px;margin-top:0;background:rgba(255,255,255,.94);border-radius:20px;
   padding:7px 12px;box-shadow:0 5px 0 rgba(13,110,160,.35),0 14px 24px rgba(8,80,120,.25);position:relative;z-index:3}
-.dice-scene{width:47px;height:47px;perspective:420px;flex:none}
+.dice-scene{--dsize:47px;width:var(--dsize);height:var(--dsize);perspective:420px;flex:none}
 .dice{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform var(--diceT) cubic-bezier(.2,.8,.3,1.15)}
-.face{position:absolute;inset:0;background:linear-gradient(145deg,#fff,#e6f3fa);border-radius:13px;
+.face{position:absolute;inset:0;background:linear-gradient(145deg,#fff,#e6f3fa);border-radius:23%;
   box-shadow:inset 0 0 0 2px #cfe9f6,inset 0 -6px 0 rgba(20,90,130,.08);
-  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:9px}
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:19%}
 .face b{border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a7d94,#17324a);align-self:center;justify-self:center;width:82%;height:82%;visibility:hidden}
 .face b.on{visibility:visible}
 .face.f1 b.on{background:radial-gradient(circle at 35% 30%,#ff8fab,#e83e63)}
+/* center dice: while rolling, the dice flies to the middle of the board,
+   tumbles big over the center house, settles showing the value, then
+   shrinks back down to the dice bar. pointer-events:none throughout, and
+   it is gone before pieces become tappable. */
+.controls .dice-scene{transition:opacity .2s ease,transform .2s ease}
+.controls .dice-scene.away{opacity:.16;transform:scale(.8) rotate(-8deg)}
+.controls .dice-scene.back{animation:diceBack .38s cubic-bezier(.2,1.6,.4,1)}
+@keyframes diceBack{0%{transform:scale(.7)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
+.centerdice{position:absolute;left:50%;top:50%;z-index:40;pointer-events:none;
+  width:calc(clamp(82px,22vw,126px)*1.55);
+  display:flex;flex-direction:column;align-items:center;gap:9px;
+  opacity:0;visibility:hidden;transform:translate(-50%,-56%) scale(.35);
+  transition:opacity .18s ease,transform calc(var(--diceT)*.45) cubic-bezier(.2,1.4,.4,1),visibility 0s linear .3s}
+.centerdice.show{opacity:1;visibility:visible;transform:translate(-50%,-56%) scale(1);
+  transition:opacity .14s ease,transform calc(var(--diceT)*.5) cubic-bezier(.2,1.5,.4,1)}
+.centerdice.leaving{opacity:0;transform:translate(-50%,34%) scale(.3);
+  transition:opacity calc(var(--diceT)*.42) ease,transform calc(var(--diceT)*.5) ease-in,visibility 0s linear .3s}
+.centerdice .cd-halo{position:absolute;left:50%;top:42%;width:98%;aspect-ratio:1;transform:translate(-50%,-50%);
+  border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.94) 0 50%,rgba(255,255,255,.55) 67%,rgba(255,255,255,0) 72%)}
+.centerdice .cd-ring{position:absolute;left:50%;top:42%;width:86%;aspect-ratio:1;transform:translate(-50%,-50%);
+  border-radius:50%;border:3px dashed var(--cdc,#1ca9e1);opacity:.75;pointer-events:none;
+  animation:cdSpin 7s linear infinite}
+@keyframes cdSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.centerdice .cd-scene{--dsize:clamp(82px,22vw,126px);perspective:640px;position:relative;z-index:1;
+  filter:drop-shadow(0 15px 14px rgba(6,50,80,.35))}
+.centerdice .cd-scene .dice{transition:transform calc(var(--diceT)*1.18) cubic-bezier(.2,.8,.3,1.12)}
+.centerdice.rolling .cd-scene{animation:cdTumble calc(var(--diceT)*1.18) ease-in-out}
+@keyframes cdTumble{0%{transform:translateY(0) rotate(-4deg)}25%{transform:translate(-5%,-10%) rotate(6deg)}
+  50%{transform:translate(5%,3%) rotate(-7deg)}75%{transform:translate(-4%,-7%) rotate(5deg)}100%{transform:translateY(0) rotate(0)}}
+.centerdice.settled .cd-scene{animation:cdPop calc(var(--diceT)*.75) cubic-bezier(.2,1.6,.4,1)}
+@keyframes cdPop{0%{transform:scale(1)}40%{transform:scale(1.15) translateY(-4%)}100%{transform:scale(1)}}
+.centerdice .cd-label{position:relative;z-index:1;background:var(--cdc,#1ca9e1);color:#fff;font-weight:800;
+  font-size:clamp(12.5px,3.6vw,15px);line-height:1.25;padding:5px 14px;border-radius:999px;white-space:nowrap;
+  box-shadow:0 3px 0 rgba(23,50,74,.28),0 8px 16px rgba(8,80,120,.3)}
+@media(prefers-reduced-motion:reduce){
+  .centerdice .cd-ring,.centerdice.rolling .cd-scene,.centerdice.settled .cd-scene,.controls .dice-scene.back{animation:none}
+}
 .ctl-text{flex:1;min-width:0}
 .ctl-text b{font-size:15px;display:block;line-height:1.3}
 .ctl-text span{font-size:12px;color:#6b8598;font-weight:700;line-height:1.45;display:block}
@@ -395,6 +433,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       <div class="board" id="board">
         <div id="boardCells"></div>
         <div id="pieces"></div>
+        <div class="centerdice" id="centerDice" aria-hidden="true">
+          <div class="cd-halo"></div><div class="cd-ring"></div>
+          <div class="dice-scene cd-scene"><div class="dice" id="diceBig"></div></div>
+          <div class="cd-label" id="cdLabel"></div>
+        </div>
       </div>
     </div>
 
@@ -439,7 +482,8 @@ function sparkSVG(color,size){
   return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'" aria-hidden="true"><path d="M50 2 C55 34 66 45 98 50 C66 55 55 66 50 98 C45 66 34 55 2 50 C34 45 45 34 50 2Z" fill="'+color+'"/></svg>';
 }
 function starSVG(){
-  return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 L62 38 L96 39 L69 60 L79 94 L50 73 L21 94 L31 60 L4 39 L38 38Z" fill="#ffb52e" stroke="#e08e00" stroke-width="4" stroke-linejoin="round"/></svg>';
+  /* white star, so safe cells add no colour beyond the participants' */
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 L62 38 L96 39 L69 60 L79 94 L50 73 L21 94 L31 60 L4 39 L38 38Z" fill="#ffffff" stroke="rgba(23,50,74,.28)" stroke-width="4" stroke-linejoin="round"/></svg>';
 }
 document.querySelectorAll('[data-house]').forEach(function(el){ el.innerHTML = houseSVG('#1ca9e1'); });
 document.getElementById('decoCloud1').innerHTML = cloudSVG(150,.85);
@@ -637,7 +681,12 @@ function baseSpots(slot){
   return [[1.85,1.75],[4.15,1.75],[1.85,3.9],[4.15,3.9]];
 }
 var FLY_FROM=20, FLY_TO=32; /* dashed shortcut: land on local 20, fly to local 32 */
-var TRACK_COLORS=['#ff7d8f','#ffd94d','#4db8e8','#6fce62']; /* soft traditional red/yellow/blue/green */
+/* The board only ever shows the colours of the babies playing this game:
+   each side's base, home lane, start cell and piece stands use that baby's
+   own colour, and the track cells rotate through the participants'
+   colours. Babies who are not playing contribute no colour; an empty
+   corner and its home lane stay neutral cream / light grey. */
+var NEUTRAL_FILL='#efe9dc', NEUTRAL_LINE='#c3d2dc', NEUTRAL_DARK='#a9bfcc';
 var FINISH_OFF={0:[-0.62,-0.62],1:[0.62,-0.62],2:[0.62,0.62],3:[-0.62,0.62]};
 
 /* Board axis mapping: the four corner/base zones are compressed and the
@@ -683,11 +732,14 @@ var rollBtn=document.getElementById('rollBtn'), logEl=document.getElementById('l
 
 function buildBoard(){
   cellsEl.innerHTML='';
-  var slotByStart={}, flyByGi={};
+  var slotByStart={}, flyByGi={}, ownerBySlot={};
   players.forEach(function(pl,pi){
     slotByStart[SLOTS[pl.slot].start]=pl;
     flyByGi[(SLOTS[pl.slot].start+FLY_FROM)%52]=pl;
+    ownerBySlot[pl.slot]=pl;
   });
+  /* track palette: only the participating babies' colours, in play order */
+  var palette=players.map(function(pl){ return charById(pl.charId).color; });
   /* SVG underlay: home-column big arrows + dashed shortcut lines */
   var svg='<svg id="boardSvg" viewBox="0 0 1500 1500" preserveAspectRatio="none" aria-hidden="true"><defs>';
   players.forEach(function(pl,pi){
@@ -701,10 +753,14 @@ function buildBoard(){
     2:[[14.3,7.06],[8.88,7.06],[8.88,6.52],[7.84,7.5],[8.88,8.48],[8.88,7.94],[14.3,7.94]],
     3:[[7.06,14.3],[7.06,8.88],[6.52,8.88],[7.5,7.84],[8.48,8.88],[7.94,8.88],[7.94,14.3]]
   };
+  for(var as=0;as<4;as++){
+    var aOwner=ownerBySlot[as];
+    var aFill=aOwner?charById(aOwner.charId).color:NEUTRAL_FILL;
+    var pts=ARROWS[as].map(function(pt){ return (axisPos(pt[0])*15)+','+(axisPos(pt[1])*15); }).join(' ');
+    svg+='<polygon points="'+pts+'" fill="'+aFill+'" opacity="0.88" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"/>';
+  }
   players.forEach(function(pl,pi){
     var c=charById(pl.charId);
-    var pts=ARROWS[pl.slot].map(function(pt){ return (axisPos(pt[0])*15)+','+(axisPos(pt[1])*15); }).join(' ');
-    svg+='<polygon points="'+pts+'" fill="'+c.color+'" opacity="0.88" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"/>';
     var from=TRACK[(SLOTS[pl.slot].start+FLY_FROM)%52], to=TRACK[(SLOTS[pl.slot].start+FLY_TO)%52];
     var x1=axisPos(from[0]+0.5)*15, y1=axisPos(from[1]+0.5)*15, x2=axisPos(to[0]+0.5)*15, y2=axisPos(to[1]+0.5)*15;
     var dx=x2-x1, dy=y2-y1, len=Math.sqrt(dx*dx+dy*dy);
@@ -724,7 +780,8 @@ function buildBoard(){
     b.style.width=(6*AXIS_A)+'%'; b.style.height=(6*AXIS_A)+'%';
     if(pl){
       var c=charById(pl.charId);
-      b.style.setProperty('--c',c.color); b.style.setProperty('--tint',c.tint);
+      b.style.setProperty('--c',c.color); b.style.setProperty('--cd',c.dark);
+      b.style.setProperty('--tint',c.tint);
       var baseW=6*AXIS_A, panelW=baseW*(1-2*PANEL_INSET);
       var spots=baseSpots(slot).map(function(sp){
         /* spot % is relative to the shrunken panel inside the base */
@@ -735,7 +792,8 @@ function buildBoard(){
       b.innerHTML='<div class="panel">'+spots
         +'<div class="bname">'+c.name+(pl.isHuman?' · 你':'')+'</div></div>';
     } else {
-      b.innerHTML='<div class="panel"><div class="emptyhouse">'+houseSVG('#bfe6f7')+cloudSVG(54,.9)+'</div></div>';
+      b.style.setProperty('--c','#e6edf2'); b.style.setProperty('--cd',NEUTRAL_LINE);
+      b.innerHTML='<div class="panel"><div class="emptyhouse">'+houseSVG(NEUTRAL_DARK)+cloudSVG(54,.9)+'</div></div>';
     }
     cellsEl.appendChild(b);
   }
@@ -748,12 +806,12 @@ function buildBoard(){
     cellsEl.appendChild(fig);
     pl.figEl=fig;
   });
-  /* track cells: soft traditional colours with cream centre dots */
+  /* track cells rotate through the participants' colours only */
   TRACK.forEach(function(cell,gi){
     var d=document.createElement('div');
     d.className='cell';
     setCellBox(d,cell[0],cell[1]);
-    var bg=TRACK_COLORS[gi%4];
+    var bg=palette[gi%palette.length];
     if(slotByStart[gi]){
       var c=charById(slotByStart[gi].charId);
       d.classList.add('startcell');
@@ -780,7 +838,7 @@ function buildBoard(){
         var heart=(i===4)?heartSVG(c.color,14):'';
         d.innerHTML='<i><span class="dotc">'+heart+'</span></i>';
       } else {
-        d.style.setProperty('--c','#c8dde8');
+        d.style.setProperty('--c',NEUTRAL_LINE);
         d.innerHTML='<i><span class="dotc"></span></i>';
       }
       cellsEl.appendChild(d);
@@ -940,36 +998,76 @@ function delay(ms,token,floorMs){
 }
 
 /* dice */
-var diceEl=document.getElementById('dice');
+var diceEl=document.getElementById('dice'), diceBigEl=document.getElementById('diceBig');
+var centerDiceEl=document.getElementById('centerDice'), cdLabelEl=document.getElementById('cdLabel');
+var bottomScene=diceEl.parentNode;
 var PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 var FACE_T={1:'rotateY(0deg)',6:'rotateY(180deg)',2:'rotateY(90deg)',5:'rotateY(-90deg)',3:'rotateX(90deg)',4:'rotateX(-90deg)'};
 var SHOW_T={1:'rotateX(0deg) rotateY(0deg)',6:'rotateX(0deg) rotateY(180deg)',2:'rotateX(0deg) rotateY(-90deg)',
             5:'rotateX(0deg) rotateY(90deg)',3:'rotateX(-90deg) rotateY(0deg)',4:'rotateX(90deg) rotateY(0deg)'};
-[1,6,2,5,3,4].forEach(function(v){
-  var f=document.createElement('div');
-  f.className='face f'+v;
-  f.style.transform=FACE_T[v]+' translateZ(23.5px)';
-  var html='';
-  for(var i=0;i<9;i++) html+='<b class="'+(PIPS[v].indexOf(i)>=0?'on':'')+'"></b>';
-  f.innerHTML=html; diceEl.appendChild(f);
-});
-var diceSpins=0;
-function showDice(v,animate){
-  diceSpins++;
-  var base=SHOW_T[v];
+function buildDice(el){
+  [1,6,2,5,3,4].forEach(function(v){
+    var f=document.createElement('div');
+    f.className='face f'+v;
+    /* half the cube size, whatever --dsize the scene sets (small bar / big center) */
+    f.style.transform=FACE_T[v]+' translateZ(calc(var(--dsize) / 2))';
+    var html='';
+    for(var i=0;i<9;i++) html+='<b class="'+(PIPS[v].indexOf(i)>=0?'on':'')+'"></b>';
+    f.innerHTML=html; el.appendChild(f);
+  });
+}
+buildDice(diceEl); buildDice(diceBigEl);
+var diceSpins={small:0,big:0};
+function showDiceOn(el,key,v,animate){
+  diceSpins[key]++;
+  var spins=diceSpins[key], base=SHOW_T[v];
   if(animate){
-    diceEl.style.transform='rotateX('+(360*diceSpins-18)+'deg) rotateY('+(360*diceSpins+24)+'deg)';
+    el.style.transform='rotateX('+(360*spins-18)+'deg) rotateY('+(360*spins+24)+'deg)';
     /* force reflow then settle on value with extra spins */
-    void diceEl.offsetWidth;
+    void el.offsetWidth;
     var m=base.match(/rotateX\((-?\d+)deg\) rotateY\((-?\d+)deg\)/);
-    var rx=parseInt(m[1],10)+360*(diceSpins+1), ry=parseInt(m[2],10)+360*(diceSpins+1);
-    diceEl.style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg)';
+    var rx=parseInt(m[1],10)+360*(spins+1), ry=parseInt(m[2],10)+360*(spins+1);
+    el.style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg)';
   } else {
-    diceEl.style.transition='none'; diceEl.style.transform=base;
-    void diceEl.offsetWidth; diceEl.style.transition='';
+    el.style.transition='none'; el.style.transform=base;
+    void el.offsetWidth; el.style.transition='';
   }
 }
-showDice(6,false);
+function showDice(v,animate){ showDiceOn(diceEl,'small',v,animate); }
+showDice(6,false); showDiceOn(diceBigEl,'big',6,false);
+/* Roll in the middle of the board: pop in big over the center house,
+   tumble, settle on the value and hold a beat, then fly back down to the
+   dice bar (which shows the same value). All waits go through delay(), so
+   fast-forward speeds the whole show up. Returns false if the game was
+   restarted mid-roll. */
+function hideCenterDice(){
+  centerDiceEl.classList.remove('show','leaving','settled','rolling');
+  bottomScene.classList.remove('away');
+}
+async function centerRoll(value,pl,token){
+  var c=charById(pl.charId);
+  centerDiceEl.style.setProperty('--cdc',c.dark);
+  cdLabelEl.textContent=c.name+(pl.isHuman?'（我）':'')+' 掷骰子…';
+  centerDiceEl.classList.remove('leaving','settled','rolling');
+  void centerDiceEl.offsetWidth;
+  centerDiceEl.classList.add('show','rolling');
+  bottomScene.classList.add('away');
+  showDiceOn(diceBigEl,'big',value,true);
+  if(!await delay(620,token,170)){ hideCenterDice(); return false; }
+  centerDiceEl.classList.remove('rolling');
+  centerDiceEl.classList.add('settled');
+  cdLabelEl.textContent=c.name+' 掷到 '+value+' 点'+(value===6?'！':'');
+  if(value===6){ SFX.six(); setMood(current,'happy','掷到 6 啦!','heart'); }
+  if(!await delay(480,token,150)){ hideCenterDice(); return false; }
+  centerDiceEl.classList.add('leaving');
+  showDice(value,false);
+  bottomScene.classList.remove('away','back');
+  void bottomScene.offsetWidth;
+  bottomScene.classList.add('back');
+  if(!await delay(250,token,75)){ hideCenterDice(); return false; }
+  hideCenterDice();
+  return true;
+}
 
 /* ================= flow ================= */
 function startGame(){
@@ -983,7 +1081,7 @@ function startGame(){
   document.getElementById('selectScreen').style.display='none';
   document.getElementById('gameScreen').style.display='block';
   document.getElementById('winOverlay').classList.remove('show');
-  buildBoard(); buildPieces(); showDice(6,false);
+  buildBoard(); buildPieces(); showDice(6,false); hideCenterDice();
   setTurnUI('掷到 6 就能让宝宝出发');
   setCtl('掷骰子吧','掷到 6 才能出发');
   say('游戏开始！先把 4 个宝宝都送回家的一家获胜');
@@ -1021,10 +1119,9 @@ async function doRoll(){
   var token=gameToken, pl=players[current], c=charById(pl.charId);
   busy=true; rollBtn.disabled=true; rollBtn.classList.remove('ready');
   diceValue=rollDice(pl);
-  SFX.dice(); showDice(diceValue,true);
+  SFX.dice();
   setCtl(c.name+' 掷骰子中…', pl.isHuman?'看看掷到几点':'电脑正在掷骰子');
-  if(!await delay(520,token,150)) return;
-  if(diceValue===6){ SFX.six(); setMood(current,'happy','掷到 6 啦!','heart'); }
+  if(!await centerRoll(diceValue,pl,token)) return;
   movable=movablePieces(pl,diceValue);
   if(movable.length===0){
     var anyBase=pl.pieces.indexOf(-1)>=0;
@@ -1231,7 +1328,7 @@ document.getElementById('startBtn').addEventListener('click',function(){ ac(); S
 document.getElementById('restartBtn').addEventListener('click',function(){ SFX.pop(); startGame(); });
 document.getElementById('winAgainBtn').addEventListener('click',function(){ SFX.pop(); startGame(); });
 function backToSelect(){
-  gameToken++; gameOver=true; busy=false; awaitingMove=false; stopBlink();
+  gameToken++; gameOver=true; busy=false; awaitingMove=false; stopBlink(); hideCenterDice();
   document.getElementById('winOverlay').classList.remove('show');
   document.getElementById('gameScreen').style.display='none';
   document.getElementById('selectScreen').style.display='block';
