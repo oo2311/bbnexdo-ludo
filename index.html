@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-version="v22">
+<html lang="zh-CN" data-version="v23">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -501,13 +501,13 @@ input{font-family:inherit}
    sent). Closing removes the class and restores scrollY, so the page
    scrolls normally again (exit buttons reachable). */
 body.chatopen{position:fixed;left:0;right:0;width:100%;overflow:hidden;overscroll-behavior:none}
-/* while chat is up, the page behind is fully out of the way: every
-   looping board/lobby animation pauses and the whole wrap stops
-   painting (and stops catching the trailing click of the 收起 tap,
-   which used to land on the chat entry button and reopen the sheet).
-   The backdrop is opaque enough that nothing looks missing. */
+/* while chat is up the page behind stays exactly as it was — the
+   sheet just pops over the same interface (hiding the wrap turned
+   the whole background solid blue). Looping board/lobby animations
+   pause so the sheet stays smooth, and the backdrop catches every
+   tap, so the trailing click of the 收起 tap can never land on the
+   chat entry button and reopen the sheet (justClosedAt guards too). */
 body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-state:paused!important}
-body.chatopen .wrap,body.chatopen .deco{visibility:hidden}
 .vertag{display:inline-block;background:rgba(255,255,255,.28);color:#fff;font-weight:800;
   font-size:11px;letter-spacing:.5px;border-radius:999px;padding:1px 8px;vertical-align:middle}
 .chathead .vertag{background:#e8f7ff;color:var(--deep)}
@@ -515,7 +515,7 @@ body.chatopen .wrap,body.chatopen .deco{visibility:hidden}
 #updateBanner{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);
   z-index:43;width:max-content;max-width:92vw;background:#ff5f86;color:#fff;font-weight:800;font-size:15px;
   padding:12px 20px;border-radius:999px;box-shadow:0 4px 0 #d63a4e;touch-action:manipulation}
-.chatbackdrop{position:fixed;inset:0;z-index:44;background:rgba(10,70,110,.62);touch-action:none;
+.chatbackdrop{position:fixed;inset:0;z-index:44;background:rgba(8,60,100,.30);touch-action:none;
   opacity:0;visibility:hidden;transition:opacity .16s,visibility .16s}
 .chatbackdrop.open{opacity:1;visibility:visible}
 .chatpanel{position:fixed;left:50%;bottom:0;z-index:45;width:min(660px,100%);
@@ -526,7 +526,7 @@ body.chatopen .wrap,body.chatopen .deco{visibility:hidden}
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   transform:translate(-50%,105%);visibility:hidden;
   transition:transform .16s ease-out,visibility .16s}
-.chatpanel.open{transform:translate(-50%,0);visibility:visible}
+.chatpanel.open{transform:translate(-50%,0);visibility:visible;will-change:transform}
 .chathead{display:flex;align-items:center;gap:8px;padding:12px 14px 4px;position:relative;z-index:2}
 .chathead b{font-size:17px;color:var(--deep)}
 .chathead span{font-size:12px;font-weight:700;color:#6b8598;letter-spacing:1px}
@@ -582,6 +582,16 @@ body.chatopen .wrap,body.chatopen .deco{visibility:hidden}
   font-size:16px;letter-spacing:2px;padding:11px 21px;min-height:48px;border-radius:999px;
   box-shadow:0 4px 0 #d94f70;touch-action:manipulation}
 .chatsend:active{transform:translateY(3px);box-shadow:0 1px 0 #d94f70}
+/* resident send box on the blue band under the board (online only):
+   type and send without opening the sheet; the message pops as a
+   bubble beside my baby. Sits below the bottom babies' feet, above
+   the dice controls, so it never covers a figure or a bubble. */
+.quickchat{position:relative;z-index:3;display:flex;gap:8px;align-items:center;margin:0 4px 8px}
+.quickchat .chatinput{background:#fff;box-shadow:0 4px 0 rgba(13,110,160,.35)}
+.quickchat .chatsend{box-shadow:0 4px 0 #d94f70,0 8px 14px rgba(120,20,50,.25)}
+.quickhint{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);
+  margin:0;white-space:nowrap;background:#fff;color:#d63a4e;font-size:13px;font-weight:800;
+  padding:6px 14px;border-radius:999px;box-shadow:0 3px 0 rgba(13,110,160,.3);z-index:4;pointer-events:none}
 /* chat speech bubble beside the baby's full-body figure: extends into the
    gap above / below the board like the whose-turn bubble, never blocks taps */
 .basefig .chatbubble{position:absolute;z-index:30;pointer-events:none;
@@ -690,7 +700,7 @@ body.chatopen .wrap,body.chatopen .deco{visibility:hidden}
         刷新页面或重新打开链接，会回到原来的座位。
       </div>
     </div>
-    <p class="verline">BBNEXDO飞行棋 · v22（聊天优化版）</p>
+    <p class="verline">BBNEXDO飞行棋 · v23（聊天优化版）</p>
   </section>
 
   <!-- ===== LOBBY SCREEN ===== -->
@@ -757,6 +767,12 @@ body.chatopen .wrap,body.chatopen .deco{visibility:hidden}
       </div>
     </div>
 
+    <form class="quickchat hidden" id="quickChatForm" aria-label="快速发送聊天">
+      <p class="quickhint hidden" id="quickHint"></p>
+      <input class="chatinput" id="quickChatInput" maxlength="60" placeholder="说点什么吧…" autocomplete="off" enterkeyhint="send">
+      <button class="chatsend" type="submit">发送</button>
+    </form>
+
     <div class="controls">
       <div class="dice-scene"><div class="dice" id="dice"></div></div>
       <div class="ctl-text"><b id="ctlTitle">掷骰子吧</b><span id="ctlSub">掷到 6 才能出发</span></div>
@@ -773,7 +789,7 @@ body.chatopen .wrap,body.chatopen .deco{visibility:hidden}
 <button id="updateBanner" class="hidden" type="button">有新版啦，点这里刷新到最新版</button>
 <div class="chatbackdrop" id="chatBackdrop"></div>
 <section class="chatpanel" id="chatPanel" aria-label="房间聊天" aria-hidden="true">
-  <div class="chathead"><b>房间聊天</b><span id="chatRoomCode"></span><span class="vertag">v22</span>
+  <div class="chathead"><b>房间聊天</b><span id="chatRoomCode"></span><span class="vertag">v23</span>
     <button class="chatclose" id="chatCloseBtn" type="button">收起</button></div>
   <div class="quickrow" id="quickRow">
     <button class="quickchip" data-quick="快点快点">快点快点</button>
@@ -1783,11 +1799,47 @@ function confetti(){
 }
 
 /* buttons */
+/* exit / back-to-lobby must respond the instant the finger lands,
+   not on click after lift (and never wait on the network — see
+   leaveOnlineRoom). pointerdown runs the action; the trailing
+   click is swallowed so it cannot land on the screen that replaces
+   this one. click stays as the keyboard-accessible path. */
+var lastInstantTapAt=0;
+function bindInstantTap(id,fn){
+  var b=document.getElementById(id); if(!b) return;
+  b.addEventListener('pointerdown',function(e){
+    if(b.disabled) return;
+    e.preventDefault();
+    lastInstantTapAt=Date.now();
+    fn();
+    /* swallow only this tap's trailing click (same spot); a fresh
+       tap anywhere disarms the suppressor before its own click */
+    var x=e.clientX, y=e.clientY;
+    var disarm=function(){
+      document.removeEventListener('click',suppress,{capture:true});
+      document.removeEventListener('pointerdown',disarm,{capture:true});
+    };
+    var suppress=function(ev){
+      if(Math.abs(ev.clientX-x)>40||Math.abs(ev.clientY-y)>40) return;
+      ev.preventDefault(); ev.stopPropagation(); disarm();
+    };
+    document.addEventListener('click',suppress,{capture:true});
+    setTimeout(disarm,700);
+    setTimeout(function(){
+      document.addEventListener('pointerdown',disarm,{capture:true,once:true});
+    },0);
+  });
+  b.addEventListener('click',function(){
+    if(b.disabled) return;
+    if(Date.now()-lastInstantTapAt<700) return; /* pointerdown did it */
+    fn();
+  });
+}
 document.getElementById('startBtn').addEventListener('click',function(){ ac(); SFX.launch(); startGame(); });
-document.getElementById('restartBtn').addEventListener('click',function(){
+bindInstantTap('restartBtn',function(){
   SFX.pop(); if(online.active){ onlineRestartOrLobby(); } else startGame();
 });
-document.getElementById('winAgainBtn').addEventListener('click',function(){
+bindInstantTap('winAgainBtn',function(){
   SFX.pop(); if(online.active){ onlineRestartOrLobby(); } else startGame();
 });
 function backToSelect(){
@@ -1800,10 +1852,10 @@ function backToSelect(){
   document.getElementById('selectScreen').style.display='block';
   refreshSelect(); window.scrollTo(0,0);
 }
-document.getElementById('reselectBtn').addEventListener('click',function(){
+bindInstantTap('reselectBtn',function(){
   SFX.pop(); if(online.active){ leaveOnlineRoom(); } else backToSelect();
 });
-document.getElementById('winReselectBtn').addEventListener('click',function(){
+bindInstantTap('winReselectBtn',function(){
   SFX.pop(); if(online.active){ leaveOnlineRoom(); } else backToSelect();
 });
 
@@ -1913,16 +1965,16 @@ function roomUrl(code,ns){
     ?online.roomNs:shardNs(code));
   return 'https://mantledb.sh/v2/'+useNs+'/room-'+code;
 }
-var APP_VERSION='v22';
+var APP_VERSION='v23';
 function inviteLink(code){
   var host=window.location.hostname||'';
   if(host==='oo2311.github.io')
-    return 'https://oo2311.github.io'+window.location.pathname+'?room='+code+'&v=22';
+    return 'https://oo2311.github.io'+window.location.pathname+'?room='+code+'&v='+APP_VERSION.slice(1);
   if(host==='localhost'||host==='127.0.0.1')
-    return 'http://'+window.location.host+window.location.pathname+'?room='+code+'&v=22';
+    return 'http://'+window.location.host+window.location.pathname+'?room='+code+'&v='+APP_VERSION.slice(1);
   /* inside Muse the page address is an internal gateway link a friend
      cannot open, so hand out the public GitHub Pages link instead */
-  return 'https://oo2311.github.io/bbnexdo-ludo/?room='+code+'&v=22';
+  return 'https://oo2311.github.io/bbnexdo-ludo/?room='+code+'&v='+APP_VERSION.slice(1);
 }
 async function fetchJson(url,opts){
   opts=opts||{};
@@ -1984,10 +2036,12 @@ async function putRoom(code,state,ns){
    so mutators must validate before changing anything. */
 async function transactRoom(code,mutator,opts){
   opts=opts||{};
+  /* opts.ns pins the room's namespace (leaving syncs in the
+     background after local room state is already cleared) */
   var maxAttempts=opts.attempts||4, netFails=0;
   for(var attempt=0;attempt<maxAttempts;attempt++){
     try{
-      var latest=await getRoom(code);
+      var latest=await getRoom(code,opts.ns);
       if(!latest) return {ok:false,state:null,reason:'gone'};
       var draft=JSON.parse(JSON.stringify(latest));
       if(mutator(draft)===false) return {ok:false,state:latest,reason:'aborted'};
@@ -2000,9 +2054,9 @@ async function transactRoom(code,mutator,opts){
       draft.updatedAt=Date.now();
       var nonce=randToken(10);
       draft.lastWriter=nonce;
-      await putRoom(code,draft);
+      await putRoom(code,draft,opts.ns);
       if(opts.bestEffort) return {ok:true,state:draft};
-      var verify=await getRoom(code);
+      var verify=await getRoom(code,opts.ns);
       if(verify&&verify.version===draft.version&&verify.lastWriter===nonce)
         return {ok:true,state:verify};
       if(verify&&draft.game&&verify.game&&verify.game.eventSeq>=draft.game.eventSeq&&
@@ -2542,7 +2596,7 @@ function enterRoom(code,state){
   setSpeed(1);
   storeSet('bbnexdoRoomSession',JSON.stringify({roomCode:code,playerId:myPlayerId()}));
   try{
-    window.history.replaceState(null,'','?room='+code+'&v=22');
+    window.history.replaceState(null,'','?room='+code+'&v='+APP_VERSION.slice(1));
   }catch(e){}
   handleOnlineState(state);
   startOnlineLoops();
@@ -2707,42 +2761,19 @@ function roomClosed(st){
     ?'房间太久没人动，已经自动结束啦'
     :'房间已经关闭啦，可以重新创建一个',true);
 }
-async function leaveOnlineRoom(){
+function leaveOnlineRoom(){
   if(!online.active){ backToSelect(); return; }
-  var code=online.roomCode;
+  var code=online.roomCode, ns=online.roomNs, pid=myPlayerId();
+  /* UI first, instantly: leaving must never wait on the network
+     (a slow seat-handover write made 退出房间 look dead / stuck).
+     Close chat + keyboard, drop local state, back to select right
+     now; the handover syncs behind, on the room's own namespace. */
   online.leaving=true; stopOnlineLoops();
-  try{
-    await transactRoom(code,function(draft){
-      var idx=-1;
-      draft.seats.forEach(function(x,i){ if(x.playerId===myPlayerId()) idx=i; });
-      if(idx<0) return false;
-      var seat=draft.seats[idx];
-      if(draft.phase==='lobby'){
-        draft.seats.splice(idx,1);
-        var humans=draft.seats.filter(function(x){ return x.kind==='human'; });
-        if(!humans.length){ draft.phase='closed'; }
-        else if(draft.hostId===myPlayerId()) draft.hostId=humans[0].playerId;
-      }else{
-        /* mid-game: hand the seat to the computer so the game can finish */
-        seat.aiControlled=true; seat.lastSeen=0;
-        delete draft['seen-'+myPlayerId()];
-        if(draft.hostId===myPlayerId()){
-          var next=draft.seats.filter(function(x){
-            return x.kind==='human'&&!x.aiControlled&&x.playerId!==myPlayerId(); })[0];
-          if(next) draft.hostId=next.playerId;
-        }
-        var humansLeft=draft.seats.filter(function(x){
-          return x.kind==='human'&&!x.aiControlled; });
-        if(!humansLeft.length) draft.phase='closed';
-        else if(draft.phase==='playing')
-          pushEvent(draft,{type:'log',seat:idx,
-            log:seat.nickname+' 离开啦，电脑接手这个宝宝'});
-      }
-      return true;
-    });
-  }catch(e){ /* leaving locally regardless */ }
-  deletePresence(code);
-  online.active=false; online.state=null; online.boardGameId=null; online.leaving=false;
+  online.deferredState=null;
+  if(typeof closeChatPanel==='function') closeChatPanel();
+  var qi=document.getElementById('quickChatInput');
+  if(qi&&document.activeElement===qi) qi.blur();
+  online.active=false; online.state=null; online.boardGameId=null;
   online.roomNs=''; online.roomCode='';
   storeDel('bbnexdoRoomSession');
   clearRoomSelection();
@@ -2751,8 +2782,46 @@ async function leaveOnlineRoom(){
   }catch(e){}
   backToSelect(); setMode(true);
   setOnlineMsg('已经离开房间啦');
+  online.leaving=false;
+  /* background sync: hand my seat to the computer / close the room
+     if I was the last human. Skipped if I already rejoined this
+     same room — then I am back in it and must not be handed over. */
+  (async function(){
+    try{
+      await transactRoom(code,function(draft){
+        if(online.active&&online.roomCode===code) return false;
+        var idx=-1;
+        draft.seats.forEach(function(x,i){ if(x.playerId===pid) idx=i; });
+        if(idx<0) return false;
+        var seat=draft.seats[idx];
+        if(draft.phase==='lobby'){
+          draft.seats.splice(idx,1);
+          var humans=draft.seats.filter(function(x){ return x.kind==='human'; });
+          if(!humans.length){ draft.phase='closed'; }
+          else if(draft.hostId===pid) draft.hostId=humans[0].playerId;
+        }else{
+          /* mid-game: hand the seat to the computer so the game can finish */
+          seat.aiControlled=true; seat.lastSeen=0;
+          delete draft['seen-'+pid];
+          if(draft.hostId===pid){
+            var next=draft.seats.filter(function(x){
+              return x.kind==='human'&&!x.aiControlled&&x.playerId!==pid; })[0];
+            if(next) draft.hostId=next.playerId;
+          }
+          var humansLeft=draft.seats.filter(function(x){
+            return x.kind==='human'&&!x.aiControlled; });
+          if(!humansLeft.length) draft.phase='closed';
+          else if(draft.phase==='playing')
+            pushEvent(draft,{type:'log',seat:idx,
+              log:seat.nickname+' 离开啦，电脑接手这个宝宝'});
+        }
+        return true;
+      },{ns:ns});
+    }catch(e){ /* already left locally; idle-close cleans up */ }
+    deletePresence(code);
+  })();
 }
-document.getElementById('leaveLobbyBtn').addEventListener('click',function(){
+bindInstantTap('leaveLobbyBtn',function(){
   SFX.pop(); leaveOnlineRoom();
 });
 
@@ -2996,7 +3065,13 @@ document.getElementById('lobbyStartBtn').addEventListener('click',async function
 async function onlineRestartOrLobby(){
   var st=online.state; if(!st) return;
   if(!isHost()){ say('等房主来操作哦'); return; }
+  if(online.restarting) return;
+  online.restarting=true;
   document.getElementById('winOverlay').classList.remove('show');
+  /* instant visible response; the room syncs behind it */
+  var rb=document.getElementById('restartBtn'), label=rb.textContent;
+  var busyTxt=st.phase==='finished'?'正在再来一局…':'正在回到大厅…';
+  rb.disabled=true; rb.textContent=busyTxt; setOnlineStatus(busyTxt);
   try{
     var res=await transactRoom(online.roomCode,function(draft){
       if(draft.hostId!==myPlayerId()) return false;
@@ -3013,7 +3088,11 @@ async function onlineRestartOrLobby(){
       return true;
     });
     if(res.state) handleOnlineState(res.state);
-  }catch(e){ setOnlineStatus('网络不太好，再试一次'); }
+    else{ rb.disabled=false; rb.textContent=label; }
+  }catch(e){
+    rb.disabled=false; rb.textContent=label;
+    setOnlineStatus('网络不太好，再试一次');
+  }finally{ online.restarting=false; }
 }
 
 /* ---------- state handling + event replay ---------- */
@@ -3462,7 +3541,7 @@ var chat={roomCode:'',open:false,unread:0,historyLoaded:false,seenIds:{},
   known:[],knownIds:{},pending:{},failed:{},ownConfirmed:{},healAttempts:{},
   bubbles:{},bubbleTimers:{},lastSendAt:0,lastText:'',lastTextAt:0,writing:false,
   savedScrollY:0,renderSig:'',composing:false,hintTimer:null,
-  rowEls:{},emptyEl:null,lastSyncKey:null,fitKb:null,justClosedAt:0};
+  rowEls:{},emptyEl:null,lastSyncKey:null,fitKb:null,fitDy:null,fitH:0,justClosedAt:0};
 function chatReset(code){
   Object.keys(chat.bubbleTimers).forEach(function(k){ clearTimeout(chat.bubbleTimers[k]); });
   chat.roomCode=code||''; chat.unread=0; chat.historyLoaded=false; chat.seenIds={};
@@ -3496,6 +3575,12 @@ function refreshChatEntry(){
   if(g) g.classList.toggle('hidden',!show);
   if(l) l.classList.toggle('hidden',!show);
   if(h) h.classList.toggle('hidden',show);
+  var q=document.getElementById('quickChatForm');
+  if(q) q.classList.toggle('hidden',!show);
+  if(!show){
+    var qi=document.getElementById('quickChatInput');
+    if(qi&&document.activeElement===qi) qi.blur();
+  }
   if(!show){ closeChatPanel(); if(chat.roomCode) chatReset(''); }
   updateChatBadge();
 }
@@ -3746,10 +3831,14 @@ function openChatPanel(){
   /* the trailing click of the 收起 tap must never reopen the sheet */
   if(Date.now()-chat.justClosedAt<500) return;
   chat.open=true; chat.unread=0; updateChatBadge();
+  /* the resident box may hold focus + keyboard; hand both over so
+     typing never goes into the hidden box behind the sheet */
+  var qi=document.getElementById('quickChatInput');
+  if(qi&&document.activeElement===qi) qi.blur();
   lockPageScroll();
   var p=document.getElementById('chatPanel');
   p.style.transform=''; p.style.height=''; p.style.transition='';
-  chat.fitKb=null;
+  chat.fitKb=null; chat.fitDy=null; chat.fitH=0;
   p.classList.add('open'); p.setAttribute('aria-hidden','false');
   document.getElementById('chatBackdrop').classList.add('open');
   renderChatMessages(true);
@@ -3770,7 +3859,7 @@ function closeChatPanel(){
   if(p){ p.classList.remove('open'); p.setAttribute('aria-hidden','true');
     p.style.transform=''; p.style.height=''; p.style.transition='';
     p.style.bottom=''; p.style.maxHeight=''; }
-  chat.fitKb=null;
+  chat.fitKb=null; chat.fitDy=null; chat.fitH=0;
   var b=document.getElementById('chatBackdrop');
   if(b) b.classList.remove('open');
   var inp=document.getElementById('chatInput');
@@ -3795,12 +3884,21 @@ function closeChatPanel(){
     }
   }
 }
-/* keep the sheet above the on-screen keyboard with a transform only:
-   compositor work, no layout. Listening to visualViewport *scroll* too
-   (and rewriting bottom/maxHeight) thrashed layout on every burst
-   while the keyboard slid and while typing — that was the 卡. Resize
-   alone tracks the keyboard; height is capped once per resize so 收起
-   stays on screen above the keyboard. */
+/* Glue the sheet to the bottom of the *visible* viewport.
+   iOS Safari keeps the layout viewport full-height when the keyboard
+   opens and instead shrinks + pans the visual viewport (offsetTop
+   grows) to reveal the focused input. The old math compensated only
+   the keyboard height, so Safari's pan counted twice: the sheet was
+   shoved off the top, leaving just the input row at the screen top
+   with blue below. translateY = visibleBottom - layoutBottom is
+   right whether Safari pans, doesn't, or pans halfway:
+     no keyboard      -> 0 (CSS sizing/position)
+     keyboard, no pan -> -keyboardHeight (sheet above the keyboard)
+     keyboard + pan   -> ~0 (layout bottom IS the visible bottom)
+   Height shrinks to the visible area so 收起 + history stay on
+   screen above the keyboard. Updates are rAF-coalesced and write
+   transform (compositor) freely but height only when it changes,
+   so following the keyboard slide never thrashes layout. */
 var fitChatQueued=false;
 function fitChatPanel(){
   if(fitChatQueued) return;
@@ -3811,26 +3909,49 @@ function fitChatPanel(){
     if(!p||!chat.open) return;
     var vv=window.visualViewport;
     if(!vv) return;
-    var kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));
-    if(kb<40) kb=0;
-    if(chat.fitKb===kb) return;
-    chat.fitKb=kb;
-    if(kb){
-      p.style.transition='none'; /* follow the keyboard, don't chase it */
-      p.style.transform='translate(-50%,'+(-kb)+'px)';
-      p.style.height=Math.max(260,Math.min(560,Math.round(vv.height*0.94)))+'px';
-    }else{
+    var kb=Math.max(0,Math.round(window.innerHeight-vv.height));
+    if(kb<40){ /* no keyboard: hand sizing/position back to CSS */
+      if(chat.fitKb===0) return;
+      chat.fitKb=0; chat.fitDy=null; chat.fitH=0;
       p.style.transform=''; p.style.height=''; p.style.transition='';
+      return;
+    }
+    chat.fitKb=kb;
+    var dy=Math.round(vv.offsetTop+vv.height-window.innerHeight);
+    var h=Math.max(260,Math.min(560,Math.round(vv.height*0.94/8)*8));
+    if(dy===chat.fitDy&&h===chat.fitH) return;
+    p.style.transition='none'; /* follow the keyboard, don't chase it */
+    if(dy!==chat.fitDy){
+      chat.fitDy=dy;
+      p.style.transform='translate(-50%,'+dy+'px)';
+    }
+    if(h!==chat.fitH){
+      chat.fitH=h;
+      p.style.height=h+'px';
     }
   });
 }
-if(window.visualViewport)
+if(window.visualViewport){
   window.visualViewport.addEventListener('resize',fitChatPanel);
+  /* offsetTop moves on visualViewport scroll (Safari's pan); the
+     rAF + transform-only write above keeps this cheap */
+  window.visualViewport.addEventListener('scroll',fitChatPanel);
+}
 function chatHint(msg){
-  var el=document.getElementById('chatHint'); if(!el) return;
-  el.textContent=msg||'';
+  /* the same hint shows in the sheet and over the resident box,
+     whichever one the player is looking at */
+  var el=document.getElementById('chatHint');
+  if(el) el.textContent=msg||'';
+  var q=document.getElementById('quickHint');
+  if(q){
+    q.textContent=msg||'';
+    q.classList.toggle('hidden',!msg||chat.open);
+  }
   if(chat.hintTimer) clearTimeout(chat.hintTimer);
-  if(msg) chat.hintTimer=setTimeout(function(){ el.textContent=''; },2200);
+  if(msg) chat.hintTimer=setTimeout(function(){
+    if(el) el.textContent='';
+    if(q){ q.textContent=''; q.classList.add('hidden'); }
+  },2200);
 }
 function sanitizeChatText(raw){
   var t=String(raw==null?'':raw).replace(/[\u0000-\u001f\u007f]/g,' ').trim();
@@ -4059,6 +4180,31 @@ document.getElementById('chatForm').addEventListener('submit',function(e){
   if(r===false&&val.trim()) chatInputEl.value=val; /* couldn't send: keep words */
   try{ chatInputEl.focus({preventScroll:true}); }
   catch(err){ chatInputEl.focus(); }
+});
+/* resident box under the board: same send path (bubble beside my
+   baby + background sync), then keyboard down so the board and the
+   bubble are right there; a failed send keeps the words + keyboard */
+var quickChatInputEl=document.getElementById('quickChatInput');
+var quickComposing=false;
+quickChatInputEl.addEventListener('compositionstart',function(){ quickComposing=true; });
+quickChatInputEl.addEventListener('compositionend',function(){ quickComposing=false; });
+document.getElementById('quickChatForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(quickComposing) return;
+  var val=quickChatInputEl.value;
+  if(!val.trim()) return;
+  quickChatInputEl.value=''; /* clear in the same tap */
+  var r=sendChat(val);
+  if(r===false){ quickChatInputEl.value=val; return; } /* keep words + keyboard */
+  quickChatInputEl.blur(); /* sent: back to the board, bubble showing */
+});
+/* keyboard must never trap her: tapping anywhere outside the
+   resident box (board, dice, 退出房间…) puts the keyboard away */
+document.addEventListener('pointerdown',function(e){
+  if(document.activeElement!==quickChatInputEl) return;
+  if(e.target===quickChatInputEl) return;
+  if(e.target.closest&&e.target.closest('#quickChatForm')) return;
+  quickChatInputEl.blur();
 });
 renderChatMessages(true);
 
