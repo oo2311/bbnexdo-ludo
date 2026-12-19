@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-version="v24">
+<html lang="zh-CN" data-version="v25">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -593,6 +593,25 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
 .quickchat{position:relative;z-index:3;display:flex;gap:8px;align-items:center;margin:0 4px 8px}
 .quickchat .chatinput{background:#fff;box-shadow:0 4px 0 rgba(13,110,160,.35)}
 .quickchat .chatsend{box-shadow:0 4px 0 #d94f70,0 8px 14px rgba(120,20,50,.25)}
+/* keyboard up: the whole send bar floats glued to the top of the
+   keyboard (JS sets bottom from the visual viewport's visible bottom
+   edge), input + 发送 both visible and tappable, board behind stays
+   pinned where it was. The spacer holds the bar's old spot under the
+   board so nothing below jumps; keyboard down, the bar drops back
+   into that spot. */
+.quickchat.floating{position:fixed;left:50%;transform:translateX(-50%);
+  width:min(660px,100%);margin:0;z-index:43;
+  padding:8px 10px 9px;border-radius:18px 18px 0 0;
+  background:linear-gradient(180deg,rgba(232,247,255,.97),rgba(191,230,247,.97));
+  box-shadow:0 -3px 0 rgba(255,255,255,.65),0 -10px 22px rgba(6,50,80,.30)}
+.quickspacer{display:none}
+.quickspacer.on{display:block}
+/* sheet with the keyboard up: tighter head + chips so 收起, history
+   and the input all stay on screen above the keyboard */
+.chatpanel.kbup .chathead{padding-top:8px}
+.chatpanel.kbup .quickrow{padding-top:5px;gap:5px}
+.chatpanel.kbup .quickchip{padding:5px 11px;min-height:32px;font-size:13px}
+.chatpanel.kbup .chatform{padding-bottom:9px}
 .quickhint{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);
   margin:0;white-space:nowrap;background:#fff;color:#d63a4e;font-size:13px;font-weight:800;
   padding:6px 14px;border-radius:999px;box-shadow:0 3px 0 rgba(13,110,160,.3);z-index:4;pointer-events:none}
@@ -704,7 +723,7 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
         刷新页面或重新打开链接，会回到原来的座位。
       </div>
     </div>
-    <p class="verline">BBNEXDO飞行棋 · v24（页面固定版）</p>
+    <p class="verline">BBNEXDO飞行棋 · v25（发送框贴键盘版）</p>
   </section>
 
   <!-- ===== LOBBY SCREEN ===== -->
@@ -776,6 +795,7 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
       <input class="chatinput" id="quickChatInput" maxlength="60" placeholder="说点什么吧…" autocomplete="off" enterkeyhint="send">
       <button class="chatsend" type="submit">发送</button>
     </form>
+    <div class="quickspacer" id="quickSpacer" aria-hidden="true"></div>
 
     <div class="controls">
       <div class="dice-scene"><div class="dice" id="dice"></div></div>
@@ -793,7 +813,7 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
 <button id="updateBanner" class="hidden" type="button">有新版啦，点这里刷新到最新版</button>
 <div class="chatbackdrop" id="chatBackdrop"></div>
 <section class="chatpanel" id="chatPanel" aria-label="房间聊天" aria-hidden="true">
-  <div class="chathead"><b>房间聊天</b><span id="chatRoomCode"></span><span class="vertag">v24</span>
+  <div class="chathead"><b>房间聊天</b><span id="chatRoomCode"></span><span class="vertag">v25</span>
     <button class="chatclose" id="chatCloseBtn" type="button">收起</button></div>
   <div class="quickrow" id="quickRow">
     <button class="quickchip" data-quick="快点快点">快点快点</button>
@@ -1969,7 +1989,7 @@ function roomUrl(code,ns){
     ?online.roomNs:shardNs(code));
   return 'https://mantledb.sh/v2/'+useNs+'/room-'+code;
 }
-var APP_VERSION='v24';
+var APP_VERSION='v25';
 function inviteLink(code){
   var host=window.location.hostname||'';
   if(host==='oo2311.github.io')
@@ -3548,7 +3568,7 @@ var chat={roomCode:'',open:false,unread:0,historyLoaded:false,seenIds:{},
   known:[],knownIds:{},pending:{},failed:{},ownConfirmed:{},healAttempts:{},
   bubbles:{},bubbleTimers:{},lastSendAt:0,lastText:'',lastTextAt:0,writing:false,
   savedScrollY:0,renderSig:'',composing:false,hintTimer:null,
-  rowEls:{},emptyEl:null,lastSyncKey:null,fitKb:null,fitDy:null,fitH:0,justClosedAt:0};
+  rowEls:{},emptyEl:null,lastSyncKey:null,fitKb:null,fitBottom:null,fitH:0,justClosedAt:0};
 function chatReset(code){
   Object.keys(chat.bubbleTimers).forEach(function(k){ clearTimeout(chat.bubbleTimers[k]); });
   chat.roomCode=code||''; chat.unread=0; chat.historyLoaded=false; chat.seenIds={};
@@ -3585,6 +3605,7 @@ function refreshChatEntry(){
   var q=document.getElementById('quickChatForm');
   if(q) q.classList.toggle('hidden',!show);
   if(!show){
+    if(typeof unfloatQuickBar==='function') unfloatQuickBar();
     var qi=document.getElementById('quickChatInput');
     if(qi&&document.activeElement===qi) qi.blur();
   }
@@ -3824,19 +3845,22 @@ function updateChatRowStatus(rec,m){
 /* ===== page pin while typing (resident box + chat sheet) =====
    Tapping the resident send box used to let iOS scroll the whole page
    up as the keyboard rose, shoving the top of the board off screen.
-   Now the page is pinned exactly where it was, from the moment the
-   finger lands on the box (before focus, so before Safari can scroll):
-   body goes position:fixed at top=-savedY, which looks identical but
-   cannot scroll. Safari may still pan the *visual* viewport
-   (visualViewport.offsetTop grows) to reveal the input; that pan is
-   cancelled back out through body top, except the smallest slice
-   actually needed to keep the send box visible above the keyboard —
-   so the board stays put and the box stays in place. The chat sheet
-   owns the same pin (mode 'chat', pan cancelled in full, the sheet
-   itself is glued to the visible viewport by fitChatPanel). Sending /
-   tapping away / 收起 unpins and restores the exact scroll spot, with
-   a short settle guard for the keyboard sliding away. */
-var pageLock={mode:'',savedY:0,inputBottom:0,comp:0,restoreToken:0};
+   Pinning the page fixed that slide, but then Safari no longer pans
+   to reveal the box either, so the keyboard simply covered it. Now
+   both halves are handled: the page is pinned exactly where it was
+   from the moment the finger lands on the box (before focus, so
+   before Safari can scroll) — body goes position:fixed at
+   top=-savedY, which looks identical but cannot scroll, and any
+   visual-viewport pan Safari still does is cancelled back out in
+   full through body top, so the board never moves — while the send
+   bar itself floats up and glues itself to the top of the keyboard
+   (syncQuickBar), input + 发送 visible and tappable. Keyboard down,
+   the bar drops back under the board and the pin releases. The chat
+   sheet owns the same pin (mode 'chat'); fitChatPanel glues the
+   sheet to the visible viewport the same way. Sending / tapping
+   away / 收起 unpins and restores the exact scroll spot, with a
+   short settle guard for the keyboard sliding away. */
+var pageLock={mode:'',savedY:0,vvBase:0,comp:0,restoreToken:0};
 function applyPageLockTop(){
   document.body.style.top=(-pageLock.savedY+pageLock.comp)+'px';
 }
@@ -3856,10 +3880,11 @@ function lockPageScroll(mode){
   pageLock.savedY=window.scrollY||document.documentElement.scrollTop||0;
   chat.savedScrollY=pageLock.savedY;
   pageLock.comp=0;
-  var qi=document.getElementById('quickChatInput');
-  /* where the send box sits before the keyboard: decides how much of
-     Safari's pan is genuinely needed to keep it visible */
-  pageLock.inputBottom=qi?qi.getBoundingClientRect().bottom:0;
+  /* visible height before the keyboard: a later shrink of this much
+     is the keyboard, which is when the send bar must float */
+  var vv0=window.visualViewport;
+  pageLock.vvBase=vv0?vv0.height:window.innerHeight;
+  if(!quickFloat.on) quickFloat.baseH=pageLock.vvBase;
   applyPageLockTop();
   document.body.classList.add(mode==='chat'?'chatopen':'typelock');
 }
@@ -3876,29 +3901,78 @@ function unlockPageScroll(mode){
   if(wasLocked) window.scrollTo(0,y);
   return y;
 }
-var pageLockSyncQueued=false;
 function syncPageLockToViewport(){
-  if(pageLockSyncQueued) return;
-  pageLockSyncQueued=true;
-  requestAnimationFrame(function(){
-    pageLockSyncQueued=false;
-    if(!pageLock.mode) return;
-    var vv=window.visualViewport, comp=0;
-    if(vv){
-      var pan=Math.max(0,Math.round(vv.offsetTop||0));
-      if(pan>0){
-        if(pageLock.mode==='chat') comp=pan; /* background never moves */
-        else{
-          var need=Math.max(0,Math.round(pageLock.inputBottom+12-vv.height));
-          comp=Math.max(0,pan-need); /* cancel all but the needed slice */
-        }
-      }
-    }
-    if(comp!==pageLock.comp){ pageLock.comp=comp; applyPageLockTop(); }
-    /* if Safari scrolled the layout viewport anyway, undo it: the
-       fixed body does not move with scroll, so this is invisible */
-    if(Math.abs(window.scrollY||0)>2) window.scrollTo(0,0);
-  });
+  if(!pageLock.mode) return;
+  var vv=window.visualViewport, comp=0;
+  if(vv) comp=Math.max(0,Math.round(vv.offsetTop||0)); /* cancel Safari's pan in full: background never moves */
+  if(comp!==pageLock.comp){ pageLock.comp=comp; applyPageLockTop(); }
+  /* if Safari scrolled the layout viewport anyway, undo it: the
+     fixed body does not move with scroll, so this is invisible */
+  if(Math.abs(window.scrollY||0)>2) window.scrollTo(0,0);
+}
+/* ===== resident send bar floats above the keyboard =====
+   While the keyboard is up the whole bar (input + 发送) is fixed with
+   its bottom on the visual viewport's visible bottom edge — i.e.
+   glued to the top of the keyboard — whether Safari pans the visual
+   viewport, doesn't, or pans halfway:
+     bottom = innerHeight - visualViewport.offsetTop - .height
+   A spacer holds the bar's spot under the board so the dice controls
+   below never jump, and the pinned board behind never moves.
+   Keyboard down (or sent / tapped away) the bar returns to its spot.
+   Blur only schedules the return: tapping 发送 blurs the input first,
+   and the bar must not drop out from under the finger before the
+   click lands — it rides the keyboard down for a beat instead. */
+var quickFloat={on:false,bottom:null,baseH:0,unfloatTimer:null};
+function floatQuickBar(){
+  var form=document.getElementById('quickChatForm');
+  var spacer=document.getElementById('quickSpacer');
+  if(!form||quickFloat.on) return;
+  if(quickFloat.unfloatTimer){ clearTimeout(quickFloat.unfloatTimer); quickFloat.unfloatTimer=null; }
+  if(spacer){
+    spacer.style.height=(form.offsetHeight+8)+'px'; /* bar + its 8px margin */
+    spacer.classList.add('on');
+  }
+  form.classList.add('floating');
+  quickFloat.on=true; quickFloat.bottom=null;
+}
+function unfloatQuickBar(){
+  if(quickFloat.unfloatTimer){ clearTimeout(quickFloat.unfloatTimer); quickFloat.unfloatTimer=null; }
+  if(!quickFloat.on) return;
+  quickFloat.on=false; quickFloat.bottom=null;
+  var form=document.getElementById('quickChatForm');
+  var spacer=document.getElementById('quickSpacer');
+  if(form){ form.classList.remove('floating'); form.style.bottom=''; }
+  if(spacer){ spacer.classList.remove('on'); spacer.style.height=''; }
+}
+function scheduleUnfloatQuickBar(){
+  if(!quickFloat.on||quickFloat.unfloatTimer) return;
+  quickFloat.unfloatTimer=setTimeout(function(){
+    quickFloat.unfloatTimer=null;
+    var qi=document.getElementById('quickChatInput');
+    if(qi&&document.activeElement===qi) return; /* typing again: stay up */
+    unfloatQuickBar();
+  },420);
+}
+function syncQuickBar(){
+  var form=document.getElementById('quickChatForm');
+  var qi=document.getElementById('quickChatInput');
+  var vv=window.visualViewport;
+  if(!form||!qi||!vv) return;
+  if(form.classList.contains('hidden')){ unfloatQuickBar(); return; }
+  var focused=document.activeElement===qi;
+  if(!focused&&!quickFloat.on) quickFloat.baseH=vv.height; /* fresh baseline */
+  var base=quickFloat.baseH||pageLock.vvBase||vv.height;
+  var kbUp=(base-vv.height)>80; /* visible area shrank: keyboard is up */
+  if(focused&&kbUp) floatQuickBar();
+  else if(quickFloat.on&&focused&&!kbUp) unfloatQuickBar(); /* keyboard dismissed under a still-focused box */
+  if(!quickFloat.on) return;
+  /* glue to the visible bottom edge (= top of the keyboard); while a
+     blur-return is pending this also rides the keyboard back down */
+  var bottom=Math.max(0,Math.round(window.innerHeight-(vv.offsetTop||0)-vv.height));
+  if(bottom!==quickFloat.bottom){
+    quickFloat.bottom=bottom;
+    form.style.bottom=bottom+'px';
+  }
 }
 /* after the keyboard slides away iOS can nudge the page as the
    viewport grows back; put it back where typing started, unless she
@@ -3936,15 +4010,18 @@ function openChatPanel(){
      there, same saved spot), then hand focus over so typing never
      goes into the hidden box behind the sheet */
   lockPageScroll('chat');
+  unfloatQuickBar(); /* the sheet takes over; no bar floating behind it */
   var qi=document.getElementById('quickChatInput');
   if(qi&&document.activeElement===qi) qi.blur();
   var p=document.getElementById('chatPanel');
-  p.style.transform=''; p.style.height=''; p.style.transition='';
-  chat.fitKb=null; chat.fitDy=null; chat.fitH=0;
+  p.style.transform=''; p.style.height=''; p.style.transition=''; p.style.bottom='';
+  p.classList.remove('kbup');
+  chat.fitKb=null; chat.fitBottom=null; chat.fitH=0;
   p.classList.add('open'); p.setAttribute('aria-hidden','false');
   document.getElementById('chatBackdrop').classList.add('open');
   renderChatMessages(true);
   fitChatPanel();
+  startViewportLoop();
   if(window.matchMedia&&window.matchMedia('(pointer:fine)').matches){
     try{ document.getElementById('chatInput').focus({preventScroll:true}); }
     catch(e){ document.getElementById('chatInput').focus(); }
@@ -3958,10 +4035,12 @@ function closeChatPanel(){
   chat.open=false;
   chat.justClosedAt=Date.now();
   var p=document.getElementById('chatPanel');
-  if(p){ p.classList.remove('open'); p.setAttribute('aria-hidden','true');
+  if(p){ p.classList.remove('open'); p.classList.remove('kbup');
+    p.setAttribute('aria-hidden','true');
     p.style.transform=''; p.style.height=''; p.style.transition='';
     p.style.bottom=''; p.style.maxHeight=''; }
-  chat.fitKb=null; chat.fitDy=null; chat.fitH=0;
+  chat.fitKb=null; chat.fitBottom=null; chat.fitH=0;
+  unfloatQuickBar(); /* safety: never leave the bar floating after 收起 */
   var b=document.getElementById('chatBackdrop');
   if(b) b.classList.remove('open');
   var inp=document.getElementById('chatInput');
@@ -3987,60 +4066,81 @@ function closeChatPanel(){
     }
   }
 }
-/* Glue the sheet to the bottom of the *visible* viewport.
-   iOS Safari keeps the layout viewport full-height when the keyboard
-   opens and instead shrinks + pans the visual viewport (offsetTop
-   grows) to reveal the focused input. The old math compensated only
-   the keyboard height, so Safari's pan counted twice: the sheet was
-   shoved off the top, leaving just the input row at the screen top
-   with blue below. translateY = visibleBottom - layoutBottom is
-   right whether Safari pans, doesn't, or pans halfway:
-     no keyboard      -> 0 (CSS sizing/position)
-     keyboard, no pan -> -keyboardHeight (sheet above the keyboard)
-     keyboard + pan   -> ~0 (layout bottom IS the visible bottom)
-   Height shrinks to the visible area so 收起 + history stay on
-   screen above the keyboard. Updates are rAF-coalesced and write
-   transform (compositor) freely but height only when it changes,
-   so following the keyboard slide never thrashes layout. */
-var fitChatQueued=false;
+/* Glue the sheet to the bottom of the *visible* viewport, the same
+   way the resident bar glues to the keyboard: its bottom sits on
+   the visible bottom edge (bottom = innerHeight - offsetTop -
+   height), right whether Safari pans the visual viewport to reveal
+   the input, doesn't, or pans halfway — the input row stays right
+   above the keyboard, never under it. Height shrinks to the visible
+   area (head + chips go compact via .kbup) so 收起 and the history
+   stay on screen too, and if the newest message was in view it
+   stays in view as the sheet shrinks. The background board/lobby
+   stays pinned (syncPageLockToViewport cancels Safari's pan), the
+   list is the one thing that scrolls, and 收起 answers on
+   pointerdown (below), so none of this can trap a tap. Writes only
+   happen when a value actually changes, so following the keyboard
+   slide frame by frame never thrashes layout. */
 function fitChatPanel(){
-  if(fitChatQueued) return;
-  fitChatQueued=true;
-  requestAnimationFrame(function(){
-    fitChatQueued=false;
-    var p=document.getElementById('chatPanel');
-    if(!p||!chat.open) return;
-    var vv=window.visualViewport;
-    if(!vv) return;
-    var kb=Math.max(0,Math.round(window.innerHeight-vv.height));
-    if(kb<40){ /* no keyboard: hand sizing/position back to CSS */
-      if(chat.fitKb===0) return;
-      chat.fitKb=0; chat.fitDy=null; chat.fitH=0;
-      p.style.transform=''; p.style.height=''; p.style.transition='';
-      return;
-    }
-    chat.fitKb=kb;
-    var dy=Math.round(vv.offsetTop+vv.height-window.innerHeight);
-    var h=Math.max(260,Math.min(560,Math.round(vv.height*0.94/8)*8));
-    if(dy===chat.fitDy&&h===chat.fitH) return;
-    p.style.transition='none'; /* follow the keyboard, don't chase it */
-    if(dy!==chat.fitDy){
-      chat.fitDy=dy;
-      p.style.transform='translate(-50%,'+dy+'px)';
-    }
-    if(h!==chat.fitH){
-      chat.fitH=h;
-      p.style.height=h+'px';
-    }
-  });
+  var p=document.getElementById('chatPanel');
+  if(!p||!chat.open) return;
+  var vv=window.visualViewport;
+  if(!vv) return;
+  var kb=Math.max(0,Math.round(window.innerHeight-vv.height));
+  if(kb<40){ /* no keyboard: hand sizing/position back to CSS */
+    if(chat.fitKb===0) return;
+    chat.fitKb=0; chat.fitBottom=null; chat.fitH=0;
+    p.classList.remove('kbup');
+    p.style.transform=''; p.style.height=''; p.style.transition=''; p.style.bottom='';
+    return;
+  }
+  chat.fitKb=kb;
+  p.classList.add('kbup');
+  var bottom=Math.max(-80,Math.round(window.innerHeight-(vv.offsetTop||0)-vv.height));
+  var h=Math.max(230,Math.min(560,Math.round(vv.height*0.94/8)*8));
+  if(bottom===chat.fitBottom&&h===chat.fitH) return;
+  var list=document.getElementById('chatList');
+  var keepBottom=list&&(list.scrollHeight-list.scrollTop-list.clientHeight<90);
+  p.style.transition='none'; /* follow the keyboard, don't chase it */
+  if(bottom!==chat.fitBottom){
+    chat.fitBottom=bottom;
+    p.style.bottom=bottom+'px';
+    p.style.transform='translate(-50%,0)';
+  }
+  if(h!==chat.fitH){
+    chat.fitH=h;
+    p.style.height=h+'px';
+    if(keepBottom) list.scrollTop=list.scrollHeight;
+  }
+}
+/* One follow loop while anything is pinned / open / floating: the
+   keyboard slide, Safari's pan and the accessory bar all move the
+   visual viewport, and resize/scroll events alone can miss a step —
+   checking every frame (writes only on change) keeps the bar and
+   the sheet glued and the background still. Stops by itself. */
+var viewportLoopOn=false;
+function startViewportLoop(){
+  if(viewportLoopOn) return;
+  viewportLoopOn=true;
+  requestAnimationFrame(viewportFollowLoop);
+}
+function viewportFollowLoop(){
+  syncPageLockToViewport();
+  fitChatPanel();
+  syncQuickBar();
+  var qi=document.getElementById('quickChatInput');
+  if(pageLock.mode||chat.open||quickFloat.on
+     ||(qi&&document.activeElement===qi)){
+    requestAnimationFrame(viewportFollowLoop);
+  }else viewportLoopOn=false;
 }
 if(window.visualViewport){
-  window.visualViewport.addEventListener('resize',fitChatPanel);
-  window.visualViewport.addEventListener('resize',syncPageLockToViewport);
-  /* offsetTop moves on visualViewport scroll (Safari's pan); the
-     rAF-coalesced writes above keep following it cheap */
-  window.visualViewport.addEventListener('scroll',fitChatPanel);
-  window.visualViewport.addEventListener('scroll',syncPageLockToViewport);
+  var onViewportMove=function(){
+    syncPageLockToViewport(); fitChatPanel(); syncQuickBar();
+    if(pageLock.mode||chat.open||quickFloat.on) startViewportLoop();
+  };
+  window.visualViewport.addEventListener('resize',onViewportMove);
+  /* offsetTop moves on visualViewport scroll (Safari's pan) */
+  window.visualViewport.addEventListener('scroll',onViewportMove);
 }
 window.addEventListener('scroll',function(){
   if(pageLock.mode) syncPageLockToViewport();
@@ -4280,7 +4380,7 @@ var chatInputEl=document.getElementById('chatInput');
 /* sheet typing pins the background too (openChatPanel already did;
    this covers a focus that somehow arrives without it) */
 chatInputEl.addEventListener('focus',function(){
-  if(chat.open) lockPageScroll('chat');
+  if(chat.open){ lockPageScroll('chat'); fitChatPanel(); startViewportLoop(); }
 });
 chatInputEl.addEventListener('compositionstart',function(){ chat.composing=true; });
 chatInputEl.addEventListener('compositionend',function(){ chat.composing=false; });
@@ -4310,21 +4410,29 @@ quickChatInputEl.addEventListener('compositionend',function(){ quickComposing=fa
 var quickLockTimer=null;
 function armQuickLock(){
   lockPageScroll('quick');
+  startViewportLoop();
   if(quickLockTimer) clearTimeout(quickLockTimer);
   quickLockTimer=setTimeout(function(){
     quickLockTimer=null;
     if(document.activeElement!==quickChatInputEl
-       &&pageLock.mode==='quick') unlockPageScroll('quick');
+       &&pageLock.mode==='quick'){ unfloatQuickBar(); unlockPageScroll('quick'); }
   },700);
 }
 quickChatInputEl.addEventListener('pointerdown',armQuickLock);
 quickChatInputEl.addEventListener('touchstart',armQuickLock,{passive:true});
 quickChatInputEl.addEventListener('focus',function(){
   if(quickLockTimer){ clearTimeout(quickLockTimer); quickLockTimer=null; }
+  if(quickFloat.unfloatTimer){ clearTimeout(quickFloat.unfloatTimer); quickFloat.unfloatTimer=null; }
   lockPageScroll('quick');
+  syncQuickBar(); /* keyboard may already be up (refocus) */
+  startViewportLoop(); /* then follow it up frame by frame */
 });
 quickChatInputEl.addEventListener('blur',function(){
   if(quickLockTimer){ clearTimeout(quickLockTimer); quickLockTimer=null; }
+  /* bar returns under the board once the keyboard is on its way
+     down — delayed a beat so a 发送 tap (which blurs first) still
+     lands on the button; the sheet opening takes it back at once */
+  if(chat.open) unfloatQuickBar(); else scheduleUnfloatQuickBar();
   if(pageLock.mode!=='quick') return; /* sheet owns the pin now */
   var y=unlockPageScroll('quick');
   if(y!=null) schedulePageRestore(y);
@@ -4342,8 +4450,16 @@ document.getElementById('quickChatForm').addEventListener('submit',function(e){
   if(!val.trim()) return;
   quickChatInputEl.value=''; /* clear in the same tap */
   var r=sendChat(val);
-  if(r===false){ quickChatInputEl.value=val; return; } /* keep words + keyboard */
-  quickChatInputEl.blur(); /* sent: back to the board, bubble showing */
+  if(r===false){
+    quickChatInputEl.value=val; /* keep the words… */
+    if(quickFloat.unfloatTimer){ clearTimeout(quickFloat.unfloatTimer); quickFloat.unfloatTimer=null; }
+    try{ quickChatInputEl.focus({preventScroll:true}); } /* …and the keyboard */
+    catch(err){ quickChatInputEl.focus(); }
+    syncQuickBar(); startViewportLoop();
+    return;
+  }
+  unfloatQuickBar(); /* sent: bar back under the board… */
+  quickChatInputEl.blur(); /* …keyboard down, bubble showing */
 });
 /* keyboard must never trap her: tapping anywhere outside the
    resident box (board, dice, 退出房间…) puts the keyboard away */
