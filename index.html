@@ -499,35 +499,50 @@ input{font-family:inherit}
    sent). Closing removes the class and restores scrollY, so the page
    scrolls normally again (exit buttons reachable). */
 body.chatopen{position:fixed;left:0;right:0;width:100%;overflow:hidden;overscroll-behavior:none}
-.chatbackdrop{position:fixed;inset:0;z-index:44;background:rgba(10,70,110,.38);
-  opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+/* while chat is up the board is dimmed behind the backdrop: pause its
+   looping animations so the compositor only has the sheet to move */
+body.chatopen .drift,body.chatopen .basefig.active{animation-play-state:paused}
+.chatbackdrop{position:fixed;inset:0;z-index:44;background:rgba(10,70,110,.38);touch-action:none;
+  opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
 .chatbackdrop.open{opacity:1;visibility:visible}
 .chatpanel{position:fixed;left:50%;bottom:0;z-index:45;width:min(660px,100%);
   height:64vh;height:min(64dvh,560px);max-height:92dvh;
   background:#fff;border-radius:24px 24px 0 0;
-  box-shadow:0 -8px 30px rgba(6,50,80,.35);
-  display:flex;flex-direction:column;touch-action:pan-y;
+  box-shadow:0 -6px 20px rgba(6,50,80,.3);
+  display:flex;flex-direction:column;touch-action:pan-y;will-change:transform;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   transform:translate(-50%,105%);visibility:hidden;
-  transition:transform .28s cubic-bezier(.2,1.2,.4,1),visibility .28s}
+  transition:transform .24s cubic-bezier(.2,1.2,.4,1),visibility .24s}
 .chatpanel.open{transform:translate(-50%,0);visibility:visible}
-.chathead{display:flex;align-items:center;gap:8px;padding:12px 14px 4px}
+.chathead{display:flex;align-items:center;gap:8px;padding:12px 14px 4px;position:relative;z-index:2}
 .chathead b{font-size:17px;color:var(--deep)}
 .chathead span{font-size:12px;font-weight:700;color:#6b8598;letter-spacing:1px}
-.chatclose{margin-left:auto;background:#e8f7ff;color:var(--deep);font-weight:800;font-size:13.5px;
-  padding:7px 15px;border-radius:999px;box-shadow:0 3px 0 #bfe6f7;transition:transform .12s}
+/* 收起 must never miss: a finger-sized target, and touch-action
+   manipulation (not the buttons' pan-y) so a tap with a slight drift
+   is still a tap, never swallowed as a page-scroll gesture */
+.chatclose{margin-left:auto;background:#e8f7ff;color:var(--deep);font-weight:800;font-size:14.5px;
+  padding:10px 20px;min-height:42px;border-radius:999px;box-shadow:0 3px 0 #bfe6f7;transition:transform .12s;
+  position:relative;z-index:2;touch-action:manipulation}
 .chatclose:active{transform:translateY(2px);box-shadow:0 1px 0 #bfe6f7}
 .quickrow{display:flex;flex-wrap:wrap;gap:6px;padding:9px 12px 3px}
 .quickchip{background:#fff0f4;border:2px solid #ffd3de;color:#d63a4e;font-weight:800;font-size:13px;
   padding:6px 12px;border-radius:999px;transition:transform .1s,opacity .15s}
 .quickchip:active{transform:scale(.94)}
 .quickchip.cooling{opacity:.5;pointer-events:none}
+/* the message list is the one thing that scrolls while the page behind
+   is locked: explicit pan-y so a vertical swipe on a bubble is handed
+   to this scroller (not swallowed as a page gesture), overscroll
+   contain so reaching the top/bottom never drags the board behind */
 .chatlist{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  touch-action:pan-y;contain:layout paint;
   padding:12px 14px 8px;background:#eef8ff;
   background-image:radial-gradient(#d7edf9 1.6px,transparent 1.7px);background-size:16px 16px;
   display:flex;flex-direction:column;gap:12px}
-.chatempty{text-align:center;color:#6b8598;font-weight:700;font-size:14px;margin:auto 0;padding:24px 10px}
-.chatrow{display:flex;gap:8px;align-items:flex-end;max-width:100%}
+.chatempty{flex:none;text-align:center;color:#6b8598;font-weight:700;font-size:14px;margin:auto 0;padding:24px 10px}
+/* flex:none: rows keep their full height and overflow the list instead
+   of being shrunk to fit it (Safari otherwise squashes the column and
+   there is nothing to scroll) */
+.chatrow{flex:none;display:flex;gap:8px;align-items:flex-end;max-width:100%}
 .chatrow.me{flex-direction:row-reverse}
 .chatava{width:36px;height:36px;flex:none;border-radius:50%;display:flex;align-items:flex-end;justify-content:center;
   background:radial-gradient(circle at 35% 30%,#fff,var(--tint,#e8f7ff) 78%);
@@ -745,7 +760,7 @@ body.chatopen{position:fixed;left:0;right:0;width:100%;overflow:hidden;overscrol
 <div class="chatbackdrop" id="chatBackdrop"></div>
 <section class="chatpanel" id="chatPanel" aria-label="房间聊天" aria-hidden="true">
   <div class="chathead"><b>房间聊天</b><span id="chatRoomCode"></span>
-    <button class="chatclose" id="chatCloseBtn">收起</button></div>
+    <button class="chatclose" id="chatCloseBtn" type="button">收起</button></div>
   <div class="quickrow" id="quickRow">
     <button class="quickchip" data-quick="快点快点">快点快点</button>
     <button class="quickchip" data-quick="别吃我！">别吃我！</button>
@@ -2154,7 +2169,7 @@ CHARS.forEach(function(c){
 });
 function takenCharIds(){
   var taken={};
-  if(online.preview&&online.preview.seats)
+  if(online.preview&&online.preview.phase!=='closed'&&online.preview.seats)
     online.preview.seats.forEach(function(seat){
       if(seat.playerId!==myPlayerId()) taken[seat.charId]=seat.nickname||'朋友';
     });
@@ -2175,6 +2190,21 @@ function pickOnlineChar(id){
     setOnlineMsg(charById(id).name+' 已经被朋友选啦，换一个宝宝吧',true); return; }
   online.pickId=(online.pickId===id?null:id);
   SFX.select(); refreshOnlineGrid();
+}
+/* room over (closed / left / found closed): forget every seat it held —
+   the previewed friend seats behind the 已被选 badges, my own remembered
+   pick, the old room code and the resume shortcut — so creating or
+   joining the next room starts with all six babies free to choose */
+function clearRoomSelection(){
+  online.preview=null; online.previewCode=''; online.previewAt=0;
+  online.pickId=null;
+  if(online.previewTimer){ clearTimeout(online.previewTimer); online.previewTimer=null; }
+  var jc=document.getElementById('joinCodeInput'); if(jc) jc.value='';
+  var cb=document.getElementById('createRoomBtn'); if(cb) cb.textContent='创建房间';
+  var hint=document.getElementById('onlineHint');
+  if(hint) hint.textContent='和 ONEDOOR 朋友开个房间，把链接发给她一起玩';
+  var row=document.getElementById('resumeRow'); if(row) row.classList.add('hidden');
+  refreshOnlineGrid();
 }
 function setMode(onlineMode){
   document.getElementById('modeSingleBtn').classList.toggle('on',!onlineMode);
@@ -2346,12 +2376,14 @@ async function previewRoom(code,silent){
     refreshOnlineGrid();
     if(!st){ if(!silent) setOnlineMsg('没找到房间 '+code+'，检查一下房间号吧',true); return null; }
     if(st.phase==='closed'){
+      clearRoomSelection();
       if(!silent) setOnlineMsg(st.closedReason==='idle'
         ?'房间太久没人动，已经自动结束啦':'这个房间已经关闭啦',true);
       return st;
     }
     if(roomIdle(st)){
       var closed=await closeRoomIfIdle(code);
+      clearRoomSelection();
       if(!silent) setOnlineMsg('房间太久没人动，已经自动结束啦',true);
       return closed||st;
     }
@@ -2393,6 +2425,7 @@ async function joinRoom(code){
     if(mine){ await reclaimSeat(code); return; }
     if(roomIdle(st)){
       await closeRoomIfIdle(code);
+      clearRoomSelection();
       setOnlineMsg('房间太久没人动，已经自动结束啦',true); return;
     }
     if(st.phase!=='lobby'||st.seats.length>=4) return; /* message already shown */
@@ -2452,6 +2485,7 @@ async function reclaimSeat(code){
     if(res.state&&res.state.phase==='closed'){
       deletePresence(code);
       storeDel('bbnexdoRoomSession');
+      clearRoomSelection();
       setOnlineMsg(res.state.closedReason==='idle'
         ?'房间太久没人动，已经自动结束啦':'这个房间已经关闭啦',true);
       return;
@@ -2618,7 +2652,9 @@ function roomClosed(st){
   stopOnlineLoops();
   if(online.roomCode) deletePresence(online.roomCode);
   online.active=false; online.state=null; online.boardGameId=null; online.roomNs='';
+  online.roomCode='';
   storeDel('bbnexdoRoomSession');
+  clearRoomSelection();
   backToSelect(); setMode(true);
   setOnlineMsg(st&&st.closedReason==='idle'
     ?'房间太久没人动，已经自动结束啦'
@@ -2660,8 +2696,9 @@ async function leaveOnlineRoom(){
   }catch(e){ /* leaving locally regardless */ }
   deletePresence(code);
   online.active=false; online.state=null; online.boardGameId=null; online.leaving=false;
-  online.roomNs='';
+  online.roomNs=''; online.roomCode='';
   storeDel('bbnexdoRoomSession');
+  clearRoomSelection();
   try{
     window.history.replaceState(null,'',window.location.pathname);
   }catch(e){}
@@ -3364,14 +3401,16 @@ var CHAT_MAX=30, CHAT_LEN=60;
 var chat={roomCode:'',open:false,unread:0,historyLoaded:false,seenIds:{},
   known:[],knownIds:{},pending:{},failed:{},ownConfirmed:{},healAttempts:{},
   bubbles:{},bubbleTimers:{},lastSendAt:0,lastText:'',lastTextAt:0,writing:false,
-  savedScrollY:0,renderSig:'',composing:false,hintTimer:null};
+  savedScrollY:0,renderSig:'',composing:false,hintTimer:null,
+  rowEls:{},emptyEl:null,lastSyncKey:null,fitBottom:null,fitMaxH:null};
 function chatReset(code){
   Object.keys(chat.bubbleTimers).forEach(function(k){ clearTimeout(chat.bubbleTimers[k]); });
   chat.roomCode=code||''; chat.unread=0; chat.historyLoaded=false; chat.seenIds={};
   chat.known=[]; chat.knownIds={}; chat.pending={}; chat.failed={};
   chat.ownConfirmed={}; chat.healAttempts={}; chat.bubbles={}; chat.bubbleTimers={};
   chat.lastText=''; chat.lastTextAt=0; chat.lastSendAt=0;
-  chat.renderSig='';
+  chat.renderSig=''; chat.rowEls={}; chat.emptyEl=null; chat.lastSyncKey=null;
+  var list=document.getElementById('chatList'); if(list) list.innerHTML='';
   updateChatBadge(); renderChatMessages(true);
 }
 function updateChatBadge(){
@@ -3449,7 +3488,15 @@ function syncChatFromState(st){
     });
   }
   updateChatBadge();
-  renderChatMessages(false);
+  /* polls land every second or two; when the server list and the
+     pending/failed counts are exactly as last time, nothing on screen
+     can have changed — skip the render entirely */
+  var syncKey=rawMsgs.length+':'+(rawMsgs.length?rawMsgs[rawMsgs.length-1].id:'')
+    +':'+Object.keys(chat.pending).length+':'+Object.keys(chat.failed).length;
+  if(syncKey!==chat.lastSyncKey||fresh.length){
+    chat.lastSyncKey=syncKey;
+    renderChatMessages(false);
+  }
 }
 /* speech bubble beside the sender's full-body figure (lobby: seat row) */
 function showChatBubble(m){
@@ -3530,52 +3577,82 @@ function renderChatMessages(forceScroll){
     return;
   }
   var nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<90;
+  var prevTop=list.scrollTop;
   chat.renderSig=sig;
-  list.innerHTML='';
+  /* incremental render: rows are keyed by message id and reused across
+     polls, so a new message appends one row and 发送中… flipping to
+     sent touches one status line. Rebuilding the whole list (and
+     re-decoding every avatar image) on each poll/send was the 卡. */
+  var keep={};
+  msgs.forEach(function(m){ keep[m.id]=1; });
+  Object.keys(chat.rowEls).forEach(function(id){
+    if(!keep[id]){ chat.rowEls[id].row.remove(); delete chat.rowEls[id]; }
+  });
   if(!msgs.length){
-    var empty=document.createElement('div');
-    empty.className='chatempty';
-    empty.textContent='还没有消息，发一句打个招呼吧';
-    list.appendChild(empty);
+    if(!chat.emptyEl){
+      chat.emptyEl=document.createElement('div');
+      chat.emptyEl.className='chatempty';
+      chat.emptyEl.textContent='还没有消息，发一句打个招呼吧';
+    }
+    if(chat.emptyEl.parentNode!==list) list.appendChild(chat.emptyEl);
     return;
   }
+  if(chat.emptyEl&&chat.emptyEl.parentNode===list) chat.emptyEl.remove();
+  var cursor=list.firstChild;
   msgs.forEach(function(m){
-    var me=m.pid===myPlayerId();
-    var c=charById(m.charId)||CHARS[0];
-    var row=document.createElement('div');
-    row.className='chatrow'+(me?' me':'');
-    var ava=document.createElement('div');
-    ava.className='chatava';
-    ava.style.setProperty('--tint',c.tint);
-    ava.innerHTML=headImg(c.id);
-    var col=document.createElement('div');
-    col.className='chatcol';
-    var name=document.createElement('div');
-    name.className='chatname';
-    name.textContent=(m.nick||'朋友')+(me?'（我）':'');
-    var cn=document.createElement('span');
-    cn.className='cname2'; cn.textContent=' · '+c.name;
-    name.appendChild(cn);
-    var text=document.createElement('div');
-    text.className='chattext';
-    text.style.setProperty('--tint',c.tint);
-    text.textContent=m.text; /* textContent only: chat text can never inject HTML */
-    col.appendChild(name); col.appendChild(text);
-    if(m._status==='pending'){
-      var st=document.createElement('div');
-      st.className='chatstatus'; st.textContent='发送中…';
-      col.appendChild(st);
-    }else if(m._status==='failed'){
-      var fb=document.createElement('button');
-      fb.type='button'; fb.className='chatstatus failed';
-      fb.textContent='没发出去，点一下重发';
-      fb.dataset.resend=m.id;
-      col.appendChild(fb);
-    }
-    row.appendChild(ava); row.appendChild(col);
-    list.appendChild(row);
+    var rec=chat.rowEls[m.id];
+    if(!rec){ rec=buildChatRow(m); chat.rowEls[m.id]=rec; }
+    var status=m._status||'';
+    if(rec.status!==status){ rec.status=status; updateChatRowStatus(rec,m); }
+    if(rec.row===cursor) cursor=cursor.nextSibling;
+    else list.insertBefore(rec.row,cursor);
   });
+  /* new messages only pull the list to the bottom when she was already
+     there (or just sent one herself); if she scrolled up to read
+     earlier messages, leave her exactly where she was */
   if(forceScroll||nearBottom) list.scrollTop=list.scrollHeight;
+  else if(list.scrollTop!==prevTop) list.scrollTop=prevTop;
+}
+function buildChatRow(m){
+  var me=m.pid===myPlayerId();
+  var c=charById(m.charId)||CHARS[0];
+  var row=document.createElement('div');
+  row.className='chatrow'+(me?' me':'');
+  var ava=document.createElement('div');
+  ava.className='chatava';
+  ava.style.setProperty('--tint',c.tint);
+  ava.innerHTML=headImg(c.id);
+  var img=ava.querySelector('img');
+  if(img) img.decoding='async'; /* never block a frame on avatar decode */
+  var col=document.createElement('div');
+  col.className='chatcol';
+  var name=document.createElement('div');
+  name.className='chatname';
+  name.textContent=(m.nick||'朋友')+(me?'（我）':'');
+  var cn=document.createElement('span');
+  cn.className='cname2'; cn.textContent=' · '+c.name;
+  name.appendChild(cn);
+  var text=document.createElement('div');
+  text.className='chattext';
+  text.style.setProperty('--tint',c.tint);
+  text.textContent=m.text; /* textContent only: chat text can never inject HTML */
+  col.appendChild(name); col.appendChild(text);
+  row.appendChild(ava); row.appendChild(col);
+  return {row:row,col:col,status:null,statusEl:null};
+}
+function updateChatRowStatus(rec,m){
+  if(rec.statusEl){ rec.statusEl.remove(); rec.statusEl=null; }
+  if(m._status==='pending'){
+    var st=document.createElement('div');
+    st.className='chatstatus'; st.textContent='发送中…';
+    rec.col.appendChild(st); rec.statusEl=st;
+  }else if(m._status==='failed'){
+    var fb=document.createElement('button');
+    fb.type='button'; fb.className='chatstatus failed';
+    fb.textContent='没发出去，点一下重发';
+    fb.dataset.resend=m.id;
+    rec.col.appendChild(fb); rec.statusEl=fb;
+  }
 }
 function lockPageScroll(){
   if(document.body.classList.contains('chatopen')) return; /* keep first saved Y */
@@ -3590,7 +3667,7 @@ function unlockPageScroll(){
   window.scrollTo(0,chat.savedScrollY||0);
 }
 function openChatPanel(){
-  if(!online.active) return;
+  if(!online.active||chat.open) return;
   chat.open=true; chat.unread=0; updateChatBadge();
   lockPageScroll();
   var p=document.getElementById('chatPanel');
@@ -3604,26 +3681,47 @@ function openChatPanel(){
   }
 }
 function closeChatPanel(){
+  var wasOpen=chat.open;
   chat.open=false;
   var p=document.getElementById('chatPanel');
   if(p){ p.classList.remove('open'); p.setAttribute('aria-hidden','true');
     p.style.bottom=''; p.style.maxHeight=''; }
+  chat.fitBottom=null; chat.fitMaxH=null;
   var b=document.getElementById('chatBackdrop');
   if(b) b.classList.remove('open');
   var inp=document.getElementById('chatInput');
-  if(inp&&document.activeElement===inp) inp.blur();
+  var kbOpen=!!(inp&&document.activeElement===inp);
+  if(inp) inp.blur(); /* keyboard down even if focus already moved on */
+  var y=chat.savedScrollY||0;
   unlockPageScroll(); /* page back exactly where it was, scrollable again */
-}
-/* keep the sheet above the on-screen keyboard */
-function fitChatPanel(){
-  var p=document.getElementById('chatPanel');
-  if(!p||!chat.open) return;
-  var vv=window.visualViewport;
-  if(vv){
-    var kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
-    p.style.bottom=kb+'px';
-    p.style.maxHeight=Math.max(260,Math.round(vv.height*0.92))+'px';
+  if(wasOpen&&kbOpen){
+    /* iOS is still sliding the keyboard away and can nudge the page as
+       the viewport grows back; once it settles, put the page back where
+       it was before the chat opened (skipped if chat reopened) */
+    setTimeout(function(){
+      if(!chat.open&&Math.abs((window.scrollY||0)-y)>2) window.scrollTo(0,y);
+    },350);
   }
+}
+/* keep the sheet above the on-screen keyboard. visualViewport scroll
+   fires in bursts while the keyboard animates; coalesce to one style
+   write per frame and skip writes that change nothing, so fitting
+   never thrashes layout mid-gesture */
+var fitChatQueued=false;
+function fitChatPanel(){
+  if(fitChatQueued) return;
+  fitChatQueued=true;
+  requestAnimationFrame(function(){
+    fitChatQueued=false;
+    var p=document.getElementById('chatPanel');
+    if(!p||!chat.open) return;
+    var vv=window.visualViewport;
+    if(!vv) return;
+    var kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop))+'px';
+    var mh=Math.max(260,Math.round(vv.height*0.92))+'px';
+    if(chat.fitBottom!==kb){ chat.fitBottom=kb; p.style.bottom=kb; }
+    if(chat.fitMaxH!==mh){ chat.fitMaxH=mh; p.style.maxHeight=mh; }
+  });
 }
 if(window.visualViewport){
   window.visualViewport.addEventListener('resize',fitChatPanel);
@@ -3792,10 +3890,45 @@ async function commitChatBatch(batch,code){
   chatFailedBatch(batch,code);
   return false;
 }
-document.getElementById('chatBtnGame').addEventListener('click',function(){ ac(); SFX.pop(); openChatPanel(); });
-document.getElementById('chatBtnLobby').addEventListener('click',function(){ ac(); SFX.pop(); openChatPanel(); });
-document.getElementById('chatCloseBtn').addEventListener('click',function(){ SFX.pop(); closeChatPanel(); });
-document.getElementById('chatBackdrop').addEventListener('click',closeChatPanel);
+/* open on pointerdown too: the sheet starts sliding the moment the
+   finger lands, not after it lifts (click stays for keyboard use;
+   openChatPanel ignores the same tap's trailing click) */
+function requestOpenChat(e){
+  if(e) e.preventDefault();
+  if(chat.open) return;
+  ac(); try{ SFX.pop(); }catch(err){}
+  openChatPanel();
+}
+['chatBtnGame','chatBtnLobby'].forEach(function(id){
+  var b=document.getElementById(id);
+  b.addEventListener('pointerdown',requestOpenChat);
+  b.addEventListener('touchstart',requestOpenChat,{passive:false});
+  b.addEventListener('click',requestOpenChat);
+});
+/* 收起 (and tapping the dimmed backdrop) closes on pointerdown, not
+   click: with the keyboard up, tapping 收起 first blurs the input, iOS
+   starts closing the keyboard, visualViewport resize makes
+   fitChatPanel drop the panel by the keyboard's height mid-tap, and
+   the click then lands where the button no longer is — the tap is
+   lost and 收起 looks dead. pointerdown fires before any of that;
+   preventDefault also stops the blur/scroll the tap would trigger
+   (closeChatPanel blurs the input itself). The click listener stays
+   as the keyboard-accessible path; after a pointerdown close it sees
+   chat.open false and ignores the same tap's trailing click. */
+function requestCloseChat(e){
+  if(e){ e.preventDefault(); e.stopPropagation(); }
+  if(!chat.open) return;
+  closeChatPanel();
+  try{ SFX.pop(); }catch(err){}
+}
+var chatCloseBtnEl=document.getElementById('chatCloseBtn');
+chatCloseBtnEl.addEventListener('pointerdown',requestCloseChat);
+chatCloseBtnEl.addEventListener('touchstart',requestCloseChat,{passive:false});
+chatCloseBtnEl.addEventListener('click',requestCloseChat);
+var chatBackdropEl=document.getElementById('chatBackdrop');
+chatBackdropEl.addEventListener('pointerdown',requestCloseChat);
+chatBackdropEl.addEventListener('touchstart',requestCloseChat,{passive:false});
+chatBackdropEl.addEventListener('click',requestCloseChat);
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&chat.open) closeChatPanel();
 });
@@ -3848,7 +3981,9 @@ renderChatMessages(true);
     });
     /* keep the taken-baby view fresh while choosing, gently */
     var previewTick=function(){
-      if(online.active) return;
+      /* room closed (selection cleared) or a different code typed:
+         stop previewing the old room so its seats never come back */
+      if(online.active||online.previewCode!==roomParam) return;
       var delay=12000;
       if(!document.hidden
          &&!document.getElementById('onlinePanel').classList.contains('hidden')){
