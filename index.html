@@ -378,8 +378,10 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 /* ===== online mode ===== */
 input{font-family:inherit}
 .modebar{display:flex;gap:8px;margin:12px 0 4px;position:relative;z-index:2}
-.modebtn{flex:1;padding:12px 8px;border-radius:999px;background:rgba(20,140,200,.55);border:2px solid rgba(255,255,255,.6);
-  color:#fff;font-weight:800;font-size:16px;letter-spacing:1px;transition:all .15s}
+.modebtn{flex:1;padding:10px 8px;border-radius:999px;background:rgba(20,140,200,.55);border:2px solid rgba(255,255,255,.6);
+  color:#fff;font-weight:800;font-size:16px;letter-spacing:1px;transition:all .15s;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.modebtn small{font-size:11px;font-weight:700;letter-spacing:0;opacity:.72;margin-top:2px}
 .modebtn.on{background:#fff;color:var(--deep);box-shadow:0 4px 0 #bfe6f7}
 .onlinepanel{position:relative;z-index:2}
 .oncard{background:rgba(255,255,255,.95);border-radius:20px;padding:14px;margin-top:10px;
@@ -466,8 +468,8 @@ input{font-family:inherit}
     </div>
 
     <div class="modebar">
-      <button class="modebtn on" id="modeSingleBtn">和电脑玩</button>
-      <button class="modebtn" id="modeOnlineBtn">和ONEDOOR玩</button>
+      <button class="modebtn on" id="modeSingleBtn"><span>和BBNEXDO玩</span><small>和电脑玩</small></button>
+      <button class="modebtn" id="modeOnlineBtn"><span>和ONEDOOR玩</span><small>开房间邀请好友一起玩</small></button>
     </div>
 
     <div id="singlePanel">
