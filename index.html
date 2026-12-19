@@ -452,6 +452,103 @@ input{font-family:inherit}
   padding:7px 13px;border-radius:999px;box-shadow:0 3px 0 #0d7fb8}
 .onlinebar .takeover{background:#ffb52e;color:#7a4a00;font-weight:800;font-size:12.5px;
   padding:7px 13px;border-radius:999px;box-shadow:0 3px 0 #d98e12}
+
+/* ===== room chat (lobby + in-game) ===== */
+.seatrow{position:relative}
+.lobbyhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.lobbyhead h3{margin:0}
+.chatentry{position:relative;flex:none;width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(180deg,#ff8fab,var(--pink));color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 0 #d94f70,0 8px 14px rgba(120,20,50,.28);transition:transform .12s}
+.chatentry:active{transform:translateY(3px);box-shadow:0 1px 0 #d94f70}
+.chatentry svg{width:21px;height:21px;flex:none}
+.chatentry.pill{width:auto;border-radius:999px;padding:0 15px;gap:6px;
+  font-weight:800;font-size:14.5px;letter-spacing:1px}
+.chatbadge{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;
+  border-radius:999px;background:var(--red);color:#fff;font-size:11px;font-weight:800;
+  line-height:19px;text-align:center;box-shadow:0 2px 0 rgba(160,20,40,.45);z-index:2}
+.chatbadge.hidden{display:none}
+body.chatopen{overflow:hidden}
+.chatbackdrop{position:fixed;inset:0;z-index:44;background:rgba(10,70,110,.38);
+  opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.chatbackdrop.open{opacity:1;visibility:visible}
+.chatpanel{position:fixed;left:50%;bottom:0;z-index:45;width:min(660px,100%);
+  height:64vh;height:min(64dvh,560px);max-height:92dvh;
+  background:#fff;border-radius:24px 24px 0 0;
+  box-shadow:0 -8px 30px rgba(6,50,80,.35);
+  display:flex;flex-direction:column;touch-action:pan-y;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  transform:translate(-50%,105%);visibility:hidden;
+  transition:transform .28s cubic-bezier(.2,1.2,.4,1),visibility .28s}
+.chatpanel.open{transform:translate(-50%,0);visibility:visible}
+.chathead{display:flex;align-items:center;gap:8px;padding:12px 14px 4px}
+.chathead b{font-size:17px;color:var(--deep)}
+.chathead span{font-size:12px;font-weight:700;color:#6b8598;letter-spacing:1px}
+.chatclose{margin-left:auto;background:#e8f7ff;color:var(--deep);font-weight:800;font-size:13.5px;
+  padding:7px 15px;border-radius:999px;box-shadow:0 3px 0 #bfe6f7;transition:transform .12s}
+.chatclose:active{transform:translateY(2px);box-shadow:0 1px 0 #bfe6f7}
+.quickrow{display:flex;flex-wrap:wrap;gap:6px;padding:9px 12px 3px}
+.quickchip{background:#fff0f4;border:2px solid #ffd3de;color:#d63a4e;font-weight:800;font-size:13px;
+  padding:6px 12px;border-radius:999px;transition:transform .1s}
+.quickchip:active{transform:scale(.94)}
+.chatlist{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:12px 14px 8px;background:#eef8ff;
+  background-image:radial-gradient(#d7edf9 1.6px,transparent 1.7px);background-size:16px 16px;
+  display:flex;flex-direction:column;gap:12px}
+.chatempty{text-align:center;color:#6b8598;font-weight:700;font-size:14px;margin:auto 0;padding:24px 10px}
+.chatrow{display:flex;gap:8px;align-items:flex-end;max-width:100%}
+.chatrow.me{flex-direction:row-reverse}
+.chatava{width:36px;height:36px;flex:none;border-radius:50%;display:flex;align-items:flex-end;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#fff,var(--tint,#e8f7ff) 78%);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.05)}
+.chatava img{height:39px;width:auto;max-width:none;pointer-events:none}
+.chatcol{display:flex;flex-direction:column;max-width:74%;min-width:0}
+.chatrow.me .chatcol{align-items:flex-end}
+.chatname{font-size:11px;font-weight:800;color:#6b8598;margin:0 4px 3px;max-width:100%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatname .cname2{font-weight:700;opacity:.75}
+.chattext{background:#fff;color:var(--ink);border:2px solid var(--tint,#d9ecf7);
+  border-radius:16px 16px 16px 5px;padding:7px 11px;font-size:15px;font-weight:600;line-height:1.45;
+  word-break:break-word;white-space:pre-wrap;box-shadow:0 3px 0 rgba(13,110,160,.16)}
+.chatrow.me .chattext{background:linear-gradient(180deg,#ff8fab,var(--pink));border-color:#ff8fab;
+  color:#fff;border-radius:16px 16px 5px 16px}
+.chatstatus{font-size:11px;font-weight:700;color:#8aa5b5;margin:3px 4px 0}
+.chatstatus.failed{color:#d63a4e;cursor:pointer;padding:0;text-align:right}
+.chathint{min-height:17px;text-align:center;font-size:12px;font-weight:700;color:#d63a4e;margin:3px 0 0}
+.chatform{display:flex;gap:8px;padding:5px 12px 12px;align-items:center}
+.chatinput{flex:1;min-width:0;font-size:16px;font-weight:600;color:var(--ink);padding:11px 15px;
+  border-radius:999px;border:2.5px solid #bfe6f7;background:#f4fbff;outline:none;
+  -webkit-user-select:text;user-select:text;touch-action:auto}
+.chatinput:focus{border-color:var(--blue)}
+.chatsend{flex:none;background:linear-gradient(180deg,#ff8fab,var(--pink));color:#fff;font-weight:800;
+  font-size:16px;letter-spacing:2px;padding:11px 21px;border-radius:999px;
+  box-shadow:0 4px 0 #d94f70;transition:transform .12s}
+.chatsend:active{transform:translateY(3px);box-shadow:0 1px 0 #d94f70}
+/* chat speech bubble beside the baby's full-body figure: extends into the
+   gap above / below the board like the whose-turn bubble, never blocks taps */
+.basefig .chatbubble{position:absolute;z-index:30;pointer-events:none;
+  max-width:min(46vw,210px);width:max-content;
+  background:#fff;color:var(--ink);border:2.5px solid var(--c,#ff6b8a);border-radius:16px;
+  font-size:13px;font-weight:700;line-height:1.35;padding:6px 10px;word-break:break-word;
+  box-shadow:0 4px 0 rgba(13,110,160,.28),0 10px 18px rgba(8,80,120,.28)}
+.basefig .chatbubble:empty{display:none}
+.basefig .chatbubble.pop{animation:chatPop .3s cubic-bezier(.2,1.6,.4,1)}
+@keyframes chatPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.basefig.fig-slot0 .chatbubble{left:92%;top:58%}
+.basefig.fig-slot1 .chatbubble{right:92%;top:58%}
+.basefig.fig-slot3 .chatbubble{left:92%;bottom:58%}
+.basefig.fig-slot2 .chatbubble{right:92%;bottom:58%}
+.lobbybubble{position:absolute;right:74px;top:7px;z-index:6;pointer-events:none;
+  max-width:56%;width:max-content;background:#fff;color:var(--ink);
+  border:2.5px solid var(--c,#ff6b8a);border-radius:14px;
+  font-size:12.5px;font-weight:700;line-height:1.35;padding:4px 9px;word-break:break-word;
+  box-shadow:0 3px 0 rgba(13,110,160,.28),0 8px 14px rgba(8,80,120,.25);
+  animation:chatPop .3s cubic-bezier(.2,1.6,.4,1)}
+@media(prefers-reduced-motion:reduce){
+  .chatpanel,.chatbackdrop{transition:none}
+  .basefig .chatbubble.pop,.lobbybubble{animation:none}
+}
 </style>
 </head>
 <body>
@@ -554,7 +651,10 @@ input{font-family:inherit}
       <p class="onmsg" id="lobbyMsg" style="color:var(--deep);text-shadow:none"></p>
     </div>
     <div class="oncard">
-      <h3 id="lobbyPlayersTitle">已加入的玩家</h3>
+      <div class="lobbyhead">
+        <h3 id="lobbyPlayersTitle">已加入的玩家</h3>
+        <button class="chatentry pill hidden" id="chatBtnLobby" aria-label="打开房间聊天" title="聊天"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.7 1.4 5.1 3.7 6.6-.2 1.2-.8 2.7-1.7 3.7 2-.2 4-1 5.3-1.9.8.2 1.7.3 2.7.3 5.5 0 10-3.9 10-8.7S17.5 3 12 3Z" fill="#ffffff"/><circle cx="8" cy="11.7" r="1.4" fill="#ff6b8a"/><circle cx="12" cy="11.7" r="1.4" fill="#ff6b8a"/><circle cx="16" cy="11.7" r="1.4" fill="#ff6b8a"/></svg><span>聊天</span><span class="chatbadge hidden" id="chatBadgeLobby"></span></button>
+      </div>
       <div class="seatlist" id="seatList"></div>
     </div>
     <div class="oncard hidden" id="addAiCard">
@@ -579,7 +679,8 @@ input{font-family:inherit}
     <div class="turnbar">
       <div class="thead" id="turnHead"></div>
       <div class="ttext"><b id="turnTitle">准备开始</b><span id="turnSub"></span></div>
-      <span class="house" data-house style="width:27px;height:27px;flex:none"></span>
+      <span class="house" id="turnHouse" data-house style="width:27px;height:27px;flex:none"></span>
+      <button class="chatentry hidden" id="chatBtnGame" aria-label="打开房间聊天" title="聊天"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.7 1.4 5.1 3.7 6.6-.2 1.2-.8 2.7-1.7 3.7 2-.2 4-1 5.3-1.9.8.2 1.7.3 2.7.3 5.5 0 10-3.9 10-8.7S17.5 3 12 3Z" fill="#ffffff"/><circle cx="8" cy="11.7" r="1.4" fill="#ff6b8a"/><circle cx="12" cy="11.7" r="1.4" fill="#ff6b8a"/><circle cx="16" cy="11.7" r="1.4" fill="#ff6b8a"/></svg><span class="chatbadge hidden" id="chatBadgeGame"></span></button>
     </div>
     <div class="companions" id="chips"></div>
 
@@ -607,6 +708,26 @@ input{font-family:inherit}
     </div>
   </section>
 </div>
+
+<div class="chatbackdrop" id="chatBackdrop"></div>
+<section class="chatpanel" id="chatPanel" aria-label="房间聊天" aria-hidden="true">
+  <div class="chathead"><b>房间聊天</b><span id="chatRoomCode"></span>
+    <button class="chatclose" id="chatCloseBtn">收起</button></div>
+  <div class="quickrow" id="quickRow">
+    <button class="quickchip" data-quick="快点快点">快点快点</button>
+    <button class="quickchip" data-quick="别吃我！">别吃我！</button>
+    <button class="quickchip" data-quick="好厉害">好厉害</button>
+    <button class="quickchip" data-quick="哈哈哈哈">哈哈哈哈</button>
+    <button class="quickchip" data-quick="加油">加油</button>
+    <button class="quickchip" data-quick="我来啦！">我来啦！</button>
+  </div>
+  <div class="chatlist" id="chatList"></div>
+  <p class="chathint" id="chatHint"></p>
+  <form class="chatform" id="chatForm">
+    <input class="chatinput" id="chatInput" maxlength="60" placeholder="说点什么吧…" autocomplete="off" enterkeyhint="send">
+    <button class="chatsend" id="chatSendBtn" type="submit">发送</button>
+  </form>
+</section>
 
 <div id="winOverlay">
   <div class="wincard" id="winCard">
@@ -973,7 +1094,7 @@ function buildBoard(){
     var fig=document.createElement('div');
     fig.className='basefig fig-slot'+pl.slot+((pl.slot===0||pl.slot===1)?' fig-top':'');
     fig.style.setProperty('--c',c.color);
-    fig.innerHTML='<span class="figstand"></span>'+fullImg(pl.charId)+'<span class="figsay"></span><span class="turnsay"></span>';
+    fig.innerHTML='<span class="figstand"></span>'+fullImg(pl.charId)+'<span class="figsay"></span><span class="turnsay"></span><span class="chatbubble"></span>';
     cellsEl.appendChild(fig);
     pl.figEl=fig;
   });
@@ -1144,6 +1265,7 @@ function renderChips(){
       pl.fx=null;
     }
   });
+  applyChatBubbles();
 }
 function spawnFx(compEl,kind){
   var colors=['#ff6b8a','#ffb52e','#29b6e8'];
@@ -1272,6 +1394,7 @@ function startGame(){
   document.getElementById('selectScreen').style.display='none';
   document.getElementById('lobbyScreen').style.display='none';
   document.getElementById('onlineBar').classList.remove('show');
+  refreshChatEntry();
   document.getElementById('restartBtn').textContent='再来一局';
   document.getElementById('reselectBtn').textContent='重新选角';
   document.getElementById('winAgainBtn').textContent='再来一局';
@@ -1596,6 +1719,7 @@ function backToSelect(){
   document.getElementById('gameScreen').style.display='none';
   document.getElementById('lobbyScreen').style.display='none';
   document.getElementById('onlineBar').classList.remove('show');
+  refreshChatEntry();
   document.getElementById('selectScreen').style.display='block';
   refreshSelect(); window.scrollTo(0,0);
 }
@@ -2132,7 +2256,7 @@ async function createRoom(){
         createdAt:now,updatedAt:now,lastWriter:randToken(10),
         seats:[{playerId:myPlayerId(),nickname:nick,charId:online.pickId,
           kind:'human',lastSeen:now}],
-        game:freshGame(1)};
+        messages:[],game:freshGame(1)};
       await putRoom(code,state,ns);
       var verify=await getRoom(code,ns);
       if(verify&&verify.hostId===myPlayerId()){
@@ -2266,6 +2390,7 @@ function enterRoom(code,state){
   online.handledEvents={}; online.boardGameId=null; online.winShownFor='';
   online.failStreak=0; online.hbFailStreak=0; online.presenceOn=false;
   online.writeChain=null; online.writeInFlight=0; online.pendingWrites=0;
+  chatReset(code); refreshChatEntry();
   setSpeed(1);
   storeSet('bbnexdoRoomSession',JSON.stringify({roomCode:code,playerId:myPlayerId()}));
   try{
@@ -2309,8 +2434,10 @@ async function pollOnce(){
     if(st&&st.phase==='closed'){ roomClosed(); return; }
     if(st){
       setOnlineStatus('已连接');
-      /* unchanged version: skip the re-render entirely */
+      /* unchanged version: skip the board re-render, but chat messages
+         ride the same poll without bumping the version */
       if(st.version>online.lastVersion) handleOnlineState(st);
+      else syncChatFromState(st);
     }else setOnlineStatus('房间找不到了…');
   }catch(e){
     online.failStreak++;
@@ -2471,7 +2598,10 @@ function renderLobby(st){
     var tag=seat.kind==='ai'?'电脑'
       :(seat.playerId===st.hostId?'房主':(onlineNow?'在线':'可能掉线'));
     var who=seat.playerId===myPlayerId()?'（你）':'';
+    var bubble=(typeof chat!=='undefined'&&chat&&seat.playerId)?chat.bubbles[seat.playerId]:null;
     row.innerHTML='<div class="shead">'+headImg(seat.charId)+'</div>'
+      +(bubble&&bubble.until>Date.now()
+        ?'<span class="lobbybubble">'+escHtml(bubble.text)+'</span>':'')
       +'<div class="smeta"><b>'+escHtml(seat.nickname)+who+'</b><span>'+c.name+'</span></div>'
       +'<span class="stag'+(seat.kind==='human'&&!onlineNow?' off':'')+'">'+tag+'</span>'
       +(isHost()&&seat.kind==='ai'
@@ -2578,7 +2708,7 @@ async function onlineRestartOrLobby(){
 function syncPlayerMeta(st){
   st.seats.forEach(function(seat,i){
     var pl=players[i]; if(!pl) return;
-    pl.nickname=seat.nickname; pl.kind=seat.kind;
+    pl.nickname=seat.nickname; pl.kind=seat.kind; pl.playerId=seat.playerId;
     pl.isAI=seatIsAI(seat);
     pl.isHuman=seat.kind==='human';
     pl.isMine=seat.playerId===myPlayerId()&&!seat.aiControlled;
@@ -2587,7 +2717,7 @@ function syncPlayerMeta(st){
 function buildOnlineBoard(st){
   gameToken++;
   players=st.seats.map(function(seat,i){
-    return {charId:seat.charId,kind:seat.kind,nickname:seat.nickname,
+    return {charId:seat.charId,kind:seat.kind,nickname:seat.nickname,playerId:seat.playerId,
       isHuman:seat.kind==='human',isAI:seatIsAI(seat),
       isMine:seat.playerId===myPlayerId()&&!seat.aiControlled,
       seatIndex:i,slot:SLOT_ORDER[i],
@@ -2689,6 +2819,7 @@ function handleOnlineState(st){
   if(st.version<online.lastVersion) return;
   online.lastVersion=st.version;
   online.state=st;
+  syncChatFromState(st);
   /* room-count presence follows the phase: finished rooms free
      their slot, rematch / back-to-lobby takes it again */
   if(st.hostId===myPlayerId()){
@@ -2989,6 +3120,386 @@ async function takeoverSeat(idx){
     if(res.state) handleOnlineState(res.state);
   }catch(e){ setOnlineStatus('网络不太好，再试一次'); }
 }
+
+
+/* ---------- room chat （等待大厅 + 对局中都能聊） ----------
+   Messages live in the room state's top-level `messages` array (last 30;
+   rooms created before chat simply have no such field yet). Sending is
+   optimistic: the bubble shows in the same tap, the write queues behind
+   any dice / move write on the same chain, and it PATCHes only the
+   messages field (plus updatedAt and my seen-<id> heartbeat), so a chat
+   write can never clobber the board, seats or turn. Receiving rides the
+   existing room poll — chat writes do not bump the room version, so the
+   poll syncs chat even when the version is unchanged; no extra polling.
+   Computer seats never send: only my own human, non-taken-over seat can. */
+var CHAT_MAX=30, CHAT_LEN=60;
+var chat={roomCode:'',open:false,unread:0,historyLoaded:false,seenIds:{},
+  known:[],knownIds:{},pending:{},failed:{},ownConfirmed:{},healAttempts:{},
+  bubbles:{},bubbleTimers:{},lastSendAt:0,renderSig:'',composing:false,hintTimer:null};
+function chatReset(code){
+  Object.keys(chat.bubbleTimers).forEach(function(k){ clearTimeout(chat.bubbleTimers[k]); });
+  chat.roomCode=code||''; chat.unread=0; chat.historyLoaded=false; chat.seenIds={};
+  chat.known=[]; chat.knownIds={}; chat.pending={}; chat.failed={};
+  chat.ownConfirmed={}; chat.healAttempts={}; chat.bubbles={}; chat.bubbleTimers={};
+  chat.renderSig='';
+  updateChatBadge(); renderChatMessages(true);
+}
+function updateChatBadge(){
+  ['chatBadgeGame','chatBadgeLobby'].forEach(function(id){
+    var el=document.getElementById(id); if(!el) return;
+    el.textContent=chat.unread>9?'9+':String(chat.unread);
+    el.classList.toggle('hidden',!chat.unread);
+  });
+  var codeEl=document.getElementById('chatRoomCode');
+  if(codeEl) codeEl.textContent=online.roomCode?('房间 '+online.roomCode):'';
+}
+/* entry buttons live in the turn bar (in-game) and the lobby seat card,
+   so they never cover the board; single-player keeps the house icon */
+function refreshChatEntry(){
+  if(typeof chat==='undefined'||!chat) return;
+  var show=!!online.active;
+  var g=document.getElementById('chatBtnGame'),
+      l=document.getElementById('chatBtnLobby'),
+      h=document.getElementById('turnHouse');
+  if(g) g.classList.toggle('hidden',!show);
+  if(l) l.classList.toggle('hidden',!show);
+  if(h) h.classList.toggle('hidden',show);
+  if(!show){ closeChatPanel(); if(chat.roomCode) chatReset(''); }
+  updateChatBadge();
+}
+function syncChatFromState(st){
+  if(typeof chat==='undefined'||!chat||!st||!online.active) return;
+  if(chat.roomCode!==st.roomCode) chatReset(st.roomCode);
+  var msgs=Array.isArray(st.messages)?st.messages:[];
+  var first=!chat.historyLoaded; chat.historyLoaded=true;
+  var fresh=[], present={};
+  msgs.forEach(function(m){
+    if(!m||!m.id||typeof m.text!=='string') return;
+    present[m.id]=1;
+    delete chat.pending[m.id]; delete chat.failed[m.id];
+    if(!chat.knownIds[m.id]){ chat.knownIds[m.id]=1; chat.known.push(m); }
+    if(m.pid===myPlayerId()) chat.ownConfirmed[m.id]=m;
+    if(!chat.seenIds[m.id]){
+      chat.seenIds[m.id]=1;
+      if(!first&&m.pid!==myPlayerId()) fresh.push(m);
+    }
+  });
+  if(chat.known.length>60){
+    chat.known.splice(0,chat.known.length-60).forEach(function(m){
+      delete chat.knownIds[m.id];
+    });
+  }
+  if(fresh.length){
+    fresh.forEach(showChatBubble);
+    if(!chat.open) chat.unread+=fresh.length;
+    SFX.pop();
+  }
+  /* self-heal: a friend's full-state game write based on a pre-chat copy
+     can wipe a just-landed message; if one of my recent confirmed
+     messages vanished from the server list (and was not just trimmed
+     past the 30 cap), quietly send it again with the same id */
+  if(!first&&st.phase!=='closed'){
+    var oldestTs=msgs.length?Math.min.apply(null,msgs.map(function(m){ return m.ts||0; })):0;
+    var missing=Object.keys(chat.ownConfirmed).map(function(id){ return chat.ownConfirmed[id]; })
+      .filter(function(m){
+        return !present[m.id]&&!chat.pending[m.id]&&!chat.failed[m.id]
+          &&(chat.healAttempts[m.id]||0)<3
+          &&m.ts>Date.now()-10*60*1000
+          &&(msgs.length<CHAT_MAX||m.ts>=oldestTs);
+      })
+      .sort(function(a,b){ return (b.ts||0)-(a.ts||0); }).slice(0,3)
+      .sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+    missing.forEach(function(m){
+      chat.healAttempts[m.id]=(chat.healAttempts[m.id]||0)+1;
+      chat.lastSendAt=0;
+      sendChat(null,m,true);
+      chat.lastSendAt=0;
+    });
+  }
+  updateChatBadge();
+  renderChatMessages(false);
+}
+/* speech bubble beside the sender's full-body figure (lobby: seat row) */
+function showChatBubble(m){
+  if(!m||!m.pid) return;
+  var chars=Array.from(String(m.text||''));
+  var shown=chars.length>30?chars.slice(0,30).join('')+'…':chars.join('');
+  var ms=Math.min(6000,2800+chars.length*70);
+  chat.bubbles[m.pid]={text:shown,until:Date.now()+ms};
+  if(chat.bubbleTimers[m.pid]) clearTimeout(chat.bubbleTimers[m.pid]);
+  chat.bubbleTimers[m.pid]=setTimeout(function(){
+    delete chat.bubbles[m.pid]; delete chat.bubbleTimers[m.pid];
+    applyChatBubbles(); refreshLobbyBubbles();
+  },ms);
+  applyChatBubbles(); refreshLobbyBubbles();
+}
+function refreshLobbyBubbles(){
+  if(online.active&&online.state&&online.state.phase==='lobby'
+     &&document.getElementById('lobbyScreen').style.display==='block')
+    renderLobby(online.state);
+}
+function applyChatBubbles(){
+  if(typeof chat==='undefined'||!chat||typeof players==='undefined'||!players) return;
+  players.forEach(function(pl){
+    if(!pl.figEl) return;
+    var el=pl.figEl.querySelector('.chatbubble'); if(!el) return;
+    var b=pl.playerId?chat.bubbles[pl.playerId]:null;
+    var txt=(b&&b.until>Date.now())?b.text:'';
+    if(el.textContent!==txt){
+      el.textContent=txt;
+      el.classList.remove('pop');
+      if(txt){ void el.offsetWidth; el.classList.add('pop'); }
+    }
+  });
+}
+function chatDisplayMessages(){
+  var extra=[];
+  Object.keys(chat.pending).forEach(function(id){
+    var m=Object.assign({},chat.pending[id]); m._status='pending'; extra.push(m);
+  });
+  Object.keys(chat.failed).forEach(function(id){
+    var m=Object.assign({},chat.failed[id]); m._status='failed'; extra.push(m);
+  });
+  extra.sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+  return chat.known.concat(extra);
+}
+function renderChatMessages(forceScroll){
+  var list=document.getElementById('chatList'); if(!list) return;
+  var msgs=chatDisplayMessages();
+  var sig=msgs.map(function(m){ return m.id+':'+(m._status||''); }).join('|');
+  if(sig===chat.renderSig){
+    if(forceScroll) list.scrollTop=list.scrollHeight;
+    return;
+  }
+  var nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<90;
+  chat.renderSig=sig;
+  list.innerHTML='';
+  if(!msgs.length){
+    var empty=document.createElement('div');
+    empty.className='chatempty';
+    empty.textContent='还没有消息，发一句打个招呼吧';
+    list.appendChild(empty);
+    return;
+  }
+  msgs.forEach(function(m){
+    var me=m.pid===myPlayerId();
+    var c=charById(m.charId)||CHARS[0];
+    var row=document.createElement('div');
+    row.className='chatrow'+(me?' me':'');
+    var ava=document.createElement('div');
+    ava.className='chatava';
+    ava.style.setProperty('--tint',c.tint);
+    ava.innerHTML=headImg(c.id);
+    var col=document.createElement('div');
+    col.className='chatcol';
+    var name=document.createElement('div');
+    name.className='chatname';
+    name.textContent=(m.nick||'朋友')+(me?'（我）':'');
+    var cn=document.createElement('span');
+    cn.className='cname2'; cn.textContent=' · '+c.name;
+    name.appendChild(cn);
+    var text=document.createElement('div');
+    text.className='chattext';
+    text.style.setProperty('--tint',c.tint);
+    text.textContent=m.text; /* textContent only: chat text can never inject HTML */
+    col.appendChild(name); col.appendChild(text);
+    if(m._status==='pending'){
+      var st=document.createElement('div');
+      st.className='chatstatus'; st.textContent='发送中…';
+      col.appendChild(st);
+    }else if(m._status==='failed'){
+      var fb=document.createElement('button');
+      fb.type='button'; fb.className='chatstatus failed';
+      fb.textContent='没发出去，点一下重发';
+      fb.dataset.resend=m.id;
+      col.appendChild(fb);
+    }
+    row.appendChild(ava); row.appendChild(col);
+    list.appendChild(row);
+  });
+  if(forceScroll||nearBottom) list.scrollTop=list.scrollHeight;
+}
+function openChatPanel(){
+  if(!online.active) return;
+  chat.open=true; chat.unread=0; updateChatBadge();
+  var p=document.getElementById('chatPanel');
+  p.classList.add('open'); p.setAttribute('aria-hidden','false');
+  document.getElementById('chatBackdrop').classList.add('open');
+  document.body.classList.add('chatopen');
+  renderChatMessages(true);
+  fitChatPanel();
+  if(window.matchMedia&&window.matchMedia('(pointer:fine)').matches)
+    document.getElementById('chatInput').focus();
+}
+function closeChatPanel(){
+  chat.open=false;
+  var p=document.getElementById('chatPanel');
+  if(p){ p.classList.remove('open'); p.setAttribute('aria-hidden','true'); p.style.bottom=''; }
+  var b=document.getElementById('chatBackdrop');
+  if(b) b.classList.remove('open');
+  document.body.classList.remove('chatopen');
+  var inp=document.getElementById('chatInput');
+  if(inp&&document.activeElement===inp) inp.blur();
+}
+/* keep the sheet above the on-screen keyboard */
+function fitChatPanel(){
+  var p=document.getElementById('chatPanel');
+  if(!p||!chat.open) return;
+  var vv=window.visualViewport;
+  if(vv){
+    var kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+    p.style.bottom=kb+'px';
+    p.style.maxHeight=Math.max(260,Math.round(vv.height*0.92))+'px';
+  }
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',fitChatPanel);
+  window.visualViewport.addEventListener('scroll',fitChatPanel);
+}
+function chatHint(msg){
+  var el=document.getElementById('chatHint'); if(!el) return;
+  el.textContent=msg||'';
+  if(chat.hintTimer) clearTimeout(chat.hintTimer);
+  if(msg) chat.hintTimer=setTimeout(function(){ el.textContent=''; },2200);
+}
+function sanitizeChatText(raw){
+  var t=String(raw==null?'':raw).replace(/[\u0000-\u001f\u007f]/g,' ').trim();
+  return Array.from(t).slice(0,CHAT_LEN).join('');
+}
+function sendChat(raw,existing,quiet){
+  if(!online.active||!online.state||online.leaving) return false;
+  var idx=mySeatIndex(); if(idx<0) return false;
+  var seat=online.state.seats[idx];
+  if(!seat||seat.kind!=='human'||seat.aiControlled){
+    chatHint('你的宝宝被电脑托管啦，刷新接手后再聊天');
+    return false;
+  }
+  var now=Date.now();
+  if(now-chat.lastSendAt<450){ chatHint('发太快啦，慢一点点'); return false; }
+  var text=sanitizeChatText(existing?existing.text:raw);
+  if(!text) return false;
+  chat.lastSendAt=now;
+  var msg=existing
+    ? {id:existing.id,pid:myPlayerId(),nick:seat.nickname||existing.nick||'朋友',
+       charId:seat.charId,text:text,ts:existing.ts||now}
+    : {id:'m'+now.toString(36)+randToken(8).toLowerCase(),pid:myPlayerId(),
+       nick:seat.nickname||'朋友',charId:seat.charId,text:text,ts:now};
+  chat.pending[msg.id]=msg;
+  delete chat.failed[msg.id];
+  chat.seenIds[msg.id]=1;
+  chatHint('');
+  if(!quiet){ showChatBubble(msg); SFX.pop(); }
+  renderChatMessages(true);
+  queueChatWrite(msg);
+  return true;
+}
+/* serialized with dice / move writes on the same chain */
+function queueChatWrite(msg){
+  var code=online.roomCode;
+  online.pendingWrites++;
+  if(!online.writeChain) online.writeChain=Promise.resolve();
+  online.writeChain=online.writeChain.then(async function(){
+    online.writeInFlight++; online.writeStartedAt=Date.now();
+    try{ await commitChat(msg,code); }catch(e){ /* commitChat reports itself */ }
+    online.writeInFlight--; online.pendingWrites--;
+  });
+}
+function chatConfirmed(msg,st){
+  delete chat.pending[msg.id]; delete chat.failed[msg.id];
+  chat.ownConfirmed[msg.id]=msg;
+  if(st) syncChatFromState(st);
+  else if(!chat.knownIds[msg.id]){ chat.knownIds[msg.id]=1; chat.known.push(msg); }
+  renderChatMessages(false);
+}
+function chatFailed(msg){
+  delete chat.pending[msg.id];
+  chat.failed[msg.id]=msg;
+  chatHint('消息没发出去，点一下可以重发');
+  renderChatMessages(false);
+}
+async function commitChat(msg,code){
+  if(online.leaving||code!==online.roomCode){ chatFailed(msg); return; }
+  var netFails=0;
+  for(var attempt=0;attempt<4;attempt++){
+    try{
+      var fresh=await getRoom(code);
+      if(!fresh||fresh.phase==='closed'){ chatFailed(msg); return; }
+      var seat=null;
+      fresh.seats.forEach(function(x){ if(x.playerId===msg.pid) seat=x; });
+      if(!seat||seat.kind!=='human'||seat.aiControlled){ chatFailed(msg); return; }
+      var msgs=Array.isArray(fresh.messages)?fresh.messages.slice():[];
+      if(msgs.some(function(m){ return m&&m.id===msg.id; })){
+        chatConfirmed(msg,fresh); return;
+      }
+      msgs.push({id:msg.id,pid:msg.pid,nick:msg.nick,charId:msg.charId,text:msg.text,ts:msg.ts});
+      if(msgs.length>CHAT_MAX) msgs=msgs.slice(-CHAT_MAX);
+      var body={messages:msgs,updatedAt:Date.now()};
+      body['seen-'+myPlayerId()]=Date.now();
+      var r=await fetchJson(roomUrl(code),{method:'PATCH',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(!r.ok) throw httpError(r,'patch');
+      online.lastWriteAt=Date.now();
+      var verify=null;
+      try{ verify=await getRoom(code); }catch(e){ verify=null; }
+      if(!verify){ chatConfirmed(msg,null); return; }
+      if(Array.isArray(verify.messages)
+         &&verify.messages.some(function(m){ return m&&m.id===msg.id; })){
+        chatConfirmed(msg,verify); return;
+      }
+      /* overwritten by a simultaneous write: re-append on the freshest list */
+      if(attempt<3) await sleep(jitter(150*(attempt+1)));
+    }catch(e){
+      if(e&&e.status&&!isRetryable(e)){
+        /* PATCH refused outright: fall back to a full read-modify-write */
+        try{
+          var res=await transactRoom(code,function(draft){
+            if(draft.phase==='closed') return false;
+            if(!Array.isArray(draft.messages)) draft.messages=[];
+            if(draft.messages.some(function(m){ return m&&m.id===msg.id; })) return true;
+            draft.messages.push({id:msg.id,pid:msg.pid,nick:msg.nick,
+              charId:msg.charId,text:msg.text,ts:msg.ts});
+            if(draft.messages.length>CHAT_MAX)
+              draft.messages=draft.messages.slice(-CHAT_MAX);
+            return true;
+          });
+          if(res.ok){ chatConfirmed(msg,res.state); return; }
+        }catch(e2){ /* fall through to failed */ }
+        chatFailed(msg); return;
+      }
+      if(attempt>=3||netFails>=2){ chatFailed(msg); return; }
+      netFails++;
+      await sleep((e&&e.retryAfterMs)||jitter(Math.min(4000,700*Math.pow(2,netFails-1))));
+    }
+  }
+  chatFailed(msg);
+}
+document.getElementById('chatBtnGame').addEventListener('click',function(){ ac(); SFX.pop(); openChatPanel(); });
+document.getElementById('chatBtnLobby').addEventListener('click',function(){ ac(); SFX.pop(); openChatPanel(); });
+document.getElementById('chatCloseBtn').addEventListener('click',function(){ SFX.pop(); closeChatPanel(); });
+document.getElementById('chatBackdrop').addEventListener('click',closeChatPanel);
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&chat.open) closeChatPanel();
+});
+document.getElementById('quickRow').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('[data-quick]'):null;
+  if(b) sendChat(b.dataset.quick);
+});
+document.getElementById('chatList').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('[data-resend]'):null;
+  if(!b) return;
+  var m=chat.failed[b.dataset.resend];
+  if(m){ chat.lastSendAt=0; sendChat(null,m); }
+});
+var chatInputEl=document.getElementById('chatInput');
+chatInputEl.addEventListener('compositionstart',function(){ chat.composing=true; });
+chatInputEl.addEventListener('compositionend',function(){ chat.composing=false; });
+document.getElementById('chatForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(chat.composing) return;
+  if(sendChat(chatInputEl.value)) chatInputEl.value='';
+  chatInputEl.focus();
+});
+renderChatMessages(true);
 
 /* ---------- boot: invite link / saved session ---------- */
 (function onlineBoot(){
