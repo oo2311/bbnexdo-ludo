@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-version="v25">
+<html lang="zh-CN" data-version="v27">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -196,7 +196,13 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .cell.safe svg{width:78%;height:78%}
 .cell.startcell svg{width:72%;height:72%}
 .cell.fly i::after{content:"";position:absolute;inset:5%;border-radius:26%;border:2.5px dashed #ffffff;
-  box-shadow:0 0 0 1.5px rgba(23,50,74,.35)}
+  box-shadow:0 0 0 1.5px rgba(23,50,74,.35);z-index:0}
+.cell.fly svg{width:86%;height:86%;position:relative;z-index:1;
+  filter:drop-shadow(0 2px 1px rgba(23,50,74,.35))}
+/* the far end of the dashed line wears the same colour and a plane too,
+   so the pair reads at a glance; only the start gets the dashed ring */
+.cell.flydest svg{width:76%;height:76%;position:relative;z-index:1;
+  filter:drop-shadow(0 2px 1px rgba(23,50,74,.35))}
 .cell.homecell i{background:transparent;box-shadow:none}
 .cell.homecell i .dotc{width:76%;aspect-ratio:1;background:#fff8dc;box-shadow:inset 0 0 0 3px var(--c),0 1px 2px rgba(23,50,74,.25);
   display:flex;align-items:center;justify-content:center}
@@ -690,7 +696,8 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
       开局 4 个宝宝都还在基地时，掷到 6 的机会会更高，好让大家尽快起飞；有人起飞后就恢复 1–6 等概率。偷偷告诉你：和BBNEXDO玩的时候，你有 <b>幸运 +20%</b>，掷到 6 的机会比电脑高一点点哦；和ONEDOOR联机时大家完全公平，没有加成。
       沿着赛道绕一圈进入自家彩色终点道，<b>刚好掷到终点</b>才算到家，掷过头的那颗不能走。
       落到对手宝宝的格子，就把对方送回基地；<b>星星格和起点格是安全格</b>，不会被吃。
-      落到自己颜色<b>虚线圈住的飞行格</b>，可以沿虚线一下飞到对面。
+      落到<b>自己颜色的格子</b>，再往前<b>跳 4 格</b>到下一个同色格（一次只跳一次，终点道入口前最后一个同色格不跳）。
+      落到带小飞机、连着虚线的<b>飞行格</b>，沿虚线<b>飞 12 格</b>到对面同色的格子，虚线两头颜色一样；先跳格正好跳进飞行格，也能接着飞，飞完不再跳格。
       先把 4 个宝宝全部送回家的一家获胜！
     </div>
     </div>
@@ -723,7 +730,7 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
         刷新页面或重新打开链接，会回到原来的座位。
       </div>
     </div>
-    <p class="verline">BBNEXDO飞行棋 · v25（发送框贴键盘版）</p>
+    <p class="verline">BBNEXDO飞行棋 · v27（传统棋盘对色版）</p>
   </section>
 
   <!-- ===== LOBBY SCREEN ===== -->
@@ -813,7 +820,7 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
 <button id="updateBanner" class="hidden" type="button">有新版啦，点这里刷新到最新版</button>
 <div class="chatbackdrop" id="chatBackdrop"></div>
 <section class="chatpanel" id="chatPanel" aria-label="房间聊天" aria-hidden="true">
-  <div class="chathead"><b>房间聊天</b><span id="chatRoomCode"></span><span class="vertag">v25</span>
+  <div class="chathead"><b>房间聊天</b><span id="chatRoomCode"></span><span class="vertag">v27</span>
     <button class="chatclose" id="chatCloseBtn" type="button">收起</button></div>
   <div class="quickrow" id="quickRow">
     <button class="quickchip" data-quick="快点快点">快点快点</button>
@@ -861,6 +868,14 @@ function sparkSVG(color,size){
 function starSVG(){
   /* white star, so safe cells add no colour beyond the participants' */
   return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 L62 38 L96 39 L69 60 L79 94 L50 73 L21 94 L31 60 L4 39 L38 38Z" fill="#ffffff" stroke="rgba(23,50,74,.28)" stroke-width="4" stroke-linejoin="round"/></svg>';
+}
+function planeSVG(c,angle){
+  /* chunky white plane on the owner's own colour, nose pointing along
+     that side's dashed shortcut; the cockpit dot carries the baby colour */
+  return '<svg viewBox="0 0 100 100" aria-hidden="true" style="transform:rotate('+angle+'deg)">'
+    +'<path d="M50 4 C56 4 59 10 59 18 L59 38 L90 58 C94 61 95 65 94 70 C93 74 90 76 86 75 L59 67 L59 80 L72 88 C75 90 76 93 75 96 C74 98 72 99 69 98 L50 93 L31 98 C28 99 26 98 25 96 C24 93 25 90 28 88 L41 80 L41 67 L14 75 C10 76 7 74 6 70 C5 65 6 61 10 58 L41 38 L41 18 C41 10 44 4 50 4 Z"'
+    +' fill="#ffffff" stroke="rgba(23,50,74,.45)" stroke-width="3.5" stroke-linejoin="round"/>'
+    +'<ellipse cx="50" cy="25" rx="5" ry="8.5" fill="'+c.color+'"/></svg>';
 }
 document.querySelectorAll('[data-house]').forEach(function(el){ el.innerHTML = houseSVG('#1ca9e1'); });
 document.getElementById('decoCloud1').innerHTML = cloudSVG(150,.85);
@@ -1087,12 +1102,29 @@ var SAFE={0:1,8:1,13:1,21:1,26:1,34:1,39:1,47:1};
 function baseSpots(slot){
   return [[1.85,1.75],[4.15,1.75],[1.85,3.9],[4.15,3.9]];
 }
-var FLY_FROM=20, FLY_TO=32; /* dashed shortcut: land on local 20, fly to local 32 */
-/* The board only ever shows the colours of the babies playing this game:
-   each side's base, home lane, start cell and piece stands use that baby's
-   own colour, and the track cells rotate through the participants'
-   colours. Babies who are not playing contribute no colour; an empty
-   corner and its home lane stay neutral cream / light grey. */
+var FLY_FROM=20, FLY_TO=32; /* dashed shortcut: land on local 20, fly 12 to local 32 */
+/* Traditional board colours: the 52 track cells cycle through the four
+   sides in fixed order (cell gi belongs to side gi%4, 13 cells each), so
+   a side's start cell (local 0), its own-colour cells (local 4, 8, ...),
+   its fly cell (local 20, on the arm opposite its home lane) and the
+   dashed line's far end (local 32) all wear that baby's colour, matching
+   its base and home lane. Only participating babies contribute colour:
+   a side nobody picked keeps its 13 track cells, base and home lane
+   neutral cream / light grey and gets no fly cell or dashed line. */
+/* Traditional landing bonuses, in local steps: stop on your own colour
+   and jump 4 to the next own-colour cell (once only; the last one,
+   local 48, does not jump or it would skip past the home-lane mouth);
+   stop on the fly cell, or jump onto it from local 16, and fly 12 along
+   the dashed line; after flying there is no further jump. */
+function resolveLanding(landing){
+  if(landing===FLY_FROM) return {final:FLY_TO,jumped:false,jumpTo:null,flew:true};
+  if(landing>0&&landing<=44&&landing%4===0){
+    var jumpTo=landing+4;
+    if(jumpTo===FLY_FROM) return {final:FLY_TO,jumped:true,jumpTo:jumpTo,flew:true};
+    return {final:jumpTo,jumped:true,jumpTo:jumpTo,flew:false};
+  }
+  return {final:landing,jumped:false,jumpTo:null,flew:false};
+}
 var NEUTRAL_FILL='#efe9dc', NEUTRAL_LINE='#c3d2dc', NEUTRAL_DARK='#a9bfcc';
 var FINISH_OFF={0:[-0.62,-0.62],1:[0.62,-0.62],2:[0.62,0.62],3:[-0.62,0.62]};
 
@@ -1139,14 +1171,13 @@ var rollBtn=document.getElementById('rollBtn'), logEl=document.getElementById('l
 
 function buildBoard(){
   cellsEl.innerHTML='';
-  var slotByStart={}, flyByGi={}, ownerBySlot={};
+  var slotByStart={}, flyByGi={}, flyDestByGi={}, ownerBySlot={};
   players.forEach(function(pl,pi){
     slotByStart[SLOTS[pl.slot].start]=pl;
     flyByGi[(SLOTS[pl.slot].start+FLY_FROM)%52]=pl;
+    flyDestByGi[(SLOTS[pl.slot].start+FLY_TO)%52]=pl;
     ownerBySlot[pl.slot]=pl;
   });
-  /* track palette: only the participating babies' colours, in play order */
-  var palette=players.map(function(pl){ return charById(pl.charId).color; });
   /* SVG underlay: home-column big arrows + dashed shortcut lines */
   var svg='<svg id="boardSvg" viewBox="0 0 1500 1500" preserveAspectRatio="none" aria-hidden="true"><defs>';
   players.forEach(function(pl,pi){
@@ -1171,8 +1202,8 @@ function buildBoard(){
     var from=TRACK[(SLOTS[pl.slot].start+FLY_FROM)%52], to=TRACK[(SLOTS[pl.slot].start+FLY_TO)%52];
     var x1=axisPos(from[0]+0.5)*15, y1=axisPos(from[1]+0.5)*15, x2=axisPos(to[0]+0.5)*15, y2=axisPos(to[1]+0.5)*15;
     var dx=x2-x1, dy=y2-y1, len=Math.sqrt(dx*dx+dy*dy);
-    var ex=x2-dx/len*52, ey=y2-dy/len*52;
-    svg+='<line x1="'+x1+'" y1="'+y1+'" x2="'+ex+'" y2="'+ey+'" stroke="'+c.dark+'" stroke-width="11" stroke-linecap="round" stroke-dasharray="1 30" marker-end="url(#flyArrow'+pi+')"/>';
+    var ex=x2-dx/len*40, ey=y2-dy/len*40;
+    svg+='<line x1="'+x1+'" y1="'+y1+'" x2="'+ex+'" y2="'+ey+'" stroke="'+c.dark+'" stroke-width="13" stroke-linecap="round" stroke-dasharray="17 21" opacity="0.92" marker-end="url(#flyArrow'+pi+')"/>';
   });
   svg+='</svg>';
   cellsEl.innerHTML=svg;
@@ -1215,13 +1246,30 @@ function buildBoard(){
     cellsEl.appendChild(fig);
     pl.figEl=fig;
   });
-  /* track cells rotate through the participants' colours only */
+  /* track cells follow the traditional fixed four-side cycle: cell gi
+     belongs to side gi%4 (13 cells per side), coloured by the baby in
+     that corner, or neutral when that corner is empty. The fly cell
+     and the dashed line's far end are both own-colour cells of the
+     same side (local 20 and 32), so both ends match and both carry a
+     little plane pointing along the dashed line. */
   TRACK.forEach(function(cell,gi){
     var d=document.createElement('div');
     d.className='cell';
     setCellBox(d,cell[0],cell[1]);
-    var bg=palette[gi%palette.length];
-    if(slotByStart[gi]){
+    var cellOwner=ownerBySlot[gi%4];
+    var bg=cellOwner?charById(cellOwner.charId).color:NEUTRAL_FILL;
+    if(flyByGi[gi]||flyDestByGi[gi]){
+      var flyPl=flyByGi[gi]||flyDestByGi[gi];
+      var fc=charById(flyPl.charId);
+      var fFrom=TRACK[(SLOTS[flyPl.slot].start+FLY_FROM)%52];
+      var fTo=TRACK[(SLOTS[flyPl.slot].start+FLY_TO)%52];
+      var fdx=axisPos(fTo[0]+0.5)-axisPos(fFrom[0]+0.5);
+      var fdy=axisPos(fTo[1]+0.5)-axisPos(fFrom[1]+0.5);
+      var fang=Math.round(Math.atan2(fdx,-fdy)*180/Math.PI);
+      d.classList.add(flyByGi[gi]?'fly':'flydest');
+      d.style.setProperty('--c',fc.color);
+      d.innerHTML='<i style="background:linear-gradient(180deg,'+fc.color+','+fc.dark+')">'+planeSVG(fc,fang)+'</i>';
+    } else if(slotByStart[gi]){
       var c=charById(slotByStart[gi].charId);
       d.classList.add('startcell');
       d.innerHTML='<i style="background:linear-gradient(180deg,'+c.color+','+c.dark+')">'+houseSVG('#ffffff')+'</i>';
@@ -1231,7 +1279,6 @@ function buildBoard(){
     } else {
       d.innerHTML='<i style="background:'+bg+'"><span class="dotc"></span></i>';
     }
-    if(flyByGi[gi]) d.classList.add('fly');
     cellsEl.appendChild(d);
   });
   /* home columns: cream circles riding the big arrow */
@@ -1618,8 +1665,8 @@ function computeMove(piecesArr,slotsArr,pi,idx,dice){
   var pieces=piecesArr.map(function(a){ return a.slice(); });
   var from=pieces[pi][idx], launched=(from===-1);
   var landing=launched?0:from+dice;
-  var flew=(!launched&&landing===FLY_FROM);
-  var final=flew?FLY_TO:landing;
+  var bonus=launched?{final:0,jumped:false,jumpTo:null,flew:false}:resolveLanding(landing);
+  var flew=bonus.flew, final=bonus.final;
   pieces[pi][idx]=final;
   var captured=[];
   if(!launched&&final<=50){
@@ -1637,6 +1684,7 @@ function computeMove(piecesArr,slotsArr,pi,idx,dice){
   }
   var finished=pieces[pi].filter(function(x){return x===56;}).length;
   return {pieces:pieces,from:from,launched:launched,landing:landing,final:final,
+    jumped:bonus.jumped,jumpTo:bonus.jumpTo,
     flew:flew,captured:captured,finished:finished,winner:finished===4};
 }
 function moveLogText(pi,info){
@@ -1647,7 +1695,8 @@ function moveLogText(pi,info){
     return c.name+' 把 '+names.join('、')+' 的宝宝送回基地啦！';
   }
   if(info.final===56) return c.name+' 的一颗宝宝到家啦！（'+info.finished+'/4）';
-  if(info.flew) return c.name+' 沿虚线飞到对面啦！';
+  if(info.flew) return c.name+(info.jumped?' 跳进飞行格，沿虚线飞到对面啦！':' 沿虚线飞到对面啦！');
+  if(info.jumped) return c.name+' 落在自己颜色，往前跳 4 格啦！';
   if(info.launched) return c.name+' 出发啦！起点是安全格';
   if(info.final>=51) return c.name+' 进入终点道，离家只差 '+(56-info.final)+' 格';
   if(info.final<=50&&SAFE[globalIndex(players[pi],info.final)]) return c.name+' 落在安全格上，不怕被吃';
@@ -1667,6 +1716,13 @@ async function animateMoveVisual(pi,idx,info,token){
       pl.pieces[idx]++; SFX.hop(); renderPieces(); hopAnim(pl,idx);
       if(!await delay(145,token,42)) return false;
     }
+  }
+  if(info.jumped){
+    say(c.name+' 落在自己颜色，往前跳 4 格啦！');
+    setMood(pi,'happy','跳 4 格!','star'); SFX.safe();
+    pl.pieces[idx]=info.jumpTo;
+    renderPieces(); hopAnim(pl,idx);
+    if(!await delay(340,token,140)) return false;
   }
   if(info.flew){
     say(c.name+' 落在飞行格，沿虚线飞过去啦！');
@@ -1766,12 +1822,14 @@ function chooseAI(pl,dice){
     if(p===-1){ score+=62; }
     else {
       var np=p+dice;
-      score+=np*0.55;
-      if(np===56) score+=120;
-      else if(np===FLY_FROM) score+=52;
-      else if(np>=51) score+=44+(np-51)*4;
-      else {
-        var gi=globalIndex(pl,np);
+      var bonus=resolveLanding(np), fp=bonus.final;
+      score+=fp*0.55;
+      if(fp===56) score+=120;
+      else if(bonus.flew) score+=52;
+      else if(bonus.jumped) score+=20;
+      else if(fp>=51) score+=44+(fp-51)*4;
+      if(fp<=50){
+        var gi=globalIndex(pl,fp);
         if(SAFE[gi]) score+=34;
         players.forEach(function(op){
           if(op===pl) return;
@@ -1779,7 +1837,7 @@ function chooseAI(pl,dice){
             if(op2>=0&&op2<=50&&globalIndex(op,op2)===gi&&!SAFE[gi]) score+=86+op2*0.4;
           });
         });
-        if(isDanger(pl,np)) score-=26;
+        if(isDanger(pl,fp)) score-=26;
       }
       if(isDanger(pl,p)) score+=30;
       if(p>=51) score+=18;
@@ -1989,7 +2047,7 @@ function roomUrl(code,ns){
     ?online.roomNs:shardNs(code));
   return 'https://mantledb.sh/v2/'+useNs+'/room-'+code;
 }
-var APP_VERSION='v25';
+var APP_VERSION='v27';
 function inviteLink(code){
   var host=window.location.hostname||'';
   if(host==='oo2311.github.io')
