@@ -14,12 +14,14 @@
   --blue:#1ca9e1;--blue2:#29b6e8;--deep:#0d7fb8;--ink:#17324a;--pink:#ff6b8a;--red:#ff4757;
   --card:#ffffff;--soft:#e8f7ff;--hopT:.13s;--diceT:.5s;--fxT:1.5s;
 }
-html,body{margin:0;padding:0;overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:manipulation}
+html,body{margin:0;padding:0;overscroll-behavior-x:none;-webkit-text-size-adjust:100%;touch-action:manipulation}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-/* no double-tap / pinch zoom while playing: board and buttons swallow the
-   gesture entirely (taps still fire), the rest of the page keeps pan-y
-   scrolling for the select screen and short viewports */
-button,.boardwrap,.board,.controls,.piece{touch-action:none}
+/* no double-tap / pinch zoom while playing, but the page must always be
+   able to scroll up/down: a swipe starting on the board, the dice bar or
+   a button scrolls the page (so the exit buttons at the bottom are
+   reachable), a tap still fires. pan-y = browser handles vertical
+   scrolling only; pinch-zoom is not in the list, so it stays off. */
+button,.boardwrap,.board,.controls,.piece,.card,.comp,.turnbar,.onlinebar{touch-action:pan-y}
 body{
   font-family:"Baloo 2","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
   color:var(--ink);
@@ -28,7 +30,8 @@ body{
     radial-gradient(circle at 94% 14%,rgba(255,255,255,.22) 0 56px,transparent 57px),
     radial-gradient(circle at 88% 94%,rgba(255,255,255,.2) 0 70px,transparent 71px),
     linear-gradient(180deg,#35bdef 0%,var(--blue) 45%,#128fc9 100%);
-  min-height:100vh;
+  min-height:100vh;min-height:100dvh;
+  position:relative;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   overflow-x:hidden;
 }
@@ -121,7 +124,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .rules b{color:var(--deep)}
 
 /* game screen */
-#gameScreen{display:none}
+#gameScreen{display:none;padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .turnbar{display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:3px 10px 3px 5px;margin-top:3px;
   box-shadow:0 5px 0 rgba(13,110,160,.35),0 12px 20px rgba(8,80,120,.2);position:relative;z-index:3}
 .turnbar .thead{width:33px;height:33px;border-radius:50%;flex:none;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff,var(--tint,#e8f7ff) 78%);box-shadow:inset 0 -4px 0 rgba(0,0,0,.05)}
@@ -149,7 +152,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .comp .csay:empty{display:none}
 .comp.active{border-color:var(--c);background:#fff;box-shadow:0 5px 0 rgba(13,110,160,.35),0 10px 16px rgba(8,80,120,.25)}
 .comp.active .chead2 img{transform:scale(1.3)}
-.comp .chead2{animation:idleBob 2.6s ease-in-out infinite}
+.comp .chead2{animation:idleBob 3.4s ease-in-out infinite}
 .comp:nth-child(2) .chead2{animation-delay:.5s}
 .comp:nth-child(3) .chead2{animation-delay:1s}
 .comp:nth-child(4) .chead2{animation-delay:1.5s}
@@ -173,7 +176,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   background-image:radial-gradient(#cfe9f6 2px,transparent 2.1px);
   background-size:26px 26px;
   border:5px solid #29b6e8;
-  box-shadow:0 10px 0 #0b6f9e,0 24px 34px rgba(6,60,95,.4),inset 0 0 0 3px #fff;
+  box-shadow:0 10px 0 #0b6f9e,0 16px 24px rgba(6,60,95,.35),inset 0 0 0 3px #fff;
   overflow:visible}
 #boardSvg{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .board .cloud{position:absolute;pointer-events:none;opacity:.95;z-index:1}
@@ -218,8 +221,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   box-shadow:0 4px 6px rgba(23,50,74,.35),inset 0 -3px 0 rgba(0,0,0,.16)}
 .basefig img{position:absolute;left:50%;bottom:3%;height:97%;max-width:122%;object-fit:contain;
   transform:translateX(-50%);transform-origin:50% 100%;
-  filter:drop-shadow(0 4px 3px rgba(23,50,74,.28));transition:transform .25s}
-.basefig{animation:idleBob 2.8s ease-in-out infinite}
+  transition:transform .25s}
+.basefig{animation:idleBob 3.6s ease-in-out infinite}
 .basefig.active{animation:activeJump .42s ease-in-out infinite alternate;z-index:9}
 .basefig.active img{transform:translateX(-50%) scale(1.18)}
 .basefig.mood-happy{animation:happyJump .3s ease-in-out 5 alternate}
@@ -275,12 +278,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .piece .stand{position:absolute;left:20%;right:20%;bottom:0;height:13%;border-radius:50%;
   background:radial-gradient(ellipse at 50% 32%,#fff 0%,var(--c) 55%,rgba(0,0,0,.22) 130%);
   box-shadow:0 4px 5px rgba(6,50,80,.4),inset 0 -3px 0 rgba(0,0,0,.18)}
-.piece .phead{position:absolute;left:4%;right:4%;top:2%;bottom:10%;filter:drop-shadow(0 3px 2px rgba(10,50,80,.3))}
+.piece .phead{position:absolute;left:4%;right:4%;top:2%;bottom:10%}
 .piece .phead img{position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;transform:translateX(-50%);display:block;pointer-events:none}
 .piece.movable{pointer-events:auto;cursor:pointer;z-index:30!important}
 /* invisible enlarged tap target, so a cell-sized piece is still easy to tap */
 .piece.movable::after{content:"";position:absolute;inset:-12%}
-.piece.movable .phead{animation:bob .55s ease-in-out infinite alternate}
+.piece.movable .phead{animation:bob .55s ease-in-out infinite alternate;will-change:transform}
 .piece.movable::before{content:"";position:absolute;left:15%;right:15%;bottom:-2%;height:21%;border-radius:50%;
   border:3px solid #ffe14d;box-shadow:0 0 0 3px rgba(255,225,77,.45),0 0 14px #ffe14d;animation:ringpulse .55s ease-in-out infinite alternate}
 @keyframes bob{from{transform:translateY(0) scale(1)}to{transform:translateY(-10%) scale(1.04)}}
@@ -364,7 +367,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
 /* win overlay */
 #winOverlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
-  background:rgba(10,70,110,.45);backdrop-filter:blur(3px);padding:20px}
+  background:rgba(10,70,110,.55);padding:20px}
 #winOverlay.show{display:flex}
 .wincard{background:#fff;background-image:radial-gradient(#e3e9ed 1.5px,transparent 1.6px);background-size:15px 15px;
   border-radius:30px;padding:26px 24px 24px;text-align:center;max-width:380px;width:100%;
@@ -417,7 +420,7 @@ input{font-family:inherit}
 .card.is-pick{border-color:var(--pink);transform:translateY(-3px)}
 .card.is-pick .badge{display:block;background:var(--pink)}
 /* lobby */
-#lobbyScreen{display:none;position:relative;z-index:2}
+#lobbyScreen{display:none;position:relative;z-index:2;padding-bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .roomcode{text-align:center;color:#fff;font-weight:800;font-size:15px;margin-top:10px;text-shadow:0 1px 2px rgba(8,80,120,.4)}
 .roomcode b{display:block;font-size:44px;letter-spacing:10px;line-height:1.15;text-shadow:0 3px 0 #0d7fb8}
 .linkrow{display:flex;gap:8px;margin-top:6px}
@@ -1085,40 +1088,55 @@ function renderPieces(){
           if(p>=51) scale=0.88; /* home lane is narrower along its length */
         }
       }
+      var canMove=awaitingMove&&pi===current&&movable.indexOf(idx)>=0;
+      /* lower rows stand in front of upper rows, like figurines on a board */
+      var z=canMove?200:10+Math.round(pos[1]*1.2)+stackK;
+      var key2=pos[0]+','+pos[1]+','+dx+','+dy+','+scale+','+z+','+(canMove?1:0);
+      if(el._rp===key2) return;
+      el._rp=key2;
       el.style.left='calc('+pos[0]+'% + '+dx+'%)';
       el.style.top='calc('+pos[1]+'% + '+dy+'%)';
       el.style.width=(12.8*scale)+'%';
-      /* lower rows stand in front of upper rows, like figurines on a board */
-      el.style.zIndex=10+Math.round(pos[1]*1.2)+stackK;
-      var canMove=awaitingMove&&pi===current&&movable.indexOf(idx)>=0;
+      el.style.zIndex=z;
       el.classList.toggle('movable',!!canMove);
-      if(canMove) el.style.zIndex=200;
     });
   });
 }
 function finishedCount(pl){ return pl.pieces.filter(function(p){return p===56;}).length; }
+function setText(el,txt){ if(el&&el.textContent!==txt) el.textContent=txt; }
 function renderChips(){
-  var wrap=document.getElementById('chips'); wrap.innerHTML='';
+  var wrap=document.getElementById('chips');
+  /* reuse the existing cards when the same babies are playing: rebuilding
+     them re-decodes every head image and reflows the row on each update */
+  var reuse=wrap.children.length===players.length;
+  if(reuse) for(var i=0;i<players.length;i++)
+    if(wrap.children[i].dataset.char!==players[i].charId){ reuse=false; break; }
+  if(!reuse) wrap.innerHTML='';
   players.forEach(function(pl,pi){
     var c=charById(pl.charId);
     var active=pi===current&&!gameOver;
-    var d=document.createElement('div');
-    d.className='comp'+(active?' active':'')+(pl.mood&&pl.mood!=='normal'?' mood-'+pl.mood:'');
-    d.dataset.char=pl.charId;
-    d.style.setProperty('--c',c.color); d.style.setProperty('--tint',c.tint);
-    d.innerHTML='<div class="chead2">'+headImg(pl.charId)+'</div>'
-      +'<div class="cmeta"><div class="cname">'+c.name+'</div>'
-      +'<div class="cprog"><span class="who">'+escHtml(whoPill(pl))+'</span><span class="hico">'+houseSVG('#1ca9e1')+'</span>'+finishedCount(pl)+'/4</div></div>'
-      +'<div class="csay">'+(pl.say||'')+'</div>';
-    wrap.appendChild(d);
+    var d=reuse?wrap.children[pi]:document.createElement('div');
+    var cls='comp'+(active?' active':'')+(pl.mood&&pl.mood!=='normal'?' mood-'+pl.mood:'');
+    if(d.className!==cls) d.className=cls;
+    if(!reuse){
+      d.dataset.char=pl.charId;
+      d.style.setProperty('--c',c.color); d.style.setProperty('--tint',c.tint);
+      d.innerHTML='<div class="chead2">'+headImg(pl.charId)+'</div>'
+        +'<div class="cmeta"><div class="cname">'+c.name+'</div>'
+        +'<div class="cprog"><span class="who"></span><span class="hico">'+houseSVG('#1ca9e1')+'</span><span class="cfin"></span></div></div>'
+        +'<div class="csay"></div>';
+      wrap.appendChild(d);
+    }
+    setText(d.querySelector('.who'),whoPill(pl));
+    setText(d.querySelector('.cfin'),finishedCount(pl)+'/4');
+    setText(d.querySelector('.csay'),pl.say||'');
     pl.compEl=d;
     /* sync the full-body figure at this player's base */
     if(pl.figEl){
-      pl.figEl.className='basefig fig-slot'+pl.slot+((pl.slot===0||pl.slot===1)?' fig-top':'')+(active?' active':'')+(pl.mood&&pl.mood!=='normal'?' mood-'+pl.mood:'');
-      var bubble=pl.figEl.querySelector('.figsay');
-      if(bubble) bubble.textContent=pl.say||'';
-      var turnBubble=pl.figEl.querySelector('.turnsay');
-      if(turnBubble) turnBubble.textContent=active?('轮到'+c.name+whoSuffix(pl)+'啦'):'';
+      var fcls='basefig fig-slot'+pl.slot+((pl.slot===0||pl.slot===1)?' fig-top':'')+(active?' active':'')+(pl.mood&&pl.mood!=='normal'?' mood-'+pl.mood:'');
+      if(pl.figEl.className!==fcls) pl.figEl.className=fcls;
+      setText(pl.figEl.querySelector('.figsay'),pl.say||'');
+      setText(pl.figEl.querySelector('.turnsay'),active?('轮到'+c.name+whoSuffix(pl)+'啦'):'');
     }
     if(pl.fx){
       spawnFx(d,pl.fx);
@@ -1153,13 +1171,16 @@ function stopBlink(){}
 function setTurnUI(sub){
   var pl=players[current], c=charById(pl.charId);
   var th=document.getElementById('turnHead');
-  th.style.setProperty('--tint',c.tint); th.innerHTML=headImg(pl.charId);
-  document.getElementById('turnTitle').textContent='轮到'+c.name+whoSuffix(pl)+'啦';
-  document.getElementById('turnSub').textContent=sub||'';
+  if(th.dataset.char!==pl.charId){
+    th.dataset.char=pl.charId;
+    th.style.setProperty('--tint',c.tint); th.innerHTML=headImg(pl.charId);
+  }
+  setText(document.getElementById('turnTitle'),'轮到'+c.name+whoSuffix(pl)+'啦');
+  setText(document.getElementById('turnSub'),sub||'');
   renderChips();
 }
-function setCtl(title,sub){ document.getElementById('ctlTitle').textContent=title; document.getElementById('ctlSub').textContent=sub; }
-function say(msg){ logEl.textContent=msg; }
+function setCtl(title,sub){ setText(document.getElementById('ctlTitle'),title); setText(document.getElementById('ctlSub'),sub); }
+function say(msg){ setText(logEl,msg); }
 function delay(ms,token,floorMs){
   var wait=Math.max(floorMs||0,ms/speed);
   return new Promise(function(res){ setTimeout(function(){ res(token===gameToken); },wait); });
@@ -1187,6 +1208,8 @@ function buildDice(el){
 buildDice(diceEl); buildDice(diceBigEl);
 var diceSpins={small:0,big:0};
 function showDiceOn(el,key,v,animate){
+  if(!animate&&el.dataset.v===String(v)) return;
+  el.dataset.v=String(v);
   diceSpins[key]++;
   var spins=diceSpins[key], base=SHOW_T[v];
   if(animate){
