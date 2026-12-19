@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-version="v28">
+<html lang="zh-CN" data-version="v30">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -699,13 +699,14 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
       落到<b>自己颜色的格子</b>，再往前<b>跳 4 格</b>到下一个同色格（一次只跳一次，终点道入口前最后一个同色格不跳）。
       落到带小飞机、连着虚线的<b>飞行格</b>，沿虚线<b>飞 12 格</b>到对面同色的格子，虚线两头颜色一样；先跳格正好跳进飞行格，也能接着飞，飞完不再跳格。
       先把 4 个宝宝全部送回家的一家获胜！
+      单机玩到一半刷新或关掉重开，会自动回到这一局接着玩；想放弃这一局，点游戏里的「重新选角」就好。
     </div>
     </div>
 
     <div id="onlinePanel" class="onlinepanel hidden">
       <p class="hintline" id="onlineHint">和 ONEDOOR 朋友开个房间，把链接发给她一起玩</p>
-      <p class="roomcount hidden" id="roomCountLine"></p>
-      <p class="roomcount idlenote">10分钟没人动，房间自动结束</p>
+      <p class="roomcount" id="roomCountLine">房间 …/50 · 满50暂停开新房</p>
+      <p class="roomcount idlenote">10分钟没人操作，房间自动结束</p>
       <div class="oncard">
         <label class="onlabel" for="nickInput">你的昵称</label>
         <input class="oninput" id="nickInput" maxlength="8" placeholder="比如：妈咪" autocomplete="off">
@@ -730,7 +731,7 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
         刷新页面或重新打开链接，会回到原来的座位。
       </div>
     </div>
-    <p class="verline">BBNEXDO飞行棋 · v28（空房不计数版）</p>
+    <p class="verline">BBNEXDO飞行棋 · v30（房间数常显版）</p>
   </section>
 
   <!-- ===== LOBBY SCREEN ===== -->
@@ -740,8 +741,8 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
       <p class="sub">BBNEXDO</p>
     </div>
     <div class="roomcode">房间号<b id="lobbyCode">------</b></div>
-    <p class="roomcount hidden" id="lobbyRoomCount" style="margin-top:2px"></p>
-    <p class="roomcount idlenote" style="margin-top:0">10分钟没人动，房间自动结束</p>
+    <p class="roomcount" id="lobbyRoomCount" style="margin-top:2px">房间 …/50 · 满50暂停开新房</p>
+    <p class="roomcount idlenote" style="margin-top:0">10分钟没人操作，房间自动结束</p>
     <div class="oncard">
       <label class="onlabel">邀请链接（发给朋友，点开就能加入）</label>
       <div class="linkrow">
@@ -820,7 +821,7 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
 <button id="updateBanner" class="hidden" type="button">有新版啦，点这里刷新到最新版</button>
 <div class="chatbackdrop" id="chatBackdrop"></div>
 <section class="chatpanel" id="chatPanel" aria-label="房间聊天" aria-hidden="true">
-  <div class="chathead"><b>房间聊天</b><span id="chatRoomCode"></span><span class="vertag">v28</span>
+  <div class="chathead"><b>房间聊天</b><span id="chatRoomCode"></span><span class="vertag">v30</span>
     <button class="chatclose" id="chatCloseBtn" type="button">收起</button></div>
   <div class="quickrow" id="quickRow">
     <button class="quickchip" data-quick="快点快点">快点快点</button>
@@ -1011,6 +1012,15 @@ function whoSuffix(pl){ if(pl.isMine) return '（我）';
 function whoPill(pl){ if(pl.isMine) return '你'; if(pl.isAI) return '电脑';
   return pl.nickname||'朋友'; }
 
+/* ================= single-player save (refresh keeps progress) =================
+   The last stable snapshot of a 和BBNEXDO玩 game, mirrored to
+   localStorage at every stable point (turn start / dice rolled /
+   waiting to pick a piece / piece chosen). Refreshing or reopening
+   the page restores straight back into the game; 重新选角 or a win
+   clears it. Online rooms never read or write this. */
+var SINGLE_SAVE_KEY='bbnexdoSingleSaveV1';
+var singleSnapshot=null;
+
 /* ================= fast-forward ================= */
 var speed=1;
 var speedBtn=document.getElementById('speedBtn');
@@ -1021,6 +1031,12 @@ function setSpeed(v){
   document.documentElement.style.setProperty('--hopT',(0.13/v)+'s');
   document.documentElement.style.setProperty('--diceT',(0.5/v)+'s');
   document.documentElement.style.setProperty('--fxT',Math.max(0.55,1.5/v)+'s');
+  /* remember the gear for the restored game, without touching the
+     snapshot's board (speed may change mid-animation) */
+  if(singleSnapshot&&!online.active){
+    singleSnapshot.speed=v;
+    try{ window.localStorage.setItem(SINGLE_SAVE_KEY,JSON.stringify(singleSnapshot)); }catch(e){}
+  }
 }
 speedBtn.addEventListener('click',function(){
   if(online.active){ say('联机时大家同一个速度哦'); return; }
@@ -1547,14 +1563,63 @@ async function centerRoll(value,pl,token){
 }
 
 /* ================= flow ================= */
-function startGame(){
-  gameToken++;
-  var slotOrder=[3,0,1,2]; /* human bottom-left, opponents clockwise */
-  players=[{charId:myId,isHuman:true,isMine:true,isAI:false,nickname:'',seatIndex:0,slot:slotOrder[0],pieces:[-1,-1,-1,-1],mood:'normal',say:''}];
-  oppIds.forEach(function(id,i){
-    players.push({charId:id,isHuman:false,isMine:false,isAI:true,nickname:'电脑',seatIndex:i+1,slot:slotOrder[i+1],pieces:[-1,-1,-1,-1],mood:'normal',say:''});
-  });
-  current=0; busy=false; awaitingMove=false; gameOver=false; movable=[];
+/* snapshot the single-player game at a stable point. phase:
+   'roll'   = current side still has to roll (extra = rolled a 6)
+   'rolled' = dice known, move not chosen yet (refresh mid dice-show)
+   'move'   = human rolled, waiting to tap a glowing piece
+   'moving' = piece chosen (moveIdx), animation may not have finished;
+              restore settles that move instantly from the pre-move board */
+function saveSingle(phase,extra,moveIdx){
+  if(online.active||gameOver||!players.length||!myId) return;
+  singleSnapshot={v:1,myId:myId,oppIds:oppIds.slice(),
+    pieces:players.map(function(pl){ return pl.pieces.slice(); }),
+    current:current,dice:diceValue,phase:phase,extra:!!extra,
+    moveIdx:(moveIdx==null?-1:moveIdx),speed:speed,
+    log:logEl?logEl.textContent:'',savedAt:Date.now()};
+  storeSet(SINGLE_SAVE_KEY,JSON.stringify(singleSnapshot));
+}
+function clearSingleSave(){
+  singleSnapshot=null;
+  storeDel(SINGLE_SAVE_KEY);
+}
+function loadSingleSave(){
+  var s=null;
+  try{ s=JSON.parse(storeGet(SINGLE_SAVE_KEY)||'null'); }catch(e){}
+  if(!s) return null;
+  var ok=s.v===1&&charById(s.myId)&&Array.isArray(s.oppIds)
+    &&s.oppIds.length>=1&&s.oppIds.length<=3
+    &&Array.isArray(s.pieces)&&s.pieces.length===s.oppIds.length+1
+    &&['roll','rolled','move','moving'].indexOf(s.phase)>=0
+    &&Number.isInteger(s.current)&&s.current>=0&&s.current<s.pieces.length
+    &&Number.isInteger(s.dice)&&s.dice>=0&&s.dice<=6
+    &&(s.phase==='roll'||s.dice>=1);
+  if(ok){
+    var seen={}; seen[s.myId]=1;
+    s.oppIds.forEach(function(id){ if(!charById(id)||seen[id]) ok=false; seen[id]=1; });
+    s.pieces.forEach(function(arr){
+      if(!Array.isArray(arr)||arr.length!==4) ok=false;
+      else{
+        var home=0;
+        arr.forEach(function(x){
+          if(!Number.isInteger(x)||x<-1||x>56) ok=false;
+          if(x===56) home++;
+        });
+        if(home===4) ok=false; /* finished game: nothing to resume */
+      }
+    });
+  }
+  if(ok&&s.phase==='moving'){
+    if(!Number.isInteger(s.moveIdx)||s.moveIdx<0||s.moveIdx>3) ok=false;
+    else{
+      var p=s.pieces[s.current][s.moveIdx];
+      if(p===56||(p===-1&&s.dice!==6)||(p>=0&&p+s.dice>56)) ok=false;
+    }
+  }
+  if(!ok){ clearSingleSave(); return null; }
+  if(!Number.isInteger(s.speed)||s.speed<1||s.speed>4) s.speed=1;
+  return s;
+}
+function enterGameScreen(){
   document.getElementById('selectScreen').style.display='none';
   document.getElementById('lobbyScreen').style.display='none';
   document.getElementById('onlineBar').classList.remove('show');
@@ -1566,6 +1631,84 @@ function startGame(){
   document.getElementById('winReselectBtn').textContent='重新选角';
   document.getElementById('gameScreen').style.display='block';
   document.getElementById('winOverlay').classList.remove('show');
+}
+/* boot-time resume: rebuild the saved 和BBNEXDO玩 game exactly where it
+   left off (same babies, pieces, turn, dice, speed) and hand control
+   back at the same decision point. Returns false when no save. */
+function restoreSingleGame(){
+  var s=loadSingleSave();
+  if(!s) return false;
+  myId=s.myId; oppIds=s.oppIds.slice(); refreshSelect();
+  gameToken++;
+  var slotOrder=[3,0,1,2]; /* human bottom-left, opponents clockwise */
+  players=[{charId:myId,isHuman:true,isMine:true,isAI:false,nickname:'',seatIndex:0,slot:slotOrder[0],pieces:s.pieces[0].slice(),mood:'normal',say:''}];
+  oppIds.forEach(function(id,i){
+    players.push({charId:id,isHuman:false,isMine:false,isAI:true,nickname:'电脑',seatIndex:i+1,slot:slotOrder[i+1],pieces:s.pieces[i+1].slice(),mood:'normal',say:''});
+  });
+  current=s.current; diceValue=s.dice; busy=false; awaitingMove=false;
+  gameOver=false; movable=[];
+  enterGameScreen();
+  buildBoard(); buildPieces(); hideCenterDice();
+  showDice(diceValue>=1?diceValue:6,false);
+  singleSnapshot=s;
+  if(s.speed!==speed) setSpeed(s.speed);
+  renderPieces(); renderChips(); startBlink();
+  window.scrollTo(0,0);
+  var pl=players[current], c=charById(pl.charId);
+  if(s.phase==='roll'){
+    say('已恢复上一局，接着玩吧！');
+    beginTurn(s.extra);
+    return true;
+  }
+  if(s.phase==='moving'){
+    var info=computeMove(players.map(function(x){return x.pieces;}),
+      players.map(function(x){return x.slot;}),current,s.moveIdx,diceValue);
+    players.forEach(function(p2,i2){ p2.pieces=info.pieces[i2].slice(); });
+    renderPieces(); renderChips();
+    if(info.winner){ winGame(pl); return true; }
+    var extraMsg=moveLogText(current,info);
+    say('已恢复上一局'+(extraMsg?'：'+extraMsg:'，接着玩吧！'));
+    if(diceValue===6) beginTurn(true); else nextTurn();
+    return true;
+  }
+  /* 'rolled' / 'move': dice already known, nobody has moved yet */
+  movable=movablePieces(pl,diceValue);
+  if(movable.length===0){
+    say('已恢复上一局：'+c.name+' 掷到 '+diceValue+'，没有能走的宝宝');
+    if(diceValue===6) beginTurn(true); else nextTurn();
+    return true;
+  }
+  if(pl.isMine){
+    awaitingMove=true; busy=false;
+    rollBtn.disabled=true; rollBtn.classList.remove('ready');
+    setTurnUI('掷到 '+diceValue+' 点，点一颗发光的宝宝移动');
+    setCtl('掷到 '+diceValue+' 点！','点棋盘上发光蹦跳的宝宝，让它走 '+diceValue+' 格');
+    say('已恢复上一局：掷到 '+diceValue+' 点，选一颗宝宝走吧');
+    renderPieces();
+    saveSingle('move',false);
+  }else{
+    busy=true;
+    rollBtn.disabled=true; rollBtn.classList.remove('ready');
+    setTurnUI('掷到 '+diceValue+' 点');
+    setCtl(c.name+' 掷到 '+diceValue+' 点','电脑想走哪颗… ');
+    say('已恢复上一局，轮到 '+c.name+' 走啦');
+    saveSingle('rolled',false);
+    var token=gameToken;
+    delay(430,token).then(function(ok){
+      if(ok&&!gameOver) movePiece(current,chooseAI(pl,diceValue),token);
+    });
+  }
+  return true;
+}
+function startGame(){
+  gameToken++;
+  var slotOrder=[3,0,1,2]; /* human bottom-left, opponents clockwise */
+  players=[{charId:myId,isHuman:true,isMine:true,isAI:false,nickname:'',seatIndex:0,slot:slotOrder[0],pieces:[-1,-1,-1,-1],mood:'normal',say:''}];
+  oppIds.forEach(function(id,i){
+    players.push({charId:id,isHuman:false,isMine:false,isAI:true,nickname:'电脑',seatIndex:i+1,slot:slotOrder[i+1],pieces:[-1,-1,-1,-1],mood:'normal',say:''});
+  });
+  current=0; busy=false; awaitingMove=false; gameOver=false; movable=[]; diceValue=0;
+  enterGameScreen();
   buildBoard(); buildPieces(); showDice(6,false); hideCenterDice();
   setTurnUI('掷到 6 就能让宝宝出发');
   setCtl('掷骰子吧','掷到 6 才能出发');
@@ -1573,6 +1716,7 @@ function startGame(){
   rollBtn.disabled=false; rollBtn.classList.add('ready');
   startBlink();
   window.scrollTo(0,0);
+  saveSingle('roll',false);
 }
 function movablePieces(pl,dice){
   var res=[];
@@ -1614,6 +1758,7 @@ async function doRoll(){
   var token=gameToken, pl=players[current], c=charById(pl.charId);
   busy=true; rollBtn.disabled=true; rollBtn.classList.remove('ready');
   diceValue=rollDice(pl);
+  saveSingle('rolled',false);
   SFX.dice();
   setCtl(c.name+' 掷骰子中…', pl.isMine?'看看掷到几点':(pl.isAI?'电脑正在掷骰子':'等'+(pl.nickname||'朋友')+'掷骰子'));
   if(!await centerRoll(diceValue,pl,token)) return;
@@ -1637,6 +1782,7 @@ async function doRoll(){
     setCtl('掷到 '+diceValue+' 点！','点棋盘上发光蹦跳的宝宝，让它走 '+diceValue+' 格');
     say(diceValue===6?'掷到 6 啦！可以出发，之后还能再掷一次':'掷到 '+diceValue+' 点，选一颗宝宝走吧');
     renderPieces();
+    saveSingle('move',false);
   } else {
     setTurnUI('掷到 '+diceValue+' 点');
     setCtl(c.name+' 掷到 '+diceValue+' 点','电脑想走哪颗… ');
@@ -1761,6 +1907,7 @@ async function animateMoveVisual(pi,idx,info,token){
   return extraMsg;
 }
 async function movePiece(pi,idx,token){
+  saveSingle('moving',false,idx);
   var pl=players[pi], c=charById(pl.charId);
   var info=computeMove(players.map(function(x){return x.pieces;}),
     players.map(function(x){return x.slot;}),pi,idx,diceValue);
@@ -1783,6 +1930,7 @@ function hopAnim(pl,idx){
 }
 function beginTurn(extra){
   if(online.active) return; /* online turns are driven by the room state */
+  saveSingle('roll',extra);
   var pl=players[current], c=charById(pl.charId);
   setTurnUI(extra?'掷到 6，再来一次':'掷到 6 就能让宝宝出发');
   if(pl.isMine){
@@ -1848,6 +1996,7 @@ function chooseAI(pl,dice){
 }
 function winGame(pl){
   gameOver=true; busy=false; awaitingMove=false; movable=[];
+  if(!online.active) clearSingleSave();
   rollBtn.disabled=true; rollBtn.classList.remove('ready');
   renderPieces(); renderChips();
   var c=charById(pl.charId);
@@ -1935,10 +2084,14 @@ function backToSelect(){
   refreshSelect(); window.scrollTo(0,0);
 }
 bindInstantTap('reselectBtn',function(){
-  SFX.pop(); if(online.active){ leaveOnlineRoom(); } else backToSelect();
+  SFX.pop();
+  if(online.active){ leaveOnlineRoom(); }
+  else { clearSingleSave(); backToSelect(); }
 });
 bindInstantTap('winReselectBtn',function(){
-  SFX.pop(); if(online.active){ leaveOnlineRoom(); } else backToSelect();
+  SFX.pop();
+  if(online.active){ leaveOnlineRoom(); }
+  else { clearSingleSave(); backToSelect(); }
 });
 
 
@@ -1964,8 +2117,8 @@ bindInstantTap('winReselectBtn',function(){
    vanished (closed tab, killed app) stops counting and frees its
    slot within ~90s instead of squatting for minutes; a host who
    leaves / finishes / hides the page deletes the entry at once.
-   If stats fail, the count just hides
-   and room creation fails open, gameplay is unaffected.
+   If stats fail, the count line stays visible (0/50, or the last
+   known count) and room creation fails open, gameplay unaffected.
    Game actions are optimistic: the acting phone computes the result
    from its local state and starts the dice / piece animation in the
    same tap, while the cloud write runs in the background (one POST
@@ -1980,12 +2133,17 @@ bindInstantTap('winReselectBtn',function(){
    resulting board; every client replays the same center-dice and
    piece animation from the event queue, so all phones stay in sync. */
 var ONLINE_NS='bbnexdo-ludo-81a59018'; /* legacy namespace, pre-sharding */
-var STATS_NS='bbnexdo-ludo-stats-81a59018';
+/* stats2: the first stats namespace hit the free tier's
+   10,000 requests/24h cap (429), which hid the X/50 line;
+   a fresh namespace plus slower polling below keeps the
+   count alive. Presence entries are <90s-fresh, so nothing
+   of value lives in the old namespace. */
+var STATS_NS='bbnexdo-ludo-stats2-81a59018';
 var ROOM_CAP=50;
 var SLOT_ORDER=[3,0,1,2];
 var STALE_MS=60000; /* heartbeat is ~20s, so ~3 missed beats = silent */
 var PRESENCE_FRESH_MS=90*1000; /* residual empty-room presence dies fast */
-var PRESENCE_REFRESH_MS=25000; /* host refresh, well inside the fresh window */
+var PRESENCE_REFRESH_MS=40000; /* host refresh, well inside the 90s fresh window; slower = less stats-namespace quota burned */
 function hashCode(str,seed){
   var h=seed||2166136261;
   for(var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); }
@@ -2054,7 +2212,7 @@ function roomUrl(code,ns){
     ?online.roomNs:shardNs(code));
   return 'https://mantledb.sh/v2/'+useNs+'/room-'+code;
 }
-var APP_VERSION='v28';
+var APP_VERSION='v30';
 function inviteLink(code){
   var host=window.location.hostname||'';
   if(host==='oo2311.github.io')
@@ -2405,9 +2563,11 @@ function readNickname(){
    counter only trusts entries younger than PRESENCE_FRESH_MS, so
    even a vanished host's leftover entry stops counting (and stops
    occupying one of the 50 slots) within ~90s. Only the count is
-   ever shown, never room codes or nicknames. Any stats failure
-   hides the count and lets creation through (fail open) so a stats
-   hiccup can never block or break actual gameplay. */
+   ever shown, never room codes or nicknames. The count line is
+   ALWAYS visible on the online page and in the lobby: loading
+   shows …/50, a stats failure shows 0/50 (or keeps the last known
+   count) and lets creation through (fail open), so a stats hiccup
+   can never hide the number, block, or break actual gameplay. */
 function presenceEntryLive(updatedAt,now){
   return !!updatedAt&&(now-updatedAt)<PRESENCE_FRESH_MS;
 }
@@ -2433,7 +2593,7 @@ function roomPresenceWanted(st,now,myId){
   if(!seatFreshHuman(host,now,myId)) return false; /* host heartbeat fresh */
   return freshHumanCount(st,now,myId)>=1;
 }
-var roomCount=null, roomCountAt=0, roomCountTimer=null;
+var roomCount=null, roomCountAt=0, roomCountTimer=null, roomCountRetryAt=0;
 async function fetchRoomCount(){
   var r=await fetchJson('https://mantledb.sh/v2/list/'+STATS_NS,{method:'GET',cache:'no-store'});
   if(r.status===404) return 0;
@@ -2460,8 +2620,12 @@ function renderRoomCount(){
              document.getElementById('lobbyRoomCount')];
   lines.forEach(function(el){
     if(!el) return;
-    if(roomCount===null){ el.classList.add('hidden'); return; }
-    el.classList.remove('hidden');
+    el.classList.remove('hidden'); /* the X/50 line never hides */
+    if(roomCount===null){
+      el.classList.remove('full');
+      el.textContent='房间 …/'+ROOM_CAP+' · 满'+ROOM_CAP+'暂停开新房';
+      return;
+    }
     el.classList.toggle('full',roomCount>=ROOM_CAP);
     el.textContent=roomCount>=ROOM_CAP
       ? '房间 '+roomCount+'/'+ROOM_CAP+' · 满啦，等一会儿再开'
@@ -2472,10 +2636,18 @@ function renderRoomCount(){
     btn.disabled=(roomCount!==null&&roomCount>=ROOM_CAP);
 }
 async function refreshRoomCount(){
+  renderRoomCount(); /* …/50 while loading, never blank/hidden */
+  if(Date.now()<roomCountRetryAt) return roomCount; /* backing off */
   try{
     roomCount=await fetchRoomCount();
-    roomCountAt=Date.now();
-  }catch(e){ roomCount=null; }
+    roomCountAt=Date.now(); roomCountRetryAt=0;
+  }catch(e){
+    /* stats failure: show 0/50 if we never got a count, otherwise
+       keep the last known count on screen; creation fails open.
+       Back off a minute so a rate-limited namespace recovers. */
+    if(roomCount===null) roomCount=0;
+    roomCountRetryAt=Date.now()+60000;
+  }
   renderRoomCount();
   return roomCount;
 }
@@ -2486,9 +2658,9 @@ function roomCountLoop(){
       &&document.getElementById('selectScreen').style.display!=='none';
     var lobbyVisible=document.getElementById('lobbyScreen').style.display==='block';
     if(!document.hidden&&(panelVisible||lobbyVisible)) refreshRoomCount();
-    roomCountTimer=setTimeout(tick,jitter(30000));
+    roomCountTimer=setTimeout(tick,jitter(60000));
   };
-  roomCountTimer=setTimeout(tick,jitter(30000));
+  roomCountTimer=setTimeout(tick,jitter(60000));
 }
 /* host keeps the room's presence entry fresh; guests never write it.
    The moment the room stops being live (finished / closed / idle /
@@ -4681,15 +4853,19 @@ renderChatMessages(true);
       online.previewTimer=setTimeout(previewTick,jitter(delay));
     };
     online.previewTimer=setTimeout(previewTick,jitter(4000));
-  }else if(session&&session.roomCode){
-    var row=document.getElementById('resumeRow');
-    row.classList.remove('hidden');
-    document.getElementById('resumeBtn').textContent='继续上次的房间 '+session.roomCode;
-    document.getElementById('resumeBtn').addEventListener('click',function(){
-      setMode(true);
-      document.getElementById('joinCodeInput').value=session.roomCode;
-      joinRoom(session.roomCode);
-    });
+  }else{
+    if(session&&session.roomCode){
+      var row=document.getElementById('resumeRow');
+      row.classList.remove('hidden');
+      document.getElementById('resumeBtn').textContent='继续上次的房间 '+session.roomCode;
+      document.getElementById('resumeBtn').addEventListener('click',function(){
+        setMode(true);
+        document.getElementById('joinCodeInput').value=session.roomCode;
+        joinRoom(session.roomCode);
+      });
+    }
+    /* no invite link: a saved 和BBNEXDO玩 game resumes right away */
+    restoreSingleGame();
   }
   refreshOnlineGrid();
   roomCountLoop();
