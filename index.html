@@ -404,6 +404,9 @@ input{font-family:inherit}
 .onmsg{text-align:center;color:#fff;font-weight:700;font-size:14px;min-height:21px;margin:9px 0 0;
   text-shadow:0 1px 2px rgba(8,80,120,.45)}
 .onmsg.err{color:#ffe3e8}
+.roomcount{text-align:center;color:#eaf8ff;font-weight:700;font-size:12.5px;margin:-2px 0 8px;
+  text-shadow:0 1px 2px rgba(8,80,120,.45);position:relative;z-index:2}
+.roomcount.full{color:#ffe3a6}
 .card.taken{opacity:.45;filter:grayscale(.5)}
 .card.taken .badge{display:block;background:#8aa5b5}
 .card.is-pick{border-color:var(--pink);transform:translateY(-3px)}
@@ -489,7 +492,7 @@ input{font-family:inherit}
 
     <div class="rules">
       <b>玩法：</b>每家 4 个宝宝，掷到 <b>6</b> 才能从基地出发，掷 6 还能再掷一次。
-      开局 4 个宝宝都还在基地时，掷到 6 的机会会更高，好让大家尽快起飞；有人起飞后就恢复 1–6 等概率，你和电脑都一样。
+      开局 4 个宝宝都还在基地时，掷到 6 的机会会更高，好让大家尽快起飞；有人起飞后就恢复 1–6 等概率。偷偷告诉你：和BBNEXDO玩的时候，你有 <b>幸运加成</b>，掷到 6 的机会比电脑高一点点哦；和ONEDOOR联机时大家完全公平，没有加成。
       沿着赛道绕一圈进入自家彩色终点道，<b>刚好掷到终点</b>才算到家，掷过头的那颗不能走。
       落到对手宝宝的格子，就把对方送回基地；<b>星星格和起点格是安全格</b>，不会被吃。
       落到自己颜色<b>虚线圈住的飞行格</b>，可以沿虚线一下飞到对面。
@@ -499,6 +502,7 @@ input{font-family:inherit}
 
     <div id="onlinePanel" class="onlinepanel hidden">
       <p class="hintline" id="onlineHint">和 ONEDOOR 朋友开个房间，把链接发给她一起玩</p>
+      <p class="roomcount hidden" id="roomCountLine"></p>
       <div class="oncard">
         <label class="onlabel" for="nickInput">你的昵称</label>
         <input class="oninput" id="nickInput" maxlength="8" placeholder="比如：妈咪" autocomplete="off">
@@ -532,6 +536,7 @@ input{font-family:inherit}
       <p class="sub">BBNEXDO</p>
     </div>
     <div class="roomcode">房间号<b id="lobbyCode">------</b></div>
+    <p class="roomcount hidden" id="lobbyRoomCount" style="margin-top:2px"></p>
     <div class="oncard">
       <label class="onlabel">邀请链接（发给朋友，点开就能加入）</label>
       <div class="linkrow">
@@ -734,7 +739,8 @@ musicBtn.addEventListener('click',function(){ setMusic(!musicOn); if(musicOn) SF
 /* ================= online state (module at the bottom) ================= */
 var online={active:false,roomCode:'',playerId:'',state:null,lastVersion:0,lastEventSeq:0,
   processing:false,queue:[],queuedSeqs:{},handledEvents:{},localAnimSeq:0,pollTimer:null,hbTimer:null,
-  previewTimer:null,preview:null,previewCode:'',pickId:null,boardGameId:null,drivingKey:'',leaving:false,winShownFor:''};
+  previewTimer:null,preview:null,previewCode:'',previewAt:0,pickId:null,boardGameId:null,drivingKey:'',leaving:false,winShownFor:'',
+  roomNs:'',pollInFlight:false,failStreak:0,hbFailStreak:0,lastWriteAt:0,lastBeatAt:0,statusText:'',presenceOn:false,presenceTimer:null};
 function escHtml(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(ch){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
 /* label helpers: single-player keeps the old wording; online shows nicknames */
@@ -1268,19 +1274,26 @@ rollBtn.addEventListener('click',function(){
   if(!pl||!pl.isHuman||busy||awaitingMove||gameOver) return;
   doRoll();
 });
-/* Dice: normally 1-6 are equally likely for everyone. Launch boost — while
-   all four of a side's pieces are still in base and none has taken off yet,
-   6 comes up 40% of the time (1-5 share the other 60%, 12% each) so nobody
-   is stuck waiting to launch. As soon as any piece is on the track, in the
-   home column or finished, rolls return to uniform 1-6. Same rule for the
-   player and the computer. */
-function rollDiceForPieces(pieces){
+/* Dice: normally 1-6 are equally likely. Launch boost — while all four
+   of a side's pieces are still in base and none has taken off yet, 6
+   comes up 40% of the time (1-5 share the other 60%, 12% each) so
+   nobody is stuck waiting to launch; once any piece is out, rolls
+   return to uniform 1-6.
+   Single-player luck: only the human player against the computer gets
+   +20% relative on rolling 6 (normal 16.7% -> 20%, launch phase
+   40% -> 48%; 1-5 share the rest equally). The computer's odds are
+   unchanged, and online play never passes lucky=true, so every human
+   in a room rolls with exactly the same fair odds. */
+function rollDiceForPieces(pieces,lucky){
   var allInBase=pieces.every(function(p){ return p===-1; });
-  if(!allInBase) return 1+Math.floor(Math.random()*6);
+  var p6=allInBase?0.40:1/6;
+  if(lucky) p6*=1.20;
   var r=Math.random();
-  return r<0.40 ? 6 : 1+Math.floor((r-0.40)/0.60*5);
+  return r<p6 ? 6 : 1+Math.floor((r-p6)/(1-p6)*5);
 }
-function rollDice(pl){ return rollDiceForPieces(pl.pieces); }
+function rollDice(pl){
+  return rollDiceForPieces(pl.pieces,!online.active&&!!pl.isMine);
+}
 async function doRoll(){
   var token=gameToken, pl=players[current], c=charById(pl.charId);
   busy=true; rollBtn.disabled=true; rollBtn.classList.remove('ready');
@@ -1566,18 +1579,56 @@ document.getElementById('winReselectBtn').addEventListener('click',function(){
 
 
 /* ================= online multiplayer （和ONEDOOR玩） =================
-   Room state lives in a free no-signup JSON store (MantleDB), one key per
-   room, polled about once a second. Every write is read-modify-write with a
-   version number and a writer nonce, then read back to verify nobody
-   overwrote it in between; on a clash the change is re-applied to the
-   freshest state (or aborted if the turn already moved on).
-   The player whose turn it is (or the host, for computer seats) computes
-   the dice / move result and stores it as an event with the resulting
-   board; every client replays the same center-dice and piece animation
-   from the event queue, so all phones stay in sync. */
-var ONLINE_NS='bbnexdo-ludo-81a59018';
+   Room state lives in a free no-signup JSON store (MantleDB). The free
+   tier allows 10,000 requests / 24h *per namespace*, so rooms are
+   sharded over 256 namespaces derived from the room code: 50 rooms
+   playing at once spread their traffic instead of exhausting one
+   namespace in minutes. (Rooms created by older versions live in the
+   original namespace and are still found via a fallback lookup.)
+   Polling is adaptive (lobby ~2s, waiting for a friend ~2s, my own
+   turn ~3s, hidden tab ~12s, all with jitter so 150 phones do not
+   hit the store in the same instant) and backs off exponentially on
+   429/5xx/network errors. Heartbeats are a single PATCH of a
+   top-level seen-<playerId> field every ~20s (no read, and it can
+   never clobber a game write); real actions piggyback lastSeen, so
+   the heartbeat is skipped while a player is actively playing.
+   A separate stats namespace holds one hashed presence entry per
+   active room (host refreshes it ~every 100s) for the X/50 room
+   count and the 50-room cap; if stats fail, the count just hides
+   and room creation fails open, gameplay is unaffected.
+   Every game write is read-modify-write with a version number and a
+   writer nonce, then read back to verify nobody overwrote it in
+   between; on a clash the change is re-applied to the freshest
+   state (or aborted if the turn already moved on).
+   The player whose turn it is (or the host, for computer seats)
+   computes the dice / move result and stores it as events with the
+   resulting board; every client replays the same center-dice and
+   piece animation from the event queue, so all phones stay in sync. */
+var ONLINE_NS='bbnexdo-ludo-81a59018'; /* legacy namespace, pre-sharding */
+var STATS_NS='bbnexdo-ludo-stats-81a59018';
+var ROOM_CAP=50;
 var SLOT_ORDER=[3,0,1,2];
-var STALE_MS=25000;
+var STALE_MS=60000; /* heartbeat is ~20s, so ~3 missed beats = silent */
+var PRESENCE_FRESH_MS=5*60*1000;
+function hashCode(str,seed){
+  var h=seed||2166136261;
+  for(var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); }
+  return h>>>0;
+}
+function shardNs(code){
+  var n=hashCode(code)%256;
+  return ONLINE_NS+'-s'+(n<16?'0':'')+n.toString(16);
+}
+function presenceKey(code){
+  return 'r-'+hashCode(code,2166136261).toString(16)+hashCode(code,424242).toString(16);
+}
+function jitter(ms){ return Math.round(ms*(0.85+Math.random()*0.3)); }
+function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+function roomExpired(st){
+  if(!st||st.phase==='closed') return false;
+  var idle=Date.now()-(st.updatedAt||st.createdAt||0);
+  return idle>(st.phase==='lobby'?3*3600*1000:12*3600*1000);
+}
 
 function storeGet(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
 function storeSet(k,v){ try{ window.localStorage.setItem(k,v); }catch(e){} }
@@ -1596,7 +1647,11 @@ function myPlayerId(){
   if(!id){ id='p'+randToken(16).toLowerCase(); storeSet('bbnexdoPlayerId',id); }
   online.playerId=id; return id;
 }
-function roomUrl(code){ return 'https://mantledb.sh/v2/'+ONLINE_NS+'/room-'+code; }
+function roomUrl(code,ns){
+  var useNs=ns||(online.roomNs&&(online.roomCode===code||online.previewCode===code)
+    ?online.roomNs:shardNs(code));
+  return 'https://mantledb.sh/v2/'+useNs+'/room-'+code;
+}
 function inviteLink(code){
   var host=window.location.hostname||'';
   if(host==='oo2311.github.io')
@@ -1618,44 +1673,95 @@ async function fetchJson(url,opts){
     return r;
   }catch(e){ if(timer) clearTimeout(timer); throw e; }
 }
-async function getRoom(code){
-  var r=await fetchJson(roomUrl(code),{method:'GET',cache:'no-store'});
-  if(r.status===404) return null;
-  if(!r.ok) throw new Error('get '+r.status);
-  return await r.json();
+function httpError(r,what){
+  var e=new Error(what+' '+r.status); e.status=r.status;
+  try{
+    var ra=r.headers&&r.headers.get?r.headers.get('Retry-After'):null;
+    if(ra) e.retryAfterMs=Math.min(15000,parseFloat(ra)*1000||0);
+  }catch(x){}
+  return e;
 }
-async function putRoom(code,state){
-  var r=await fetchJson(roomUrl(code),{method:'POST',
-    headers:{'Content-Type':'application/json'},body:JSON.stringify(state,function(k,v){ return k==='_eventSeq'?undefined:v; })});
-  if(!r.ok) throw new Error('put '+r.status);
+function isRetryable(e){
+  return !e||!e.status||e.status===429||e.status>=500;
+}
+async function getRoom(code,ns){
+  var r=await fetchJson(roomUrl(code,ns),{method:'GET',cache:'no-store'});
+  if(r.status===404) return null;
+  if(!r.ok) throw httpError(r,'get');
+  var st=await r.json();
+  if(st&&st.seats) st.seats.forEach(function(seat){
+    /* heartbeat PATCHes land in top-level seen-<playerId> fields */
+    var seen=seat.playerId?st['seen-'+seat.playerId]:0;
+    if(seen&&seen>(seat.lastSeen||0)) seat.lastSeen=seen;
+  });
+  return st;
+}
+/* find a room in its shard, falling back to the legacy namespace for
+   rooms created before sharding; remembers where it lives */
+async function locateRoom(code){
+  var ns=shardNs(code);
+  var st=await getRoom(code,ns);
+  if(st) return {state:st,ns:ns};
+  st=await getRoom(code,ONLINE_NS);
+  if(st) return {state:st,ns:ONLINE_NS};
+  return {state:null,ns:ns};
+}
+async function putRoom(code,state,ns){
+  var r=await fetchJson(roomUrl(code,ns),{method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(state,function(k,v){
+      if(k==='_eventSeq'||k==='joinedAt'||k==='v') return undefined;
+      if(k==='aiControlled'&&!v) return undefined;
+      return v;
+    })});
+  if(!r.ok) throw httpError(r,'put');
+  online.lastWriteAt=Date.now();
 }
 /* Read-modify-write with version check. mutator(draft) returns false to
    abort (turn already moved on). Retries re-run the mutator on fresh state,
    so mutators must validate before changing anything. */
 async function transactRoom(code,mutator,opts){
   opts=opts||{};
-  for(var attempt=0;attempt<6;attempt++){
-    var latest=await getRoom(code);
-    if(!latest) return {ok:false,state:null,reason:'gone'};
-    var draft=JSON.parse(JSON.stringify(latest));
-    if(mutator(draft)===false) return {ok:false,state:latest,reason:'aborted'};
-    draft.version=latest.version+1;
-    draft.updatedAt=Date.now();
-    var nonce=myPlayerId()+'-'+Date.now()+'-'+randToken(6);
-    draft.lastWriter=nonce;
-    await putRoom(code,draft);
-    if(opts.bestEffort) return {ok:true,state:draft};
-    var verify=await getRoom(code);
-    if(verify&&verify.version===draft.version&&verify.lastWriter===nonce)
-      return {ok:true,state:verify};
-    if(verify&&draft.game&&verify.game&&verify.game.eventSeq>=draft.game.eventSeq&&
-       verify.version>draft.version){
-      /* a heartbeat landed on top of our write; if our event survived, done */
-      var evs=verify.game.events||[];
-      for(var i=0;i<evs.length;i++)
-        if(draft._eventSeq&&evs[i].seq===draft._eventSeq) return {ok:true,state:verify};
+  var maxAttempts=opts.attempts||4, netFails=0;
+  for(var attempt=0;attempt<maxAttempts;attempt++){
+    try{
+      var latest=await getRoom(code);
+      if(!latest) return {ok:false,state:null,reason:'gone'};
+      var draft=JSON.parse(JSON.stringify(latest));
+      if(mutator(draft)===false) return {ok:false,state:latest,reason:'aborted'};
+      /* a real action doubles as a heartbeat */
+      draft.seats.forEach(function(seat){
+        if(seat.playerId===myPlayerId()&&!seat.aiControlled)
+          seat.lastSeen=Date.now();
+      });
+      draft.version=latest.version+1;
+      draft.updatedAt=Date.now();
+      var nonce=randToken(10);
+      draft.lastWriter=nonce;
+      await putRoom(code,draft);
+      if(opts.bestEffort) return {ok:true,state:draft};
+      var verify=await getRoom(code);
+      if(verify&&verify.version===draft.version&&verify.lastWriter===nonce)
+        return {ok:true,state:verify};
+      if(verify&&draft.game&&verify.game&&verify.game.eventSeq>=draft.game.eventSeq&&
+         verify.version>draft.version){
+        /* a later write landed on top of ours; if our event survived, done */
+        var evs=verify.game.events||[];
+        for(var i=0;i<evs.length;i++)
+          if(draft._eventSeq&&evs[i].seq===draft._eventSeq) return {ok:true,state:verify};
+      }
+      /* overwritten before we could verify: re-apply on fresh state,
+         with a small jittered pause so rivals do not collide again */
+      if(attempt<maxAttempts-1) await sleep(jitter(150*(attempt+1)));
+    }catch(e){
+      /* 429 / 5xx / network: exponential backoff, never hammer the
+         free backend; a lost PUT response is safe to retry because
+         mutators re-validate against the freshest state */
+      if(!isRetryable(e)||attempt>=maxAttempts-1||netFails>=2) throw e;
+      netFails++;
+      setOnlineStatus('连接有点慢，正在重连…');
+      await sleep(e.retryAfterMs||jitter(Math.min(6000,700*Math.pow(2,netFails-1))));
     }
-    /* overwritten before we could verify: loop and re-apply on fresh state */
   }
   throw new Error('conflict');
 }
@@ -1665,7 +1771,7 @@ function pushEvent(state,ev){
   ev.pieces=JSON.parse(JSON.stringify(state.game.pieces));
   ev.currentAfter=state.game.current;
   ev.dice=state.game.dice||0;
-  state.game.events=(state.game.events||[]).concat([ev]).slice(-14);
+  state.game.events=(state.game.events||[]).concat([ev]).slice(-8);
   state._eventSeq=ev.seq;
   return ev;
 }
@@ -1693,6 +1799,8 @@ function setOnlineMsg(msg,isErr){
   el.textContent=msg||''; el.classList.toggle('err',!!isErr);
 }
 function setOnlineStatus(msg){
+  if(online.statusText===msg) return;
+  online.statusText=msg;
   document.getElementById('onlineStatus').textContent=msg;
   var lm=document.getElementById('lobbyMsg');
   if(lm&&online.state&&online.state.phase==='lobby') lm.textContent=msg;
@@ -1739,7 +1847,7 @@ function setMode(onlineMode){
   document.getElementById('modeOnlineBtn').classList.toggle('on',onlineMode);
   document.getElementById('singlePanel').classList.toggle('hidden',onlineMode);
   document.getElementById('onlinePanel').classList.toggle('hidden',!onlineMode);
-  if(onlineMode) refreshOnlineGrid();
+  if(onlineMode){ refreshOnlineGrid(); refreshRoomCount(); }
 }
 document.getElementById('modeSingleBtn').addEventListener('click',function(){ SFX.pop(); setMode(false); });
 document.getElementById('modeOnlineBtn').addEventListener('click',function(){ SFX.pop(); setMode(true); });
@@ -1750,6 +1858,106 @@ function readNickname(){
   return nick;
 }
 
+/* ---------- room count + 50-room cap (stats namespace) ----------
+   One hashed presence entry per active room; the list endpoint's
+   updated_at tells us which are still alive. Only the count is ever
+   shown, never room codes or nicknames. Any stats failure hides the
+   count and lets creation through (fail open) so a stats hiccup can
+   never block or break actual gameplay. */
+var roomCount=null, roomCountAt=0, roomCountTimer=null;
+async function fetchRoomCount(){
+  var r=await fetchJson('https://mantledb.sh/v2/list/'+STATS_NS,{method:'GET',cache:'no-store'});
+  if(r.status===404) return 0;
+  if(!r.ok) throw httpError(r,'list');
+  var data=await r.json(), now=Date.now(), count=0, stale=[];
+  (data.entries||[]).forEach(function(en){
+    if(en.path.indexOf('r-')!==0) return;
+    if(now-(en.updated_at||0)<PRESENCE_FRESH_MS) count++;
+    else stale.push(en.path);
+  });
+  /* opportunistic cleanup so dead rooms never squat on the cap or
+     the 100-entry limit; only occasionally, a few at a time */
+  if(stale.length>15&&Math.random()<0.3){
+    stale.slice(0,5).forEach(function(path){
+      fetchJson('https://mantledb.sh/v2/'+STATS_NS+'/'+path,{method:'DELETE'})
+        .catch(function(){});
+    });
+  }
+  return count;
+}
+function renderRoomCount(){
+  var lines=[document.getElementById('roomCountLine'),
+             document.getElementById('lobbyRoomCount')];
+  lines.forEach(function(el){
+    if(!el) return;
+    if(roomCount===null){ el.classList.add('hidden'); return; }
+    el.classList.remove('hidden');
+    el.classList.toggle('full',roomCount>=ROOM_CAP);
+    el.textContent=roomCount>=ROOM_CAP
+      ? '房间 '+roomCount+'/'+ROOM_CAP+' · 满啦，等一会儿再开'
+      : '房间 '+roomCount+'/'+ROOM_CAP+' · 满'+ROOM_CAP+'暂停开新房';
+  });
+  var btn=document.getElementById('createRoomBtn');
+  if(btn&&!btn.dataset.creating)
+    btn.disabled=(roomCount!==null&&roomCount>=ROOM_CAP);
+}
+async function refreshRoomCount(){
+  try{
+    roomCount=await fetchRoomCount();
+    roomCountAt=Date.now();
+  }catch(e){ roomCount=null; }
+  renderRoomCount();
+  return roomCount;
+}
+function roomCountLoop(){
+  if(roomCountTimer) clearTimeout(roomCountTimer);
+  var tick=function(){
+    var panelVisible=!document.getElementById('onlinePanel').classList.contains('hidden')
+      &&document.getElementById('selectScreen').style.display!=='none';
+    var lobbyVisible=document.getElementById('lobbyScreen').style.display==='block';
+    if(!document.hidden&&(panelVisible||lobbyVisible)) refreshRoomCount();
+    roomCountTimer=setTimeout(tick,jitter(30000));
+  };
+  roomCountTimer=setTimeout(tick,jitter(30000));
+}
+/* host keeps the room's presence entry fresh; guests never write it.
+   Finished rooms stop counting (rematch / back-to-lobby re-adds). */
+async function writePresence(){
+  if(!online.active||!online.roomCode) return;
+  var st=online.state;
+  if(!st||st.hostId!==myPlayerId()) return;
+  if(st.phase!=='lobby'&&st.phase!=='playing') return;
+  if(online.presencePromise) return online.presencePromise;
+  if(Date.now()-(online.presenceTryAt||0)<30000) return;
+  online.presenceTryAt=Date.now();
+  online.presencePromise=(async function(){
+    try{
+      var r=await fetchJson('https://mantledb.sh/v2/'+STATS_NS+'/'+presenceKey(online.roomCode),
+        {method:'POST',headers:{'Content-Type':'application/json'},
+         body:JSON.stringify({t:Date.now()})});
+      if(r.ok) online.presenceOn=true;
+    }catch(e){ /* count is best-effort only */ }
+    online.presencePromise=null;
+  })();
+  return online.presencePromise;
+}
+async function deletePresence(code){
+  if(code===online.roomCode) online.presenceOn=false;
+  try{
+    await fetchJson('https://mantledb.sh/v2/'+STATS_NS+'/'+presenceKey(code),
+      {method:'DELETE'});
+  }catch(e){}
+}
+function presenceLoop(){
+  if(online.presenceTimer) clearTimeout(online.presenceTimer);
+  var tick=function(){
+    if(!online.active) return;
+    if(!document.hidden) writePresence();
+    online.presenceTimer=setTimeout(tick,jitter(100000));
+  };
+  online.presenceTimer=setTimeout(tick,jitter(100000));
+}
+
 /* ---------- create / join / preview ---------- */
 async function createRoom(){
   ac();
@@ -1757,39 +1965,53 @@ async function createRoom(){
   if(!nick){ setOnlineMsg('先填一下你的昵称吧',true); return; }
   if(!online.pickId){ setOnlineMsg('先选一个宝宝当你自己吧',true); return; }
   var btn=document.getElementById('createRoomBtn');
-  btn.disabled=true; setOnlineMsg('正在创建房间…');
+  btn.disabled=true; btn.dataset.creating='1'; setOnlineMsg('正在创建房间…');
   try{
+    /* 50-room cap: check the live count first (joining an existing
+       room is never blocked). Stats failure fails open. */
+    var count=await refreshRoomCount();
+    if(count!==null&&count>=ROOM_CAP){
+      setOnlineMsg('房间满啦（'+count+'/'+ROOM_CAP+'），等一会儿再开吧',true);
+      return;
+    }
     for(var tries=0;tries<5;tries++){
-      var code=randToken(6);
-      if(await getRoom(code)) continue; /* astronomically unlikely clash */
+      var code=randToken(6), ns=shardNs(code);
+      if(await getRoom(code,ns)) continue; /* astronomically unlikely clash */
       var now=Date.now();
-      var state={v:1,version:1,roomCode:code,hostId:myPlayerId(),phase:'lobby',
-        createdAt:now,updatedAt:now,lastWriter:myPlayerId(),
+      var state={version:1,roomCode:code,hostId:myPlayerId(),phase:'lobby',
+        createdAt:now,updatedAt:now,lastWriter:randToken(10),
         seats:[{playerId:myPlayerId(),nickname:nick,charId:online.pickId,
-          kind:'human',aiControlled:false,lastSeen:now,joinedAt:now}],
+          kind:'human',lastSeen:now}],
         game:freshGame(1)};
-      await putRoom(code,state);
-      var verify=await getRoom(code);
+      await putRoom(code,state,ns);
+      var verify=await getRoom(code,ns);
       if(verify&&verify.hostId===myPlayerId()){
+        online.roomNs=ns;
         SFX.launch(); enterRoom(code,verify); return;
       }
     }
     setOnlineMsg('房间号撞车啦，再点一次创建吧',true);
   }catch(e){
     setOnlineMsg('网络好像不太好，创建失败，再试一次吧',true);
-  }finally{ btn.disabled=false; }
+  }finally{ delete btn.dataset.creating; renderRoomCount(); }
 }
 document.getElementById('createRoomBtn').addEventListener('click',createRoom);
 
 async function previewRoom(code,silent){
   try{
-    var st=await getRoom(code);
-    online.preview=st; online.previewCode=code;
+    var found=await locateRoom(code);
+    var st=found.state;
+    online.preview=st; online.previewCode=code; online.previewAt=Date.now();
+    if(st) online.roomNs=found.ns;
     refreshOnlineGrid();
     if(!st){ if(!silent) setOnlineMsg('没找到房间 '+code+'，检查一下房间号吧',true); return null; }
     if(st.phase==='closed'){ if(!silent) setOnlineMsg('这个房间已经关闭啦',true); return st; }
     var mine=st.seats.some(function(x){ return x.playerId===myPlayerId(); });
     if(mine) return st;
+    if(roomExpired(st)){
+      if(!silent) setOnlineMsg('这个房间太久没人玩，已经过期啦，让朋友重新开一间吧',true);
+      return st;
+    }
     if(st.phase==='lobby'){
       document.getElementById('createRoomBtn').textContent='自己另外创建房间';
       document.getElementById('onlineHint').textContent='找到朋友的房间啦，填昵称、选宝宝，点下面「加入房间」';
@@ -1815,10 +2037,18 @@ async function joinRoom(code){
   var btn=document.getElementById('joinRoomBtn');
   btn.disabled=true;
   try{
-    var st=await previewRoom(code,false);
+    /* the preview poller usually just fetched this room; reuse it
+       instead of spending another request (the join transaction
+       still re-reads before writing, so this cannot lose updates) */
+    var st=(online.preview&&online.previewCode===code
+            &&Date.now()-online.previewAt<4000)
+      ? online.preview : await previewRoom(code,false);
     if(!st||st.phase==='closed'){ return; }
     var mine=st.seats.some(function(x){ return x.playerId===myPlayerId(); });
     if(mine){ await reclaimSeat(code); return; }
+    if(roomExpired(st)){
+      setOnlineMsg('这个房间太久没人玩，已经过期啦，让朋友重新开一间吧',true); return;
+    }
     if(st.phase!=='lobby'||st.seats.length>=4) return; /* message already shown */
     var nick=readNickname();
     if(!nick){ setOnlineMsg('先填一下你的昵称吧',true); return; }
@@ -1834,7 +2064,7 @@ async function joinRoom(code){
       if(draft.seats.some(function(x){ return x.playerId===myPlayerId(); })) return false;
       var now=Date.now();
       draft.seats.push({playerId:myPlayerId(),nickname:nick,charId:pick,
-        kind:'human',aiControlled:false,lastSeen:now,joinedAt:now});
+        kind:'human',lastSeen:now});
       return true;
     });
     if(res.ok){ SFX.launch(); enterRoom(code,res.state); }
@@ -1872,8 +2102,8 @@ async function reclaimSeat(code){
     if(res.ok) enterRoom(code,res.state);
     else if(res.state) enterRoom(code,res.state);
   }catch(e){
-    var st=await getRoom(code).catch(function(){ return null; });
-    if(st) enterRoom(code,st);
+    var found=await locateRoom(code).catch(function(){ return null; });
+    if(found&&found.state){ online.roomNs=found.ns; enterRoom(code,found.state); }
     else setOnlineMsg('网络好像不太好，再试一次吧',true);
   }
 }
@@ -1881,8 +2111,10 @@ async function reclaimSeat(code){
 /* ---------- enter / leave / poll / heartbeat ---------- */
 function enterRoom(code,state){
   online.active=true; online.leaving=false; online.roomCode=code;
+  if(!online.roomNs) online.roomNs=shardNs(code);
   online.lastVersion=0; online.lastEventSeq=0; online.queue=[]; online.queuedSeqs={};
   online.handledEvents={}; online.boardGameId=null; online.winShownFor='';
+  online.failStreak=0; online.hbFailStreak=0; online.presenceOn=false;
   setSpeed(1);
   storeSet('bbnexdoRoomSession',JSON.stringify({roomCode:code,playerId:myPlayerId()}));
   try{
@@ -1890,45 +2122,102 @@ function enterRoom(code,state){
   }catch(e){}
   handleOnlineState(state);
   startOnlineLoops();
+  writePresence().then(refreshRoomCount); presenceLoop();
 }
 function stopOnlineLoops(){
   if(online.pollTimer) clearTimeout(online.pollTimer);
   if(online.hbTimer) clearTimeout(online.hbTimer);
-  online.pollTimer=null; online.hbTimer=null;
+  if(online.presenceTimer) clearTimeout(online.presenceTimer);
+  online.pollTimer=null; online.hbTimer=null; online.presenceTimer=null;
+}
+/* adaptive poll cadence: fast enough that a friend's move shows up
+   within ~2s, slow when nothing can change for me, near-silent in a
+   hidden tab; exponential backoff while the store is struggling */
+function nextPollDelay(){
+  var base;
+  if(document.hidden) base=12000;
+  else{
+    var st=online.state;
+    if(!st||st.phase==='lobby') base=2000;
+    else if(st.phase==='finished') base=3000;
+    else if(authorizedForCurrent(st)) base=3000; /* my move: I act locally */
+    else base=2000; /* waiting on a friend / the host's computer seat */
+  }
+  if(online.failStreak>0)
+    base=Math.min(30000,base*Math.pow(2,Math.min(online.failStreak,4)));
+  return jitter(base);
+}
+async function pollOnce(){
+  if(!online.active||online.leaving||online.pollInFlight) return;
+  online.pollInFlight=true;
+  try{
+    var st=await getRoom(online.roomCode);
+    online.failStreak=0;
+    if(st&&st.phase==='closed'){ roomClosed(); return; }
+    if(st){
+      setOnlineStatus('已连接');
+      /* unchanged version: skip the re-render entirely */
+      if(st.version>online.lastVersion) handleOnlineState(st);
+    }else setOnlineStatus('房间找不到了…');
+  }catch(e){
+    online.failStreak++;
+    setOnlineStatus('连接有点慢，正在重连…');
+  }finally{ online.pollInFlight=false; }
+}
+function schedulePoll(delay){
+  if(online.pollTimer) clearTimeout(online.pollTimer);
+  online.pollTimer=setTimeout(async function(){
+    await pollOnce();
+    if(online.active&&!online.leaving) schedulePoll(nextPollDelay());
+  },delay);
+}
+async function heartbeatOnce(){
+  if(!online.active||online.leaving||document.hidden) return;
+  /* a recent real action already refreshed lastSeen */
+  if(Date.now()-online.lastWriteAt<15000) return;
+  try{
+    var body={}; body['seen-'+myPlayerId()]=Date.now();
+    var r=await fetchJson(roomUrl(online.roomCode),
+      {method:'PATCH',headers:{'Content-Type':'application/json'},
+       body:JSON.stringify(body)});
+    if(!r.ok) throw httpError(r,'patch');
+    online.lastBeatAt=Date.now(); online.hbFailStreak=0;
+  }catch(e){ online.hbFailStreak++; }
+}
+function scheduleBeat(delay){
+  if(online.hbTimer) clearTimeout(online.hbTimer);
+  online.hbTimer=setTimeout(async function(){
+    await heartbeatOnce();
+    if(!online.active||online.leaving) return;
+    var base=20000;
+    if(online.hbFailStreak>0)
+      base=Math.min(120000,base*Math.pow(2,Math.min(online.hbFailStreak,3)));
+    scheduleBeat(jitter(base));
+  },delay);
 }
 function startOnlineLoops(){
   stopOnlineLoops();
-  var poll=async function(){
-    if(!online.active||online.leaving) return;
-    try{
-      var st=await getRoom(online.roomCode);
-      if(st&&st.phase!=='closed'){ setOnlineStatus('已连接'); handleOnlineState(st); }
-      else if(st&&st.phase==='closed'){ roomClosed(); return; }
-      else setOnlineStatus('房间找不到了…');
-    }catch(e){ setOnlineStatus('网络断开，重连中…'); }
-    if(online.active&&!online.leaving)
-      online.pollTimer=setTimeout(poll,document.hidden?3000:1000);
-  };
-  online.pollTimer=setTimeout(poll,1000);
-  var beat=async function(){
-    if(!online.active||online.leaving) return;
-    try{
-      var res=await transactRoom(online.roomCode,function(draft){
-        var seat=null;
-        draft.seats.forEach(function(x){ if(x.playerId===myPlayerId()) seat=x; });
-        if(!seat) return false;
-        seat.lastSeen=Date.now();
-        return true;
-      },{bestEffort:true});
-      if(res.ok&&res.state) handleOnlineState(res.state);
-    }catch(e){ /* next beat retries */ }
-    if(online.active&&!online.leaving) online.hbTimer=setTimeout(beat,8000);
-  };
-  online.hbTimer=setTimeout(beat,8000);
+  schedulePoll(nextPollDelay());
+  scheduleBeat(jitter(20000));
 }
+/* back to the foreground / network restored: sync right away instead
+   of waiting out the slow hidden-tab cadence */
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden) return;
+  if(online.active&&!online.leaving){
+    schedulePoll(0);
+    if(Date.now()-online.lastBeatAt>15000&&Date.now()-online.lastWriteAt>15000)
+      heartbeatOnce();
+    writePresence();
+  }
+});
+window.addEventListener('online',function(){
+  if(online.active&&!online.leaving){ online.failStreak=0; schedulePoll(0); }
+});
 function roomClosed(){
   stopOnlineLoops();
-  online.active=false; online.state=null; online.boardGameId=null;
+  if(online.roomCode) deletePresence(online.roomCode);
+  online.active=false; online.state=null; online.boardGameId=null; online.roomNs='';
   storeDel('bbnexdoRoomSession');
   backToSelect(); setMode(true);
   setOnlineMsg('房间已经关闭啦，可以重新创建一个',true);
@@ -1951,19 +2240,25 @@ async function leaveOnlineRoom(){
       }else{
         /* mid-game: hand the seat to the computer so the game can finish */
         seat.aiControlled=true; seat.lastSeen=0;
+        delete draft['seen-'+myPlayerId()];
         if(draft.hostId===myPlayerId()){
           var next=draft.seats.filter(function(x){
             return x.kind==='human'&&!x.aiControlled&&x.playerId!==myPlayerId(); })[0];
           if(next) draft.hostId=next.playerId;
         }
-        if(draft.phase==='playing')
+        var humansLeft=draft.seats.filter(function(x){
+          return x.kind==='human'&&!x.aiControlled; });
+        if(!humansLeft.length) draft.phase='closed';
+        else if(draft.phase==='playing')
           pushEvent(draft,{type:'log',seat:idx,
             log:seat.nickname+' 离开啦，电脑接手这个宝宝'});
       }
       return true;
     });
   }catch(e){ /* leaving locally regardless */ }
+  deletePresence(code);
   online.active=false; online.state=null; online.boardGameId=null; online.leaving=false;
+  online.roomNs='';
   storeDel('bbnexdoRoomSession');
   try{
     window.history.replaceState(null,'',window.location.pathname);
@@ -2061,7 +2356,7 @@ async function addAiSeat(charId){
       if(draft.seats.length>=4) return false;
       if(draft.seats.some(function(x){ return x.charId===charId; })) return false;
       draft.seats.push({playerId:null,nickname:'电脑',charId:charId,kind:'ai',
-        aiControlled:false,lastSeen:0,joinedAt:Date.now()});
+        lastSeen:0});
       return true;
     });
     if(res.state) handleOnlineState(res.state);
@@ -2234,6 +2529,13 @@ function handleOnlineState(st){
   if(st.version<online.lastVersion) return;
   online.lastVersion=st.version;
   online.state=st;
+  /* room-count presence follows the phase: finished rooms free
+     their slot, rematch / back-to-lobby takes it again */
+  if(st.hostId===myPlayerId()){
+    if(st.phase==='finished'&&online.presenceOn) deletePresence(online.roomCode);
+    else if((st.phase==='lobby'||st.phase==='playing')&&!online.presenceOn)
+      writePresence();
+  }
   if(st.phase==='lobby'){
     if(online.boardGameId) gameToken++;
     online.boardGameId=null; online.winShownFor='';
@@ -2350,34 +2652,63 @@ async function doOnlineRoll(){
   if(st.game.phase!=='awaitRoll'||!authorizedForCurrent(st)) return;
   busy=true; rollBtn.disabled=true; rollBtn.classList.remove('ready');
   var seatIdx=st.game.current;
-  var dice=rollDiceForPieces(st.game.pieces[seatIdx]);
-  var myEvent=null;
+  /* online rolls are always fair: no single-player luck here */
+  var dice=rollDiceForPieces(st.game.pieces[seatIdx],false);
+  var myEvent=null, finalEvent=null, movableNow=[];
   try{
+    /* one transaction writes the roll AND its outcome (awaitMove or
+       skip) as two queued events: friends replay dice-then-result in
+       order, and we save a whole read-modify-write round trip */
     var res=await transactRoom(online.roomCode,function(draft){
       if(draft.phase!=='playing'||draft.game.phase!=='awaitRoll') return false;
       if(draft.game.current!==seatIdx) return false;
       var seat=draft.seats[seatIdx];
       var mine=seat.kind==='human'&&!seat.aiControlled&&seat.playerId===myPlayerId();
       if(!mine&&!(draft.hostId===myPlayerId()&&seatIsAI(seat))) return false;
-      draft.game.dice=dice;
-      draft.game.phase='rolling';
-      draft.game.movable=movablePieces({pieces:draft.game.pieces[seatIdx]},dice);
       var c=charById(seat.charId);
+      draft.game.dice=dice;
+      draft.game.movable=movablePieces({pieces:draft.game.pieces[seatIdx]},dice);
+      movableNow=draft.game.movable.slice();
       draft.game.log=c.name+' 掷骰子中…';
       myEvent=pushEvent(draft,{type:'roll',seat:seatIdx,dice:dice});
+      if(movableNow.length){
+        draft.game.phase='awaitMove';
+        draft.game.log=dice===6?'掷到 6 啦！可以出发，之后还能再掷一次'
+          :'掷到 '+dice+' 点，选一颗宝宝走吧';
+        finalEvent=pushEvent(draft,{type:'awaitMove',seat:seatIdx,dice:dice,log:draft.game.log});
+      }else{
+        var pieces=draft.game.pieces[seatIdx];
+        var anyBase=pieces.indexOf(-1)>=0;
+        var msg=(anyBase&&pieces.every(function(x){return x===-1||x===56;}))
+          ? c.name+' 掷到 '+dice+'，没掷到 6，宝宝还出不了基地'
+          : c.name+' 掷到 '+dice+'，没有能走的宝宝（到家要刚好掷到，掷过头不能走）';
+        draft.game.log=msg;
+        draft.game.movable=[];
+        draft.game.phase='awaitRoll';
+        if(dice!==6) draft.game.current=(seatIdx+1)%draft.seats.length;
+        finalEvent=pushEvent(draft,{type:'skip',seat:seatIdx,dice:dice,log:msg});
+      }
       return true;
     });
     if(!res.ok){ busy=false; if(res.state) handleOnlineState(res.state); return; }
     online.state=res.state; online.lastVersion=res.state.version;
     online.handledEvents[myEvent.seq]=1;
+    if(finalEvent) online.handledEvents[finalEvent.seq]=1;
     online.localAnimSeq=myEvent.seq;
     current=seatIdx; diceValue=dice; renderChips();
     SFX.dice();
     setCtl(charById(players[seatIdx].charId).name+' 掷骰子中…','看看掷到几点');
     await centerRoll(dice,players[seatIdx],gameToken);
     online.localAnimSeq=0;
-    online.lastEventSeq=Math.max(online.lastEventSeq,myEvent.seq);
-    await advanceAfterRoll();
+    online.lastEventSeq=Math.max(online.lastEventSeq,
+      finalEvent?finalEvent.seq:myEvent.seq);
+    busy=false;
+    if(online.state){ applySnapshot(online.state); applyOnlineUI(online.state); }
+    if(!movableNow.length){
+      SFX.invalid();
+      if(dice!==6) setMood(seatIdx,'sad','没棋走…');
+    }
+    maybeDriveOnline();
   }catch(e){
     online.localAnimSeq=0; busy=false;
     setOnlineStatus('网络不太好，掷骰没发出去，再点一次');
@@ -2521,12 +2852,18 @@ async function takeoverSeat(idx){
       if(st&&st.seats.some(function(x){ return x.playerId===myPlayerId(); }))
         reclaimSeat(roomParam);
     });
-    /* keep the taken-baby view fresh while choosing */
-    online.previewTimer=setInterval(function(){
-      if(online.active){ clearInterval(online.previewTimer); return; }
-      if(document.getElementById('onlinePanel').classList.contains('hidden')) return;
-      previewRoom(roomParam,true);
-    },3000);
+    /* keep the taken-baby view fresh while choosing, gently */
+    var previewTick=function(){
+      if(online.active) return;
+      var delay=12000;
+      if(!document.hidden
+         &&!document.getElementById('onlinePanel').classList.contains('hidden')){
+        previewRoom(roomParam,true);
+        delay=(online.preview&&online.preview.phase==='lobby')?4000:8000;
+      }
+      online.previewTimer=setTimeout(previewTick,jitter(delay));
+    };
+    online.previewTimer=setTimeout(previewTick,jitter(4000));
   }else if(session&&session.roomCode){
     var row=document.getElementById('resumeRow');
     row.classList.remove('hidden');
@@ -2538,6 +2875,7 @@ async function takeoverSeat(idx){
     });
   }
   refreshOnlineGrid();
+  roomCountLoop();
 })();
 
 
