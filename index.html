@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-version="v23">
+<html lang="zh-CN" data-version="v24">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -17,6 +17,9 @@
   --card:#ffffff;--soft:#e8f7ff;--hopT:.13s;--diceT:.5s;--fxT:1.5s;
 }
 html,body{margin:0;padding:0;overscroll-behavior-x:none;-webkit-text-size-adjust:100%;touch-action:manipulation}
+/* blue all the way down: when the page is pinned for typing and Safari
+   pans the visual viewport, no white gap can show below the board */
+html{background:#128fc9}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* no double-tap / pinch zoom while playing, but the page must always be
    able to scroll up/down: a swipe starting on the board, the dice bar or
@@ -500,7 +503,8 @@ input{font-family:inherit}
    stops the background sliding when the keyboard opens / a message is
    sent). Closing removes the class and restores scrollY, so the page
    scrolls normally again (exit buttons reachable). */
-body.chatopen{position:fixed;left:0;right:0;width:100%;overflow:hidden;overscroll-behavior:none}
+body.chatopen,body.typelock{position:fixed;left:0;right:0;width:100%;overscroll-behavior:none}
+body.chatopen{overflow:hidden}
 /* while chat is up the page behind stays exactly as it was — the
    sheet just pops over the same interface (hiding the wrap turned
    the whole background solid blue). Looping board/lobby animations
@@ -700,7 +704,7 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
         刷新页面或重新打开链接，会回到原来的座位。
       </div>
     </div>
-    <p class="verline">BBNEXDO飞行棋 · v23（聊天优化版）</p>
+    <p class="verline">BBNEXDO飞行棋 · v24（页面固定版）</p>
   </section>
 
   <!-- ===== LOBBY SCREEN ===== -->
@@ -789,7 +793,7 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
 <button id="updateBanner" class="hidden" type="button">有新版啦，点这里刷新到最新版</button>
 <div class="chatbackdrop" id="chatBackdrop"></div>
 <section class="chatpanel" id="chatPanel" aria-label="房间聊天" aria-hidden="true">
-  <div class="chathead"><b>房间聊天</b><span id="chatRoomCode"></span><span class="vertag">v23</span>
+  <div class="chathead"><b>房间聊天</b><span id="chatRoomCode"></span><span class="vertag">v24</span>
     <button class="chatclose" id="chatCloseBtn" type="button">收起</button></div>
   <div class="quickrow" id="quickRow">
     <button class="quickchip" data-quick="快点快点">快点快点</button>
@@ -1965,7 +1969,7 @@ function roomUrl(code,ns){
     ?online.roomNs:shardNs(code));
   return 'https://mantledb.sh/v2/'+useNs+'/room-'+code;
 }
-var APP_VERSION='v23';
+var APP_VERSION='v24';
 function inviteLink(code){
   var host=window.location.hostname||'';
   if(host==='oo2311.github.io')
@@ -3212,7 +3216,10 @@ function handleOnlineState(st){
      &&document.body.classList.contains('chatopen')){
     /* lobby -> game (or back) under an open chat: the locked page
        should sit at the new screen's top, not the old scroll spot */
-    chat.savedScrollY=0; document.body.style.top='0px';
+    chat.savedScrollY=0;
+    if(typeof pageLock!=='undefined'&&pageLock&&pageLock.mode){
+      pageLock.savedY=0; syncPageLockToViewport();
+    }else document.body.style.top='0px';
   }
   online.lastPhase=st.phase;
   online.lastVersion=st.version;
@@ -3814,28 +3821,123 @@ function updateChatRowStatus(rec,m){
     rec.col.appendChild(fb); rec.statusEl=fb;
   }
 }
-function lockPageScroll(){
-  if(document.body.classList.contains('chatopen')) return; /* keep first saved Y */
-  chat.savedScrollY=window.scrollY||document.documentElement.scrollTop||0;
-  document.body.style.top=(-chat.savedScrollY)+'px';
-  document.body.classList.add('chatopen');
+/* ===== page pin while typing (resident box + chat sheet) =====
+   Tapping the resident send box used to let iOS scroll the whole page
+   up as the keyboard rose, shoving the top of the board off screen.
+   Now the page is pinned exactly where it was, from the moment the
+   finger lands on the box (before focus, so before Safari can scroll):
+   body goes position:fixed at top=-savedY, which looks identical but
+   cannot scroll. Safari may still pan the *visual* viewport
+   (visualViewport.offsetTop grows) to reveal the input; that pan is
+   cancelled back out through body top, except the smallest slice
+   actually needed to keep the send box visible above the keyboard —
+   so the board stays put and the box stays in place. The chat sheet
+   owns the same pin (mode 'chat', pan cancelled in full, the sheet
+   itself is glued to the visible viewport by fitChatPanel). Sending /
+   tapping away / 收起 unpins and restores the exact scroll spot, with
+   a short settle guard for the keyboard sliding away. */
+var pageLock={mode:'',savedY:0,inputBottom:0,comp:0,restoreToken:0};
+function applyPageLockTop(){
+  document.body.style.top=(-pageLock.savedY+pageLock.comp)+'px';
 }
-function unlockPageScroll(){
-  var wasLocked=document.body.classList.contains('chatopen');
+function lockPageScroll(mode){
+  mode=mode||'chat';
+  if(pageLock.mode){
+    if(mode==='chat'&&pageLock.mode==='quick'){
+      /* sheet takes over the pin: keep the same saved spot */
+      pageLock.mode='chat';
+      document.body.classList.remove('typelock');
+      document.body.classList.add('chatopen');
+      syncPageLockToViewport();
+    }
+    return; /* already pinned: keep the first saved Y */
+  }
+  pageLock.mode=mode;
+  pageLock.savedY=window.scrollY||document.documentElement.scrollTop||0;
+  chat.savedScrollY=pageLock.savedY;
+  pageLock.comp=0;
+  var qi=document.getElementById('quickChatInput');
+  /* where the send box sits before the keyboard: decides how much of
+     Safari's pan is genuinely needed to keep it visible */
+  pageLock.inputBottom=qi?qi.getBoundingClientRect().bottom:0;
+  applyPageLockTop();
+  document.body.classList.add(mode==='chat'?'chatopen':'typelock');
+}
+function unlockPageScroll(mode){
+  if(mode&&pageLock.mode&&pageLock.mode!==mode) return null;
+  var wasLocked=!!pageLock.mode
+    ||document.body.classList.contains('chatopen')
+    ||document.body.classList.contains('typelock');
+  var y=pageLock.mode?pageLock.savedY:(chat.savedScrollY||0);
+  pageLock.mode=''; pageLock.comp=0;
   document.body.classList.remove('chatopen');
+  document.body.classList.remove('typelock');
   document.body.style.top='';
-  if(wasLocked) window.scrollTo(0,chat.savedScrollY||0);
+  if(wasLocked) window.scrollTo(0,y);
+  return y;
+}
+var pageLockSyncQueued=false;
+function syncPageLockToViewport(){
+  if(pageLockSyncQueued) return;
+  pageLockSyncQueued=true;
+  requestAnimationFrame(function(){
+    pageLockSyncQueued=false;
+    if(!pageLock.mode) return;
+    var vv=window.visualViewport, comp=0;
+    if(vv){
+      var pan=Math.max(0,Math.round(vv.offsetTop||0));
+      if(pan>0){
+        if(pageLock.mode==='chat') comp=pan; /* background never moves */
+        else{
+          var need=Math.max(0,Math.round(pageLock.inputBottom+12-vv.height));
+          comp=Math.max(0,pan-need); /* cancel all but the needed slice */
+        }
+      }
+    }
+    if(comp!==pageLock.comp){ pageLock.comp=comp; applyPageLockTop(); }
+    /* if Safari scrolled the layout viewport anyway, undo it: the
+       fixed body does not move with scroll, so this is invisible */
+    if(Math.abs(window.scrollY||0)>2) window.scrollTo(0,0);
+  });
+}
+/* after the keyboard slides away iOS can nudge the page as the
+   viewport grows back; put it back where typing started, unless she
+   has already swiped to scroll somewhere else, left the room, or
+   started typing again */
+function schedulePageRestore(y){
+  var token=++pageLock.restoreToken;
+  var cancel=function(){
+    if(pageLock.restoreToken===token) pageLock.restoreToken++;
+    document.removeEventListener('touchmove',cancel,true);
+    document.removeEventListener('wheel',cancel,true);
+  };
+  document.addEventListener('touchmove',cancel,{passive:true,capture:true});
+  document.addEventListener('wheel',cancel,{passive:true,capture:true});
+  [90,380].forEach(function(ms){
+    setTimeout(function(){
+      var valid=pageLock.restoreToken===token;
+      if(ms===380) cancel();
+      if(!valid) return;
+      if(pageLock.mode||chat.open||!online.active) return;
+      var ae=document.activeElement;
+      if(ae&&(ae.id==='quickChatInput'||ae.id==='chatInput')) return;
+      var gs=document.getElementById('gameScreen');
+      if(!gs||gs.style.display!=='block') return;
+      if(Math.abs((window.scrollY||0)-y)>2) window.scrollTo(0,y);
+    },ms);
+  });
 }
 function openChatPanel(){
   if(!online.active||chat.open) return;
   /* the trailing click of the 收起 tap must never reopen the sheet */
   if(Date.now()-chat.justClosedAt<500) return;
   chat.open=true; chat.unread=0; updateChatBadge();
-  /* the resident box may hold focus + keyboard; hand both over so
-     typing never goes into the hidden box behind the sheet */
+  /* pin first (taking over the resident box's pin if she was typing
+     there, same saved spot), then hand focus over so typing never
+     goes into the hidden box behind the sheet */
+  lockPageScroll('chat');
   var qi=document.getElementById('quickChatInput');
   if(qi&&document.activeElement===qi) qi.blur();
-  lockPageScroll();
   var p=document.getElementById('chatPanel');
   p.style.transform=''; p.style.height=''; p.style.transition='';
   chat.fitKb=null; chat.fitDy=null; chat.fitH=0;
@@ -3872,7 +3974,8 @@ function closeChatPanel(){
        the viewport grows back; once it settles, put the page back where
        it was before the chat opened (skipped if chat reopened) */
     setTimeout(function(){
-      if(!chat.open&&Math.abs((window.scrollY||0)-y)>2) window.scrollTo(0,y);
+      if(!chat.open&&online.active&&!pageLock.mode
+         &&Math.abs((window.scrollY||0)-y)>2) window.scrollTo(0,y);
     },350);
   }
   /* board/lobby updates that waited behind the sheet land now */
@@ -3933,10 +4036,15 @@ function fitChatPanel(){
 }
 if(window.visualViewport){
   window.visualViewport.addEventListener('resize',fitChatPanel);
+  window.visualViewport.addEventListener('resize',syncPageLockToViewport);
   /* offsetTop moves on visualViewport scroll (Safari's pan); the
-     rAF + transform-only write above keeps this cheap */
+     rAF-coalesced writes above keep following it cheap */
   window.visualViewport.addEventListener('scroll',fitChatPanel);
+  window.visualViewport.addEventListener('scroll',syncPageLockToViewport);
 }
+window.addEventListener('scroll',function(){
+  if(pageLock.mode) syncPageLockToViewport();
+},{passive:true});
 function chatHint(msg){
   /* the same hint shows in the sheet and over the resident box,
      whichever one the player is looking at */
@@ -4169,6 +4277,11 @@ document.getElementById('chatList').addEventListener('click',function(e){
   if(m) sendChat(null,m);
 });
 var chatInputEl=document.getElementById('chatInput');
+/* sheet typing pins the background too (openChatPanel already did;
+   this covers a focus that somehow arrives without it) */
+chatInputEl.addEventListener('focus',function(){
+  if(chat.open) lockPageScroll('chat');
+});
 chatInputEl.addEventListener('compositionstart',function(){ chat.composing=true; });
 chatInputEl.addEventListener('compositionend',function(){ chat.composing=false; });
 document.getElementById('chatForm').addEventListener('submit',function(e){
@@ -4188,6 +4301,40 @@ var quickChatInputEl=document.getElementById('quickChatInput');
 var quickComposing=false;
 quickChatInputEl.addEventListener('compositionstart',function(){ quickComposing=true; });
 quickChatInputEl.addEventListener('compositionend',function(){ quickComposing=false; });
+/* typing here must not slide the page: pin it the moment the finger
+   lands on the box, before focus lets Safari scroll the board away.
+   The pin is provisional until focus actually arrives — a touch that
+   slides off without focusing releases it again, never trapping her
+   on a page that cannot scroll. Blur (sent, or tapped outside)
+   unpins back to the exact spot typing started from. */
+var quickLockTimer=null;
+function armQuickLock(){
+  lockPageScroll('quick');
+  if(quickLockTimer) clearTimeout(quickLockTimer);
+  quickLockTimer=setTimeout(function(){
+    quickLockTimer=null;
+    if(document.activeElement!==quickChatInputEl
+       &&pageLock.mode==='quick') unlockPageScroll('quick');
+  },700);
+}
+quickChatInputEl.addEventListener('pointerdown',armQuickLock);
+quickChatInputEl.addEventListener('touchstart',armQuickLock,{passive:true});
+quickChatInputEl.addEventListener('focus',function(){
+  if(quickLockTimer){ clearTimeout(quickLockTimer); quickLockTimer=null; }
+  lockPageScroll('quick');
+});
+quickChatInputEl.addEventListener('blur',function(){
+  if(quickLockTimer){ clearTimeout(quickLockTimer); quickLockTimer=null; }
+  if(pageLock.mode!=='quick') return; /* sheet owns the pin now */
+  var y=unlockPageScroll('quick');
+  if(y!=null) schedulePageRestore(y);
+});
+/* while pinned for typing, a drag cannot pan the page away either
+   (a drag starting outside the box blurs + unpins first, so normal
+   scrolling to the exit buttons still works) */
+document.addEventListener('touchmove',function(e){
+  if(pageLock.mode==='quick'&&e.target!==quickChatInputEl) e.preventDefault();
+},{passive:false});
 document.getElementById('quickChatForm').addEventListener('submit',function(e){
   e.preventDefault();
   if(quickComposing) return;
