@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>BBNEXDO飞行棋</title>
@@ -14,7 +14,12 @@
   --blue:#1ca9e1;--blue2:#29b6e8;--deep:#0d7fb8;--ink:#17324a;--pink:#ff6b8a;--red:#ff4757;
   --card:#ffffff;--soft:#e8f7ff;--hopT:.13s;--diceT:.5s;--fxT:1.5s;
 }
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* no double-tap / pinch zoom while playing: board and buttons swallow the
+   gesture entirely (taps still fire), the rest of the page keeps pan-y
+   scrolling for the select screen and short viewports */
+button,.boardwrap,.board,.controls,.piece{touch-action:none}
 body{
   font-family:"Baloo 2","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
   color:var(--ink);
@@ -1336,6 +1341,19 @@ function backToSelect(){
 }
 document.getElementById('reselectBtn').addEventListener('click',function(){ SFX.pop(); backToSelect(); });
 document.getElementById('winReselectBtn').addEventListener('click',function(){ SFX.pop(); backToSelect(); });
+
+/* lock page zoom while playing: rapid taps on pieces/dice must not trigger
+   double-tap zoom, and two fingers must not pinch-zoom. viewport +
+   touch-action above cover most browsers; iOS Safari ignores
+   user-scalable=no, so also swallow its gesture events and any
+   multi-touch move. Single-finger taps and scrolling are untouched. */
+['gesturestart','gesturechange','gestureend'].forEach(function(type){
+  document.addEventListener(type,function(e){ e.preventDefault(); },{passive:false});
+});
+document.addEventListener('touchmove',function(e){
+  if(e.touches.length>1) e.preventDefault();
+},{passive:false});
+document.addEventListener('dblclick',function(e){ e.preventDefault(); },{passive:false});
 </script>
 </body>
 </html>
