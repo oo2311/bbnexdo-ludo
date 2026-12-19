@@ -415,6 +415,7 @@ input{font-family:inherit}
 .roomcount{text-align:center;color:#eaf8ff;font-weight:700;font-size:12.5px;margin:-2px 0 8px;
   text-shadow:0 1px 2px rgba(8,80,120,.45);position:relative;z-index:2}
 .roomcount.full{color:#ffe3a6}
+.roomcount.idlenote{font-size:12px;opacity:.92;margin:-4px 0 8px}
 .card.taken{opacity:.45;filter:grayscale(.5)}
 .card.taken .badge{display:block;background:#8aa5b5}
 .card.is-pick{border-color:var(--pink);transform:translateY(-3px)}
@@ -436,10 +437,33 @@ input{font-family:inherit}
 .seatrow .stag{flex:none;font-size:11px;font-weight:800;color:#fff;background:var(--c,#1ca9e1);border-radius:999px;padding:3px 9px}
 .seatrow .stag.off{background:#b9c9d4}
 .seatrow .sremove{flex:none;width:32px;height:32px;border-radius:50%;background:#ffe3e8;color:#d63a4e;font-weight:800;font-size:15px}
-.addai{display:flex;flex-wrap:wrap;gap:8px}
-.addai button{display:flex;align-items:center;gap:6px;background:#fff;border:2.5px solid #bfe6f7;border-radius:999px;
-  padding:5px 13px 5px 6px;font-weight:800;font-size:13px;color:var(--deep)}
-.addai button img{height:30px;width:auto;pointer-events:none}
+#addAiCard{background:linear-gradient(135deg,rgba(255,240,244,.97),rgba(232,247,255,.97));
+  border:2.5px solid #ffd3de}
+#addAiCard h3{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#addAiCard h3 .heart{flex:none;display:inline-flex}
+#addAiCard .hosttag{font-size:11px;font-weight:800;color:#fff;background:var(--blue);
+  border-radius:999px;padding:2px 8px;letter-spacing:1px}
+.addaihint{margin:-4px 0 10px;font-size:12.5px;font-weight:700;color:#8a6b7a}
+.addai{display:flex;flex-wrap:wrap;gap:9px}
+.addai button{display:flex;align-items:center;gap:7px;min-height:46px;
+  background:linear-gradient(135deg,#fff5f8,#e8f7ff);border:2.5px solid #ffb3c6;border-radius:999px;
+  padding:4px 12px 4px 5px;font-weight:800;font-size:13.5px;color:var(--deep);
+  box-shadow:0 4px 0 #ffc9d6,0 8px 14px rgba(217,79,112,.16);
+  transition:transform .12s,box-shadow .12s,opacity .12s}
+.addai button:active:not(:disabled){transform:translateY(3px) scale(.97);box-shadow:0 1px 0 #ffc9d6}
+.addai button:disabled{opacity:.55;cursor:wait}
+.addai button .plus{flex:none;width:22px;height:22px;border-radius:50%;color:#fff;font-size:16px;
+  line-height:20px;text-align:center;background:linear-gradient(180deg,#ff8fab,var(--pink));
+  box-shadow:0 2px 0 #d94f70}
+.addai button .ahead{flex:none;width:34px;height:34px;border-radius:50%;display:flex;
+  align-items:flex-end;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#fff,var(--tint,#ffe3e8) 80%)}
+.addai button .ahead img{height:37px;width:auto;max-width:none;pointer-events:none}
+.addai button .aitag{flex:none;font-size:11px;font-weight:800;color:#d63a4e;background:#ffe3e8;
+  border-radius:999px;padding:2px 7px}
+.seatrow.justadded{border-color:#ffb3c6;background:#fff5f8;animation:seatPop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes seatPop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.seatrow.justadded{animation:none}}
 .lobbybtns{display:flex;gap:9px;justify-content:center;margin-top:14px;flex-wrap:wrap}
 /* in-game online bar */
 .onlinebar{display:none;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.94);border-radius:16px;
@@ -469,7 +493,12 @@ input{font-family:inherit}
   border-radius:999px;background:var(--red);color:#fff;font-size:11px;font-weight:800;
   line-height:19px;text-align:center;box-shadow:0 2px 0 rgba(160,20,40,.45);z-index:2}
 .chatbadge.hidden{display:none}
-body.chatopen{overflow:hidden}
+/* chat open: pin the page where it was (iOS ignores overflow:hidden on
+   body, so position:fixed + a negative top set from JS is what actually
+   stops the background sliding when the keyboard opens / a message is
+   sent). Closing removes the class and restores scrollY, so the page
+   scrolls normally again (exit buttons reachable). */
+body.chatopen{position:fixed;left:0;right:0;width:100%;overflow:hidden;overscroll-behavior:none}
 .chatbackdrop{position:fixed;inset:0;z-index:44;background:rgba(10,70,110,.38);
   opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 .chatbackdrop.open{opacity:1;visibility:visible}
@@ -490,8 +519,9 @@ body.chatopen{overflow:hidden}
 .chatclose:active{transform:translateY(2px);box-shadow:0 1px 0 #bfe6f7}
 .quickrow{display:flex;flex-wrap:wrap;gap:6px;padding:9px 12px 3px}
 .quickchip{background:#fff0f4;border:2px solid #ffd3de;color:#d63a4e;font-weight:800;font-size:13px;
-  padding:6px 12px;border-radius:999px;transition:transform .1s}
+  padding:6px 12px;border-radius:999px;transition:transform .1s,opacity .15s}
 .quickchip:active{transform:scale(.94)}
+.quickchip.cooling{opacity:.5;pointer-events:none}
 .chatlist{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   padding:12px 14px 8px;background:#eef8ff;
   background-image:radial-gradient(#d7edf9 1.6px,transparent 1.7px);background-size:16px 16px;
@@ -517,7 +547,7 @@ body.chatopen{overflow:hidden}
 .chatstatus.failed{color:#d63a4e;cursor:pointer;padding:0;text-align:right}
 .chathint{min-height:17px;text-align:center;font-size:12px;font-weight:700;color:#d63a4e;margin:3px 0 0}
 .chatform{display:flex;gap:8px;padding:5px 12px 12px;align-items:center}
-.chatinput{flex:1;min-width:0;font-size:16px;font-weight:600;color:var(--ink);padding:11px 15px;
+.chatinput{flex:1;min-width:0;font-size:16px;/* >=16px: iOS must not auto-zoom on focus */font-weight:600;color:var(--ink);padding:11px 15px;
   border-radius:999px;border:2.5px solid #bfe6f7;background:#f4fbff;outline:none;
   -webkit-user-select:text;user-select:text;touch-action:auto}
 .chatinput:focus{border-color:var(--blue)}
@@ -608,6 +638,7 @@ body.chatopen{overflow:hidden}
     <div id="onlinePanel" class="onlinepanel hidden">
       <p class="hintline" id="onlineHint">和 ONEDOOR 朋友开个房间，把链接发给她一起玩</p>
       <p class="roomcount hidden" id="roomCountLine"></p>
+      <p class="roomcount idlenote">10分钟没人动，房间自动结束</p>
       <div class="oncard">
         <label class="onlabel" for="nickInput">你的昵称</label>
         <input class="oninput" id="nickInput" maxlength="8" placeholder="比如：妈咪" autocomplete="off">
@@ -628,7 +659,7 @@ body.chatopen{overflow:hidden}
       <p class="onmsg" id="onlineMsg"></p>
       <div class="rules">
         <b>联机玩法：</b>房主创建房间后，把邀请链接或 6 位房间号发给朋友，朋友打开选个没被选的宝宝就能进来，
-        2–4 人一起玩，不够的人房主可以加电脑补位。轮到谁、骰子几点、棋子走到哪，大家手机上都同步；
+        2–4 人一起玩，不够的人房主可以加BBNEXDO（电脑）补位。轮到谁、骰子几点、棋子走到哪，大家手机上都同步；
         刷新页面或重新打开链接，会回到原来的座位。
       </div>
     </div>
@@ -642,6 +673,7 @@ body.chatopen{overflow:hidden}
     </div>
     <div class="roomcode">房间号<b id="lobbyCode">------</b></div>
     <p class="roomcount hidden" id="lobbyRoomCount" style="margin-top:2px"></p>
+    <p class="roomcount idlenote" style="margin-top:0">10分钟没人动，房间自动结束</p>
     <div class="oncard">
       <label class="onlabel">邀请链接（发给朋友，点开就能加入）</label>
       <div class="linkrow">
@@ -658,7 +690,8 @@ body.chatopen{overflow:hidden}
       <div class="seatlist" id="seatList"></div>
     </div>
     <div class="oncard hidden" id="addAiCard">
-      <h3>加电脑补位（房主）</h3>
+      <h3><span class="heart"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#ff6b8a"/></svg></span>加BBNEXDO（电脑）补位<span class="hosttag">房主</span></h3>
+      <p class="addaihint">点一个宝宝，它立刻坐进来陪你们玩</p>
       <div class="addai" id="addAiRow"></div>
     </div>
     <div class="lobbybtns">
@@ -1782,10 +1815,36 @@ function presenceKey(code){
 }
 function jitter(ms){ return Math.round(ms*(0.85+Math.random()*0.3)); }
 function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
-function roomExpired(st){
+/* A room with no real action for 10 minutes ends itself and frees its
+   50-room slot. updatedAt is exactly "last real action": every dice /
+   move / join / leave / seat / start write goes through transactRoom or
+   an optimistic draft (both stamp updatedAt), and chat PATCHes stamp it
+   too. Heartbeats PATCH only seen-<id> and presence lives in the stats
+   namespace, so neither counts as activity. */
+var ROOM_IDLE_MS=10*60*1000;
+function roomIdle(st){
   if(!st||st.phase==='closed') return false;
-  var idle=Date.now()-(st.updatedAt||st.createdAt||0);
-  return idle>(st.phase==='lobby'?3*3600*1000:12*3600*1000);
+  var last=st.updatedAt||st.createdAt||0;
+  return !!last&&Date.now()-last>ROOM_IDLE_MS;
+}
+function roomExpired(st){ return roomIdle(st); }
+/* Close an idle room (whoever notices first: a player polling, or a
+   friend previewing the invite link). The mutator re-checks idleness on
+   the freshest state, so a real action that just landed always wins.
+   Throttled so a failing store is not hammered every poll. */
+async function closeRoomIfIdle(code){
+  if(online.idleCloseCode===code
+     &&Date.now()-(online.idleCloseTryAt||0)<10000) return null;
+  online.idleCloseCode=code; online.idleCloseTryAt=Date.now();
+  try{
+    var res=await transactRoom(code,function(draft){
+      if(draft.phase==='closed'||!roomIdle(draft)) return false;
+      draft.phase='closed'; draft.closedReason='idle';
+      return true;
+    });
+    if(res.state&&res.state.phase==='closed') deletePresence(code);
+    return res.state;
+  }catch(e){ return null; }
 }
 
 function storeGet(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
@@ -1961,6 +2020,7 @@ function applyOptimistic(mutator){
     if(seat.playerId===myPlayerId()&&!seat.aiControlled)
       seat.lastSeen=Date.now();
   });
+  if(typeof mergeChatIntoDraft==='function') mergeChatIntoDraft(draft);
   draft.version=base.version+1;
   draft.updatedAt=Date.now();
   draft.lastWriter=nonce;
@@ -2201,6 +2261,7 @@ async function writePresence(){
   var st=online.state;
   if(!st||st.hostId!==myPlayerId()) return;
   if(st.phase!=='lobby'&&st.phase!=='playing') return;
+  if(roomIdle(st)) return; /* idle room must release its 50-room slot */
   if(online.presencePromise) return online.presencePromise;
   if(Date.now()-(online.presenceTryAt||0)<30000) return;
   online.presenceTryAt=Date.now();
@@ -2226,7 +2287,12 @@ function presenceLoop(){
   if(online.presenceTimer) clearTimeout(online.presenceTimer);
   var tick=function(){
     if(!online.active) return;
-    if(!document.hidden) writePresence();
+    if(!document.hidden){
+      /* backup idle check in case polling is backing off */
+      if(online.state&&roomIdle(online.state)&&!online.pendingWrites)
+        closeIdleRoomHere();
+      else writePresence();
+    }
     online.presenceTimer=setTimeout(tick,jitter(100000));
   };
   online.presenceTimer=setTimeout(tick,jitter(100000));
@@ -2279,13 +2345,18 @@ async function previewRoom(code,silent){
     if(st) online.roomNs=found.ns;
     refreshOnlineGrid();
     if(!st){ if(!silent) setOnlineMsg('没找到房间 '+code+'，检查一下房间号吧',true); return null; }
-    if(st.phase==='closed'){ if(!silent) setOnlineMsg('这个房间已经关闭啦',true); return st; }
-    var mine=st.seats.some(function(x){ return x.playerId===myPlayerId(); });
-    if(mine) return st;
-    if(roomExpired(st)){
-      if(!silent) setOnlineMsg('这个房间太久没人玩，已经过期啦，让朋友重新开一间吧',true);
+    if(st.phase==='closed'){
+      if(!silent) setOnlineMsg(st.closedReason==='idle'
+        ?'房间太久没人动，已经自动结束啦':'这个房间已经关闭啦',true);
       return st;
     }
+    if(roomIdle(st)){
+      var closed=await closeRoomIfIdle(code);
+      if(!silent) setOnlineMsg('房间太久没人动，已经自动结束啦',true);
+      return closed||st;
+    }
+    var mine=st.seats.some(function(x){ return x.playerId===myPlayerId(); });
+    if(mine) return st;
     if(st.phase==='lobby'){
       document.getElementById('createRoomBtn').textContent='自己另外创建房间';
       document.getElementById('onlineHint').textContent='找到朋友的房间啦，填昵称、选宝宝，点下面「加入房间」';
@@ -2320,8 +2391,9 @@ async function joinRoom(code){
     if(!st||st.phase==='closed'){ return; }
     var mine=st.seats.some(function(x){ return x.playerId===myPlayerId(); });
     if(mine){ await reclaimSeat(code); return; }
-    if(roomExpired(st)){
-      setOnlineMsg('这个房间太久没人玩，已经过期啦，让朋友重新开一间吧',true); return;
+    if(roomIdle(st)){
+      await closeRoomIfIdle(code);
+      setOnlineMsg('房间太久没人动，已经自动结束啦',true); return;
     }
     if(st.phase!=='lobby'||st.seats.length>=4) return; /* message already shown */
     var nick=readNickname();
@@ -2361,6 +2433,10 @@ document.getElementById('joinCodeInput').addEventListener('input',function(){
 async function reclaimSeat(code){
   try{
     var res=await transactRoom(code,function(draft){
+      if(draft.phase==='closed') return false;
+      if(roomIdle(draft)){
+        draft.phase='closed'; draft.closedReason='idle'; return true;
+      }
       var seat=null;
       draft.seats.forEach(function(x){ if(x.playerId===myPlayerId()) seat=x; });
       if(!seat) return false;
@@ -2373,6 +2449,13 @@ async function reclaimSeat(code){
       }
       return true;
     },{bestEffort:false});
+    if(res.state&&res.state.phase==='closed'){
+      deletePresence(code);
+      storeDel('bbnexdoRoomSession');
+      setOnlineMsg(res.state.closedReason==='idle'
+        ?'房间太久没人动，已经自动结束啦':'这个房间已经关闭啦',true);
+      return;
+    }
     if(res.ok) enterRoom(code,res.state);
     else if(res.state) enterRoom(code,res.state);
   }catch(e){
@@ -2431,13 +2514,31 @@ async function pollOnce(){
   try{
     var st=await getRoom(online.roomCode);
     online.failStreak=0;
-    if(st&&st.phase==='closed'){ roomClosed(); return; }
+    if(st&&st.phase==='closed'){ roomClosed(st); return; }
+    if(st&&roomIdle(st)
+       &&!online.pendingWrites
+       &&!(typeof chat!=='undefined'&&chat&&chat.writing)){
+      /* 10 minutes with no real action: end the room for everyone and
+         free the slot. My own just-tapped action (write in flight)
+         counts as activity, so it is never closed under me. */
+      await closeIdleRoomHere();
+      return;
+    }
     if(st){
       setOnlineStatus('已连接');
       /* unchanged version: skip the board re-render, but chat messages
          ride the same poll without bumping the version */
       if(st.version>online.lastVersion) handleOnlineState(st);
-      else syncChatFromState(st);
+      else{
+        /* chat writes do not bump the version: refresh the local copy's
+           messages too, or my next optimistic full-state write would
+           PUT a stale list and wipe a friend's just-landed message */
+        if(online.state&&online.state.roomCode===st.roomCode){
+          online.state.messages=Array.isArray(st.messages)?st.messages:[];
+          if(st.updatedAt) online.state.updatedAt=st.updatedAt;
+        }
+        syncChatFromState(st);
+      }
     }else setOnlineStatus('房间找不到了…');
   }catch(e){
     online.failStreak++;
@@ -2501,13 +2602,27 @@ document.addEventListener('visibilitychange',function(){
 window.addEventListener('online',function(){
   if(online.active&&!online.leaving){ online.failStreak=0; schedulePoll(0); }
 });
-function roomClosed(){
+async function closeIdleRoomHere(){
+  if(!online.active||online.leaving||online.idleClosing) return;
+  online.idleClosing=true;
+  try{
+    var st=await closeRoomIfIdle(online.roomCode);
+    if(!online.active||online.leaving) return;
+    if(st&&st.phase==='closed'){ roomClosed(st); return; }
+    if(st&&!roomIdle(st)&&st.version>online.lastVersion)
+      handleOnlineState(st); /* a real action just revived it */
+    /* still idle but the close did not land: next poll retries */
+  }finally{ online.idleClosing=false; }
+}
+function roomClosed(st){
   stopOnlineLoops();
   if(online.roomCode) deletePresence(online.roomCode);
   online.active=false; online.state=null; online.boardGameId=null; online.roomNs='';
   storeDel('bbnexdoRoomSession');
   backToSelect(); setMode(true);
-  setOnlineMsg('房间已经关闭啦，可以重新创建一个',true);
+  setOnlineMsg(st&&st.closedReason==='idle'
+    ?'房间太久没人动，已经自动结束啦'
+    :'房间已经关闭啦，可以重新创建一个',true);
 }
 async function leaveOnlineRoom(){
   if(!online.active){ backToSelect(); return; }
@@ -2593,6 +2708,11 @@ function renderLobby(st){
     var c=charById(seat.charId);
     var row=document.createElement('div');
     row.className='seatrow';
+    if(online.justAddedAi&&online.justAddedAi.charId===seat.charId
+       &&Date.now()-online.justAddedAi.at<900){
+      row.classList.add('justadded');
+      online.justAddedAi=null; /* pop once, not on every re-render */
+    }
     row.style.setProperty('--c',c.color); row.style.setProperty('--tint',c.tint);
     var onlineNow=seat.kind==='human'&&(now-(seat.lastSeen||0)<STALE_MS);
     var tag=seat.kind==='ai'?'电脑'
@@ -2605,11 +2725,11 @@ function renderLobby(st){
       +'<div class="smeta"><b>'+escHtml(seat.nickname)+who+'</b><span>'+c.name+'</span></div>'
       +'<span class="stag'+(seat.kind==='human'&&!onlineNow?' off':'')+'">'+tag+'</span>'
       +(isHost()&&seat.kind==='ai'
-        ?'<button class="sremove" data-remove-ai="'+i+'" aria-label="移除电脑">×</button>':'');
+        ?'<button class="sremove" data-remove-ai="'+seat.charId+'" aria-label="移除BBNEXDO（电脑）">×</button>':'');
     list.appendChild(row);
   });
   list.querySelectorAll('[data-remove-ai]').forEach(function(b){
-    b.addEventListener('click',function(){ removeAiSeat(parseInt(b.dataset.removeAi,10)); });
+    b.addEventListener('click',function(){ removeAiSeat(b.dataset.removeAi); });
   });
   /* host: add computer seats with unchosen babies */
   var addCard=document.getElementById('addAiCard');
@@ -2620,8 +2740,17 @@ function renderLobby(st){
     var row2=document.getElementById('addAiRow'); row2.innerHTML='';
     free.forEach(function(c){
       var b=document.createElement('button');
-      b.innerHTML=headImg(c.id)+'<span>'+c.name+' 电脑</span>';
-      b.addEventListener('click',function(){ addAiSeat(c.id); });
+      b.type='button';
+      b.style.setProperty('--tint',c.tint);
+      b.setAttribute('aria-label','加'+c.name+'（电脑）补位');
+      b.innerHTML='<span class="plus">+</span><span class="ahead">'+headImg(c.id)+'</span>'
+        +'<span>'+c.name+'</span><span class="aitag">电脑</span>';
+      if(lobbySeatPending['add:'+c.id]) b.disabled=true;
+      b.addEventListener('click',function(){
+        if(b.disabled) return;
+        b.disabled=true; /* instant feedback; the seat row pops in right away */
+        addAiSeat(c.id);
+      });
       row2.appendChild(b);
     });
   }else addCard.classList.add('hidden');
@@ -2629,42 +2758,128 @@ function renderLobby(st){
   var hint=document.getElementById('lobbyHint');
   if(isHost()){
     startBtn.style.display='';
-    startBtn.disabled=st.seats.length<2;
+    startBtn.disabled=st.seats.length<2||Object.keys(lobbySeatPending).length>0;
     hint.textContent=st.seats.length<2
-      ?'把邀请链接发给朋友，或者加个电脑补位，就能开始啦'
+      ?'把邀请链接发给朋友，或者加个BBNEXDO（电脑）补位，就能开始啦'
       :'人到齐啦？点开始游戏吧（'+st.seats.length+' 个宝宝参赛）';
   }else{
     startBtn.style.display='none';
     hint.textContent='等房主开始游戏…朋友到齐了房主会点开始';
   }
 }
-async function addAiSeat(charId){
-  SFX.pop();
-  try{
-    var res=await transactRoom(online.roomCode,function(draft){
-      if(draft.phase!=='lobby'||draft.hostId!==myPlayerId()) return false;
-      if(draft.seats.length>=4) return false;
-      if(draft.seats.some(function(x){ return x.charId===charId; })) return false;
-      draft.seats.push({playerId:null,nickname:'电脑',charId:charId,kind:'ai',
-        lastSeen:0});
-      return true;
-    });
-    if(res.state) handleOnlineState(res.state);
-  }catch(e){ setOnlineStatus('网络不太好，再试一次'); }
+/* Adding / removing a BBNEXDO（电脑）seat is optimistic like a dice roll:
+   the seat row pops in (or out) in the same tap, the cloud write queues
+   behind any earlier action, and a failed write snaps the lobby back to
+   the server copy. lobbySeatPending blocks double taps per baby. */
+var lobbySeatPending={};
+function optimisticLobbySeat(key,mutator,landed){
+  var base=online.state;
+  if(!base||!online.active||online.leaving||lobbySeatPending[key]) return false;
+  var draft=JSON.parse(JSON.stringify(base));
+  if(mutator(draft)===false) return false;
+  draft.seats.forEach(function(seat){
+    if(seat.playerId===myPlayerId()&&!seat.aiControlled)
+      seat.lastSeen=Date.now();
+  });
+  if(typeof mergeChatIntoDraft==='function') mergeChatIntoDraft(draft);
+  var nonce=randToken(10);
+  draft.version=base.version+1;
+  draft.updatedAt=Date.now();
+  draft.lastWriter=nonce;
+  online.state=draft; online.lastVersion=draft.version;
+  lobbySeatPending[key]=1;
+  renderLobby(draft);
+  online.pendingWrites++;
+  if(!online.writeChain) online.writeChain=Promise.resolve();
+  online.writeChain=online.writeChain.then(async function(){
+    online.writeInFlight++; online.writeStartedAt=Date.now();
+    try{ await commitLobbySeat(draft,mutator,landed,key); }
+    catch(e){ /* commitLobbySeat reports itself */ }
+    online.writeInFlight--; online.pendingWrites--;
+    delete lobbySeatPending[key];
+    if(online.active&&online.state&&online.state.phase==='lobby'
+       &&document.getElementById('lobbyScreen').style.display==='block')
+      renderLobby(online.state);
+  });
+  return true;
 }
-async function removeAiSeat(idx){
-  SFX.pop();
+async function commitLobbySeat(draft,mutator,landed,key){
+  var code=draft.roomCode||online.roomCode;
+  if(online.leaving||code!==online.roomCode) return;
   try{
-    var res=await transactRoom(online.roomCode,function(draft){
-      if(draft.phase!=='lobby'||draft.hostId!==myPlayerId()) return false;
-      if(!draft.seats[idx]||draft.seats[idx].kind!=='ai') return false;
-      draft.seats.splice(idx,1);
-      return true;
+    var verify=null;
+    try{ await putRoom(code,draft); verify=await getRoom(code); }
+    catch(e){ if(!isRetryable(e)) throw e; }
+    if(verify&&landed(verify)){
+      if(verify.version>online.lastVersion&&online.pendingWrites<=1)
+        handleOnlineState(verify);
+      return;
+    }
+    /* overwritten (or the PUT response was lost): re-apply on fresh state;
+       landed() first, so a seat that did arrive is never added twice */
+    var res=await transactRoom(code,function(fresh){
+      return landed(fresh)?false:mutator(fresh);
     });
-    if(res.state) handleOnlineState(res.state);
-  }catch(e){ setOnlineStatus('网络不太好，再试一次'); }
+    if(res.state&&landed(res.state)){
+      if(res.state.version>online.lastVersion&&online.pendingWrites<=1)
+        handleOnlineState(res.state);
+      return;
+    }
+    if(res.state){
+      online.lastVersion=Math.min(online.lastVersion,res.state.version-1);
+      handleOnlineState(res.state);
+    }
+    setOnlineStatus('刚才那步没同步上，已经刷新大厅，再点一次');
+  }catch(e){
+    try{
+      var fresh=await getRoom(code);
+      if(fresh&&code===online.roomCode&&online.active&&!online.leaving){
+        online.lastVersion=Math.min(online.lastVersion,fresh.version-1);
+        handleOnlineState(fresh);
+      }
+    }catch(e2){ /* poll will resync */ }
+    setOnlineStatus('网络不太好，再试一次');
+  }
+}
+function addAiSeat(charId){
+  if(lobbySeatPending['add:'+charId]) return;
+  if(online.state&&online.state.seats.some(function(x){ return x.charId===charId; }))
+    return; /* already seated: a double tap never adds it twice */
+  SFX.pop();
+  online.justAddedAi={charId:charId,at:Date.now()};
+  var ok=optimisticLobbySeat('add:'+charId,function(draft){
+    if(draft.phase!=='lobby'||draft.hostId!==myPlayerId()) return false;
+    if(draft.seats.length>=4) return false;
+    if(draft.seats.some(function(x){ return x.charId===charId; })) return false;
+    draft.seats.push({playerId:null,nickname:'电脑',charId:charId,kind:'ai',
+      lastSeen:0});
+    return true;
+  },function(st){
+    return st.seats.some(function(x){ return x.charId===charId&&x.kind==='ai'; });
+  });
+  if(!ok){ online.justAddedAi=null; if(online.state) renderLobby(online.state); }
+}
+function removeAiSeat(charId){
+  if(lobbySeatPending['rm:'+charId]) return;
+  SFX.pop();
+  optimisticLobbySeat('rm:'+charId,function(draft){
+    if(draft.phase!=='lobby'||draft.hostId!==myPlayerId()) return false;
+    var idx=-1;
+    draft.seats.forEach(function(x,i){
+      if(x.charId===charId&&x.kind==='ai') idx=i;
+    });
+    if(idx<0) return false;
+    draft.seats.splice(idx,1);
+    return true;
+  },function(st){
+    return !st.seats.some(function(x){ return x.charId===charId&&x.kind==='ai'; });
+  });
 }
 document.getElementById('lobbyStartBtn').addEventListener('click',async function(){
+  if(Object.keys(lobbySeatPending).length){
+    document.getElementById('lobbyHint').textContent='宝宝正在坐进来，稍等一下下再开始';
+    return;
+  }
   ac(); SFX.launch();
   try{
     var res=await transactRoom(online.roomCode,function(draft){
@@ -2817,6 +3032,13 @@ function applyOnlineUI(st){
 function handleOnlineState(st){
   if(!online.active||online.leaving) return;
   if(st.version<online.lastVersion) return;
+  if(online.lastPhase&&online.lastPhase!==st.phase
+     &&document.body.classList.contains('chatopen')){
+    /* lobby -> game (or back) under an open chat: the locked page
+       should sit at the new screen's top, not the old scroll spot */
+    chat.savedScrollY=0; document.body.style.top='0px';
+  }
+  online.lastPhase=st.phase;
   online.lastVersion=st.version;
   online.state=st;
   syncChatFromState(st);
@@ -3125,22 +3347,30 @@ async function takeoverSeat(idx){
 /* ---------- room chat （等待大厅 + 对局中都能聊） ----------
    Messages live in the room state's top-level `messages` array (last 30;
    rooms created before chat simply have no such field yet). Sending is
-   optimistic: the bubble shows in the same tap, the write queues behind
-   any dice / move write on the same chain, and it PATCHes only the
-   messages field (plus updatedAt and my seen-<id> heartbeat), so a chat
-   write can never clobber the board, seats or turn. Receiving rides the
+   optimistic: the bubble shows and the input clears in the same tap,
+   and the write runs in the background on its own chain (never queued
+   behind a dice / move write, never blocking typing or play), batching
+   everything pending into one GET-merge + PATCH of only the messages
+   field (plus updatedAt and my seen-<id> heartbeat), so a chat write
+   can never clobber the board, seats or turn. Every message has a
+   unique id and every list (server, known, pending, display) is deduped
+   by it, so the same message can only ever appear once; re-tapping the
+   same quick phrase inside 2s is ignored instead of sent again.
+   Receiving rides the
    existing room poll — chat writes do not bump the room version, so the
    poll syncs chat even when the version is unchanged; no extra polling.
    Computer seats never send: only my own human, non-taken-over seat can. */
 var CHAT_MAX=30, CHAT_LEN=60;
 var chat={roomCode:'',open:false,unread:0,historyLoaded:false,seenIds:{},
   known:[],knownIds:{},pending:{},failed:{},ownConfirmed:{},healAttempts:{},
-  bubbles:{},bubbleTimers:{},lastSendAt:0,renderSig:'',composing:false,hintTimer:null};
+  bubbles:{},bubbleTimers:{},lastSendAt:0,lastText:'',lastTextAt:0,writing:false,
+  savedScrollY:0,renderSig:'',composing:false,hintTimer:null};
 function chatReset(code){
   Object.keys(chat.bubbleTimers).forEach(function(k){ clearTimeout(chat.bubbleTimers[k]); });
   chat.roomCode=code||''; chat.unread=0; chat.historyLoaded=false; chat.seenIds={};
   chat.known=[]; chat.knownIds={}; chat.pending={}; chat.failed={};
   chat.ownConfirmed={}; chat.healAttempts={}; chat.bubbles={}; chat.bubbleTimers={};
+  chat.lastText=''; chat.lastTextAt=0; chat.lastSendAt=0;
   chat.renderSig='';
   updateChatBadge(); renderChatMessages(true);
 }
@@ -3170,11 +3400,15 @@ function refreshChatEntry(){
 function syncChatFromState(st){
   if(typeof chat==='undefined'||!chat||!st||!online.active) return;
   if(chat.roomCode!==st.roomCode) chatReset(st.roomCode);
-  var msgs=Array.isArray(st.messages)?st.messages:[];
+  var rawMsgs=Array.isArray(st.messages)?st.messages:[];
+  var msgs=[], inList={};
+  rawMsgs.forEach(function(m){
+    if(!m||!m.id||typeof m.text!=='string'||inList[m.id]) return;
+    inList[m.id]=1; msgs.push(m);
+  });
   var first=!chat.historyLoaded; chat.historyLoaded=true;
   var fresh=[], present={};
   msgs.forEach(function(m){
-    if(!m||!m.id||typeof m.text!=='string') return;
     present[m.id]=1;
     delete chat.pending[m.id]; delete chat.failed[m.id];
     if(!chat.knownIds[m.id]){ chat.knownIds[m.id]=1; chat.known.push(m); }
@@ -3211,9 +3445,7 @@ function syncChatFromState(st){
       .sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
     missing.forEach(function(m){
       chat.healAttempts[m.id]=(chat.healAttempts[m.id]||0)+1;
-      chat.lastSendAt=0;
-      sendChat(null,m,true);
-      chat.lastSendAt=0;
+      sendChat(null,m,true); /* same id, quiet: never a second copy */
     });
   }
   updateChatBadge();
@@ -3253,15 +3485,41 @@ function applyChatBubbles(){
   });
 }
 function chatDisplayMessages(){
+  /* dedupe by id, confirmed copy wins: a self-heal resend puts an
+     already-known message back into pending, and without this the same
+     「我来啦！」rendered twice (once sent, once 发送中…) every heal */
+  var seen={}, out=[];
+  chat.known.forEach(function(m){
+    if(!seen[m.id]){ seen[m.id]=1; out.push(m); }
+  });
   var extra=[];
   Object.keys(chat.pending).forEach(function(id){
+    if(seen[id]) return;
     var m=Object.assign({},chat.pending[id]); m._status='pending'; extra.push(m);
   });
   Object.keys(chat.failed).forEach(function(id){
+    if(seen[id]) return;
     var m=Object.assign({},chat.failed[id]); m._status='failed'; extra.push(m);
   });
   extra.sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
-  return chat.known.concat(extra);
+  return out.concat(extra);
+}
+/* fold everything chat knows into a full-state draft about to be PUT,
+   so an optimistic dice / seat write never wipes messages */
+function mergeChatIntoDraft(draft){
+  if(typeof chat==='undefined'||!chat||!draft||chat.roomCode!==draft.roomCode)
+    return;
+  var byId={}, out=[];
+  var all=(Array.isArray(draft.messages)?draft.messages:[])
+    .concat(chat.known)
+    .concat(Object.keys(chat.pending).map(function(id){ return chat.pending[id]; }));
+  all.forEach(function(m){
+    if(!m||!m.id||byId[m.id]) return;
+    byId[m.id]=1;
+    out.push({id:m.id,pid:m.pid,nick:m.nick,charId:m.charId,text:m.text,ts:m.ts});
+  });
+  out.sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+  draft.messages=out.slice(-CHAT_MAX);
 }
 function renderChatMessages(forceScroll){
   var list=document.getElementById('chatList'); if(!list) return;
@@ -3319,27 +3577,42 @@ function renderChatMessages(forceScroll){
   });
   if(forceScroll||nearBottom) list.scrollTop=list.scrollHeight;
 }
+function lockPageScroll(){
+  if(document.body.classList.contains('chatopen')) return; /* keep first saved Y */
+  chat.savedScrollY=window.scrollY||document.documentElement.scrollTop||0;
+  document.body.style.top=(-chat.savedScrollY)+'px';
+  document.body.classList.add('chatopen');
+}
+function unlockPageScroll(){
+  if(!document.body.classList.contains('chatopen')) return;
+  document.body.classList.remove('chatopen');
+  document.body.style.top='';
+  window.scrollTo(0,chat.savedScrollY||0);
+}
 function openChatPanel(){
   if(!online.active) return;
   chat.open=true; chat.unread=0; updateChatBadge();
+  lockPageScroll();
   var p=document.getElementById('chatPanel');
   p.classList.add('open'); p.setAttribute('aria-hidden','false');
   document.getElementById('chatBackdrop').classList.add('open');
-  document.body.classList.add('chatopen');
   renderChatMessages(true);
   fitChatPanel();
-  if(window.matchMedia&&window.matchMedia('(pointer:fine)').matches)
-    document.getElementById('chatInput').focus();
+  if(window.matchMedia&&window.matchMedia('(pointer:fine)').matches){
+    try{ document.getElementById('chatInput').focus({preventScroll:true}); }
+    catch(e){ document.getElementById('chatInput').focus(); }
+  }
 }
 function closeChatPanel(){
   chat.open=false;
   var p=document.getElementById('chatPanel');
-  if(p){ p.classList.remove('open'); p.setAttribute('aria-hidden','true'); p.style.bottom=''; }
+  if(p){ p.classList.remove('open'); p.setAttribute('aria-hidden','true');
+    p.style.bottom=''; p.style.maxHeight=''; }
   var b=document.getElementById('chatBackdrop');
   if(b) b.classList.remove('open');
-  document.body.classList.remove('chatopen');
   var inp=document.getElementById('chatInput');
   if(inp&&document.activeElement===inp) inp.blur();
+  unlockPageScroll(); /* page back exactly where it was, scrollable again */
 }
 /* keep the sheet above the on-screen keyboard */
 function fitChatPanel(){
@@ -3375,9 +3648,18 @@ function sendChat(raw,existing,quiet){
     return false;
   }
   var now=Date.now();
-  if(now-chat.lastSendAt<450){ chatHint('发太快啦，慢一点点'); return false; }
   var text=sanitizeChatText(existing?existing.text:raw);
   if(!text) return false;
+  if(existing&&chat.pending[existing.id]) return 'dup'; /* already sending */
+  if(!existing){
+    /* a laggy send invites re-tapping 「我来啦！」: the same words inside
+       2s are the same message, not a new one */
+    if(text===chat.lastText&&now-chat.lastTextAt<2000){
+      chatHint('这句刚发过啦'); return 'dup';
+    }
+    if(now-chat.lastSendAt<450){ chatHint('发太快啦，慢一点点'); return false; }
+    chat.lastText=text; chat.lastTextAt=now;
+  }
   chat.lastSendAt=now;
   var msg=existing
     ? {id:existing.id,pid:myPlayerId(),nick:seat.nickname||existing.nick||'朋友',
@@ -3390,48 +3672,86 @@ function sendChat(raw,existing,quiet){
   chatHint('');
   if(!quiet){ showChatBubble(msg); SFX.pop(); }
   renderChatMessages(true);
-  queueChatWrite(msg);
+  queueChatWrite();
   return true;
 }
-/* serialized with dice / move writes on the same chain */
-function queueChatWrite(msg){
+/* Background sync on chat's own chain: a send never waits behind a
+   dice / move write (or its verify + retries), and everything pending
+   lands in one GET-merge + PATCH. No verify GET afterwards: the poll
+   echo confirms, and if a simultaneous write overwrote us the
+   self-heal above quietly re-sends the same id. */
+function queueChatWrite(){
+  if(chat.writing) return; /* the running loop picks up new pending */
+  chat.writing=true;
   var code=online.roomCode;
-  online.pendingWrites++;
-  if(!online.writeChain) online.writeChain=Promise.resolve();
-  online.writeChain=online.writeChain.then(async function(){
-    online.writeInFlight++; online.writeStartedAt=Date.now();
-    try{ await commitChat(msg,code); }catch(e){ /* commitChat reports itself */ }
-    online.writeInFlight--; online.pendingWrites--;
+  (async function(){
+    try{
+      while(chat.roomCode===code&&Object.keys(chat.pending).length){
+        var batch=Object.keys(chat.pending)
+          .map(function(id){ return chat.pending[id]; })
+          .sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+        if(!await commitChatBatch(batch,code)) break;
+      }
+    }finally{
+      chat.writing=false;
+      /* a message queued while an old room's write was finishing */
+      if(online.active&&chat.roomCode===online.roomCode
+         &&Object.keys(chat.pending).length) queueChatWrite();
+    }
+  })();
+}
+function chatConfirmedBatch(batch,code,st){
+  if(chat.roomCode!==code) return;
+  batch.forEach(function(msg){
+    delete chat.pending[msg.id]; delete chat.failed[msg.id];
+    chat.ownConfirmed[msg.id]=msg;
+    if(!chat.knownIds[msg.id]){ chat.knownIds[msg.id]=1; chat.known.push(msg); }
   });
-}
-function chatConfirmed(msg,st){
-  delete chat.pending[msg.id]; delete chat.failed[msg.id];
-  chat.ownConfirmed[msg.id]=msg;
+  chat.known.sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
   if(st) syncChatFromState(st);
-  else if(!chat.knownIds[msg.id]){ chat.knownIds[msg.id]=1; chat.known.push(msg); }
+  else if(online.state&&online.state.roomCode===code){
+    mergeChatIntoDraft(online.state);
+    online.state.updatedAt=Date.now();
+  }
   renderChatMessages(false);
 }
-function chatFailed(msg){
-  delete chat.pending[msg.id];
-  chat.failed[msg.id]=msg;
-  chatHint('消息没发出去，点一下可以重发');
+function chatFailedBatch(batch,code){
+  if(chat.roomCode!==code) return;
+  var shown=false;
+  batch.forEach(function(msg){
+    delete chat.pending[msg.id];
+    /* already on screen as confirmed (a heal that failed): keep the one
+       copy, let the next poll's self-heal try again within its cap */
+    if(chat.knownIds[msg.id]) return;
+    chat.failed[msg.id]=msg; shown=true;
+  });
+  if(shown) chatHint('消息没发出去，点一下可以重发');
   renderChatMessages(false);
 }
-async function commitChat(msg,code){
-  if(online.leaving||code!==online.roomCode){ chatFailed(msg); return; }
+async function commitChatBatch(batch,code){
+  if(online.leaving||code!==online.roomCode){ chatFailedBatch(batch,code); return false; }
   var netFails=0;
   for(var attempt=0;attempt<4;attempt++){
     try{
       var fresh=await getRoom(code);
-      if(!fresh||fresh.phase==='closed'){ chatFailed(msg); return; }
+      if(!fresh||fresh.phase==='closed'){ chatFailedBatch(batch,code); return false; }
       var seat=null;
-      fresh.seats.forEach(function(x){ if(x.playerId===msg.pid) seat=x; });
-      if(!seat||seat.kind!=='human'||seat.aiControlled){ chatFailed(msg); return; }
-      var msgs=Array.isArray(fresh.messages)?fresh.messages.slice():[];
-      if(msgs.some(function(m){ return m&&m.id===msg.id; })){
-        chatConfirmed(msg,fresh); return;
+      fresh.seats.forEach(function(x){ if(x.playerId===myPlayerId()) seat=x; });
+      if(!seat||seat.kind!=='human'||seat.aiControlled){
+        chatFailedBatch(batch,code); return false;
       }
-      msgs.push({id:msg.id,pid:msg.pid,nick:msg.nick,charId:msg.charId,text:msg.text,ts:msg.ts});
+      var byId={}, msgs=[];
+      (Array.isArray(fresh.messages)?fresh.messages:[]).forEach(function(m){
+        if(m&&m.id&&!byId[m.id]){ byId[m.id]=1; msgs.push(m); }
+      });
+      var added=0;
+      batch.forEach(function(msg){
+        if(byId[msg.id]) return;
+        byId[msg.id]=1; added++;
+        msgs.push({id:msg.id,pid:msg.pid,nick:msg.nick,
+          charId:msg.charId,text:msg.text,ts:msg.ts});
+      });
+      if(!added){ chatConfirmedBatch(batch,code,fresh); return true; }
       if(msgs.length>CHAT_MAX) msgs=msgs.slice(-CHAT_MAX);
       var body={messages:msgs,updatedAt:Date.now()};
       body['seen-'+myPlayerId()]=Date.now();
@@ -3439,15 +3759,8 @@ async function commitChat(msg,code){
         headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
       if(!r.ok) throw httpError(r,'patch');
       online.lastWriteAt=Date.now();
-      var verify=null;
-      try{ verify=await getRoom(code); }catch(e){ verify=null; }
-      if(!verify){ chatConfirmed(msg,null); return; }
-      if(Array.isArray(verify.messages)
-         &&verify.messages.some(function(m){ return m&&m.id===msg.id; })){
-        chatConfirmed(msg,verify); return;
-      }
-      /* overwritten by a simultaneous write: re-append on the freshest list */
-      if(attempt<3) await sleep(jitter(150*(attempt+1)));
+      chatConfirmedBatch(batch,code,null);
+      return true;
     }catch(e){
       if(e&&e.status&&!isRetryable(e)){
         /* PATCH refused outright: fall back to a full read-modify-write */
@@ -3455,23 +3768,29 @@ async function commitChat(msg,code){
           var res=await transactRoom(code,function(draft){
             if(draft.phase==='closed') return false;
             if(!Array.isArray(draft.messages)) draft.messages=[];
-            if(draft.messages.some(function(m){ return m&&m.id===msg.id; })) return true;
-            draft.messages.push({id:msg.id,pid:msg.pid,nick:msg.nick,
-              charId:msg.charId,text:msg.text,ts:msg.ts});
+            var have={};
+            draft.messages.forEach(function(m){ if(m&&m.id) have[m.id]=1; });
+            batch.forEach(function(msg){
+              if(have[msg.id]) return;
+              have[msg.id]=1;
+              draft.messages.push({id:msg.id,pid:msg.pid,nick:msg.nick,
+                charId:msg.charId,text:msg.text,ts:msg.ts});
+            });
             if(draft.messages.length>CHAT_MAX)
               draft.messages=draft.messages.slice(-CHAT_MAX);
             return true;
           });
-          if(res.ok){ chatConfirmed(msg,res.state); return; }
+          if(res.ok){ chatConfirmedBatch(batch,code,res.state); return true; }
         }catch(e2){ /* fall through to failed */ }
-        chatFailed(msg); return;
+        chatFailedBatch(batch,code); return false;
       }
-      if(attempt>=3||netFails>=2){ chatFailed(msg); return; }
+      if(attempt>=3||netFails>=2){ chatFailedBatch(batch,code); return false; }
       netFails++;
       await sleep((e&&e.retryAfterMs)||jitter(Math.min(4000,700*Math.pow(2,netFails-1))));
     }
   }
-  chatFailed(msg);
+  chatFailedBatch(batch,code);
+  return false;
 }
 document.getElementById('chatBtnGame').addEventListener('click',function(){ ac(); SFX.pop(); openChatPanel(); });
 document.getElementById('chatBtnLobby').addEventListener('click',function(){ ac(); SFX.pop(); openChatPanel(); });
@@ -3482,13 +3801,19 @@ document.addEventListener('keydown',function(e){
 });
 document.getElementById('quickRow').addEventListener('click',function(e){
   var b=e.target.closest?e.target.closest('[data-quick]'):null;
-  if(b) sendChat(b.dataset.quick);
+  if(!b||b.classList.contains('cooling')) return;
+  b.classList.add('cooling'); /* one tap, one send: no 连点 duplicates */
+  setTimeout(function(){ b.classList.remove('cooling'); },1000);
+  sendChat(b.dataset.quick);
 });
+/* swipes on the dimmed background must not drag the page behind */
+document.getElementById('chatBackdrop').addEventListener('touchmove',
+  function(e){ e.preventDefault(); },{passive:false});
 document.getElementById('chatList').addEventListener('click',function(e){
   var b=e.target.closest?e.target.closest('[data-resend]'):null;
   if(!b) return;
   var m=chat.failed[b.dataset.resend];
-  if(m){ chat.lastSendAt=0; sendChat(null,m); }
+  if(m) sendChat(null,m);
 });
 var chatInputEl=document.getElementById('chatInput');
 chatInputEl.addEventListener('compositionstart',function(){ chat.composing=true; });
@@ -3496,8 +3821,12 @@ chatInputEl.addEventListener('compositionend',function(){ chat.composing=false; 
 document.getElementById('chatForm').addEventListener('submit',function(e){
   e.preventDefault();
   if(chat.composing) return;
-  if(sendChat(chatInputEl.value)) chatInputEl.value='';
-  chatInputEl.focus();
+  var val=chatInputEl.value;
+  chatInputEl.value=''; /* clear in the same tap, sync happens behind */
+  var r=sendChat(val);
+  if(r===false&&val.trim()) chatInputEl.value=val; /* couldn't send: keep words */
+  try{ chatInputEl.focus({preventScroll:true}); }
+  catch(err){ chatInputEl.focus(); }
 });
 renderChatMessages(true);
 
