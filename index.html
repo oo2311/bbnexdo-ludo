@@ -298,7 +298,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   padding:7px 12px;box-shadow:0 5px 0 rgba(13,110,160,.35),0 14px 24px rgba(8,80,120,.25);position:relative;z-index:3}
 .dice-scene{--dsize:47px;width:var(--dsize);height:var(--dsize);perspective:420px;flex:none}
 .dice{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform var(--diceT) cubic-bezier(.2,.8,.3,1.15)}
-.face{position:absolute;inset:0;background:linear-gradient(145deg,#fff,#e6f3fa);border-radius:23%;
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(145deg,#fff,#e6f3fa);border-radius:23%;
   box-shadow:inset 0 0 0 2px #cfe9f6,inset 0 -6px 0 rgba(20,90,130,.08);
   display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:19%}
 .face b{border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a7d94,#17324a);align-self:center;justify-self:center;width:82%;height:82%;visibility:hidden}
@@ -316,6 +316,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   width:calc(clamp(82px,22vw,126px)*1.55);
   display:flex;flex-direction:column;align-items:center;gap:9px;
   opacity:0;visibility:hidden;transform:translate(-50%,-56%) scale(.35);
+  will-change:transform,opacity;
   transition:opacity .18s ease,transform calc(var(--diceT)*.45) cubic-bezier(.2,1.4,.4,1),visibility 0s linear .3s}
 .centerdice.show{opacity:1;visibility:visible;transform:translate(-50%,-56%) scale(1);
   transition:opacity .14s ease,transform calc(var(--diceT)*.5) cubic-bezier(.2,1.5,.4,1)}
@@ -328,8 +329,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   border-radius:50%;border:3px dashed var(--cdc,#1ca9e1);opacity:.75;pointer-events:none;
   animation:cdSpin 7s linear infinite}
 @keyframes cdSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.centerdice:not(.show) .cd-ring{animation-play-state:paused}
 .centerdice .cd-scene{--dsize:clamp(82px,22vw,126px);perspective:640px;position:relative;z-index:1;
-  filter:drop-shadow(0 15px 14px rgba(6,50,80,.35))}
+  will-change:transform}
+.centerdice .cd-scene::after{content:"";position:absolute;left:8%;right:8%;bottom:-13%;height:16%;
+  border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(6,50,80,.38) 0%,rgba(6,50,80,0) 70%)}
 .centerdice .cd-scene .dice{transition:transform calc(var(--diceT)*1.18) cubic-bezier(.2,.8,.3,1.12)}
 .centerdice.rolling .cd-scene{animation:cdTumble calc(var(--diceT)*1.18) ease-in-out}
 @keyframes cdTumble{0%{transform:translateY(0) rotate(-4deg)}25%{transform:translate(-5%,-10%) rotate(6deg)}
@@ -492,7 +497,7 @@ input{font-family:inherit}
 
     <div class="rules">
       <b>玩法：</b>每家 4 个宝宝，掷到 <b>6</b> 才能从基地出发，掷 6 还能再掷一次。
-      开局 4 个宝宝都还在基地时，掷到 6 的机会会更高，好让大家尽快起飞；有人起飞后就恢复 1–6 等概率。偷偷告诉你：和BBNEXDO玩的时候，你有 <b>幸运加成</b>，掷到 6 的机会比电脑高一点点哦；和ONEDOOR联机时大家完全公平，没有加成。
+      开局 4 个宝宝都还在基地时，掷到 6 的机会会更高，好让大家尽快起飞；有人起飞后就恢复 1–6 等概率。偷偷告诉你：和BBNEXDO玩的时候，你有 <b>幸运 +20%</b>，掷到 6 的机会比电脑高一点点哦；和ONEDOOR联机时大家完全公平，没有加成。
       沿着赛道绕一圈进入自家彩色终点道，<b>刚好掷到终点</b>才算到家，掷过头的那颗不能走。
       落到对手宝宝的格子，就把对方送回基地；<b>星星格和起点格是安全格</b>，不会被吃。
       落到自己颜色<b>虚线圈住的飞行格</b>，可以沿虚线一下飞到对面。
@@ -740,7 +745,8 @@ musicBtn.addEventListener('click',function(){ setMusic(!musicOn); if(musicOn) SF
 var online={active:false,roomCode:'',playerId:'',state:null,lastVersion:0,lastEventSeq:0,
   processing:false,queue:[],queuedSeqs:{},handledEvents:{},localAnimSeq:0,pollTimer:null,hbTimer:null,
   previewTimer:null,preview:null,previewCode:'',previewAt:0,pickId:null,boardGameId:null,drivingKey:'',leaving:false,winShownFor:'',
-  roomNs:'',pollInFlight:false,failStreak:0,hbFailStreak:0,lastWriteAt:0,lastBeatAt:0,statusText:'',presenceOn:false,presenceTimer:null};
+  roomNs:'',pollInFlight:false,failStreak:0,hbFailStreak:0,lastWriteAt:0,lastBeatAt:0,statusText:'',presenceOn:false,presenceTimer:null,
+  writeChain:null,writeInFlight:0,pendingWrites:0,writeStartedAt:0};
 function escHtml(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(ch){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
 /* label helpers: single-player keeps the old wording; online shows nicknames */
@@ -1215,18 +1221,18 @@ async function centerRoll(value,pl,token){
   centerDiceEl.classList.add('show','rolling');
   bottomScene.classList.add('away');
   showDiceOn(diceBigEl,'big',value,true);
-  if(!await delay(620,token,170)){ hideCenterDice(); return false; }
+  if(!await delay(500,token,150)){ hideCenterDice(); return false; }
   centerDiceEl.classList.remove('rolling');
   centerDiceEl.classList.add('settled');
   cdLabelEl.textContent=c.name+' 掷到 '+value+' 点'+(value===6?'！':'');
   if(value===6){ SFX.six(); setMood(current,'happy','掷到 6 啦!','heart'); }
-  if(!await delay(480,token,150)){ hideCenterDice(); return false; }
+  if(!await delay(330,token,120)){ hideCenterDice(); return false; }
   centerDiceEl.classList.add('leaving');
   showDice(value,false);
   bottomScene.classList.remove('away','back');
   void bottomScene.offsetWidth;
   bottomScene.classList.add('back');
-  if(!await delay(250,token,75)){ hideCenterDice(); return false; }
+  if(!await delay(180,token,60)){ hideCenterDice(); return false; }
   hideCenterDice();
   return true;
 }
@@ -1596,10 +1602,15 @@ document.getElementById('winReselectBtn').addEventListener('click',function(){
    active room (host refreshes it ~every 100s) for the X/50 room
    count and the 50-room cap; if stats fail, the count just hides
    and room creation fails open, gameplay is unaffected.
-   Every game write is read-modify-write with a version number and a
-   writer nonce, then read back to verify nobody overwrote it in
-   between; on a clash the change is re-applied to the freshest
-   state (or aborted if the turn already moved on).
+   Game actions are optimistic: the acting phone computes the result
+   from its local state and starts the dice / piece animation in the
+   same tap, while the cloud write runs in the background (one POST
+   of the predicted state, no read first). A background verify read
+   confirms it landed; if it was overwritten or the POST failed, the
+   change is re-applied to the freshest state via read-modify-write
+   (or rolled back to the server board if the turn already moved on).
+   Writes are serialized on a chain so a fast roll-then-move can
+   never land out of order.
    The player whose turn it is (or the host, for computer seats)
    computes the dice / move result and stores it as events with the
    resulting board; every client replays the same center-dice and
@@ -1710,7 +1721,7 @@ async function putRoom(code,state,ns){
   var r=await fetchJson(roomUrl(code,ns),{method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify(state,function(k,v){
-      if(k==='_eventSeq'||k==='joinedAt'||k==='v') return undefined;
+      if(k==='_eventSeq'||k==='_nonce'||k==='joinedAt'||k==='v') return undefined;
       if(k==='aiControlled'&&!v) return undefined;
       return v;
     })});
@@ -1768,12 +1779,128 @@ async function transactRoom(code,mutator,opts){
 function pushEvent(state,ev){
   state.game.eventSeq=(state.game.eventSeq||0)+1;
   ev.seq=state.game.eventSeq;
+  if(state._nonce) ev.nonce=state._nonce;
+  /* ev.pieces already carries the resulting board; info.pieces would
+     duplicate it in every stored event, so keep the payload slim
+     (replay re-attaches ev.pieces as info.pieces) */
+  if(ev.info&&ev.info.pieces){
+    var slim={}; for(var k in ev.info) if(k!=='pieces') slim[k]=ev.info[k];
+    ev.info=slim;
+  }
   ev.pieces=JSON.parse(JSON.stringify(state.game.pieces));
   ev.currentAfter=state.game.current;
   ev.dice=state.game.dice||0;
   state.game.events=(state.game.events||[]).concat([ev]).slice(-8);
   state._eventSeq=ev.seq;
   return ev;
+}
+/* ---------- optimistic actions: animate now, sync in background ---------- */
+function stateHasNonce(st,nonce){
+  if(!st||!st.game||!st.game.events) return false;
+  return st.game.events.some(function(ev){ return ev.nonce===nonce; });
+}
+/* Apply a game mutator to the locally known state right away (no server
+   round trip before the animation) and queue the cloud write behind any
+   earlier action's write. Returns {state,events,nonce} or null if the
+   mutator aborted against local state. */
+function applyOptimistic(mutator){
+  var base=online.state;
+  if(!base||!online.active) return null;
+  var draft=JSON.parse(JSON.stringify(base));
+  var nonce=randToken(10);
+  draft._nonce=nonce;
+  if(mutator(draft)===false) return null;
+  draft.seats.forEach(function(seat){
+    if(seat.playerId===myPlayerId()&&!seat.aiControlled)
+      seat.lastSeen=Date.now();
+  });
+  draft.version=base.version+1;
+  draft.updatedAt=Date.now();
+  draft.lastWriter=nonce;
+  var evs=(draft.game&&draft.game.events||[]).filter(function(ev){
+    return ev.nonce===nonce; });
+  online.state=draft; online.lastVersion=draft.version;
+  evs.forEach(function(ev){ online.handledEvents[ev.seq]=1; });
+  online.pendingWrites++;
+  if(!online.writeChain) online.writeChain=Promise.resolve();
+  online.writeChain=online.writeChain.then(async function(){
+    online.writeInFlight++; online.writeStartedAt=Date.now();
+    try{ await commitOptimistic(draft,mutator,nonce); }
+    catch(e){ /* commitOptimistic handles its own errors */ }
+    online.writeInFlight--; online.pendingWrites--;
+  });
+  return {state:draft,events:evs,nonce:nonce};
+}
+async function commitOptimistic(draft,mutator,nonce){
+  var code=draft.roomCode||online.roomCode;
+  if(online.leaving||code!==online.roomCode) return; /* left the room */
+  try{
+    /* fast path: one POST of the predicted state, no read first */
+    await putRoom(code,draft);
+    /* verify in the background; the animation never waits for this */
+    var verify=null;
+    try{ verify=await getRoom(code); }catch(e){ verify=null; }
+    if(!verify||verify.lastWriter===nonce||stateHasNonce(verify,nonce)){
+      if(verify&&verify.version>online.lastVersion&&online.pendingWrites<=1)
+        handleOnlineState(verify);
+      return;
+    }
+    /* overwritten before it landed: fall through to re-apply */
+  }catch(e){
+    if(!isRetryable(e)){ rollbackOptimistic(draft); return; }
+    /* POST may or may not have landed; re-apply path checks the nonce */
+  }
+  var alreadyApplied=false;
+  try{
+    var res=await transactRoom(code,function(fresh){
+      if(stateHasNonce(fresh,nonce)){ alreadyApplied=true; return false; }
+      fresh._nonce=nonce;
+      return mutator(fresh);
+    });
+    if(res.state&&(res.ok||alreadyApplied)){
+      (res.state.game.events||[]).forEach(function(ev){
+        if(ev.nonce===nonce){
+          online.handledEvents[ev.seq]=1;
+          online.lastEventSeq=Math.max(online.lastEventSeq,ev.seq);
+        }
+      });
+      if(res.state.version>online.lastVersion&&online.pendingWrites<=1)
+        handleOnlineState(res.state);
+      return;
+    }
+    rollbackOptimistic(draft,res.state);
+  }catch(e){
+    rollbackOptimistic(draft,null);
+  }
+}
+/* The action never reached the cloud (or the turn moved on without it):
+   snap back to the server's board and tell the player to tap again. */
+async function rollbackOptimistic(draft,serverState){
+  if(!online.active||online.leaving) return;
+  /* a newer optimistic action is already stacked on top; its own commit
+     carries this one's effect, so do not yank the board from under it */
+  if(online.pendingWrites>1||(online.state&&online.state.version>draft.version)){
+    setOnlineStatus('连接有点慢，正在同步…');
+    return;
+  }
+  var fresh=serverState||null;
+  if(!fresh){ try{ fresh=await getRoom(online.roomCode); }catch(e){} }
+  busy=false; online.localAnimSeq=0;
+  if(fresh&&fresh.game&&online.boardGameId===fresh.game.id){
+    online.state=fresh; online.lastVersion=fresh.version;
+    online.lastEventSeq=fresh.game.eventSeq||0;
+    online.queue=[]; online.queuedSeqs={};
+    applySnapshot(fresh); applyOnlineUI(fresh);
+    setOnlineStatus('网络不太好，刚才那步没发出去，已经同步最新棋盘，再点一次');
+    maybeDriveOnline();
+  }else if(fresh){
+    online.lastVersion=Math.min(online.lastVersion,fresh.version-1);
+    handleOnlineState(fresh);
+    setOnlineStatus('网络不太好，已经同步最新状态');
+  }else{
+    setOnlineStatus('网络不太好，正在重连…');
+    schedulePoll(0);
+  }
 }
 function freshGame(seatCount){
   var pieces=[]; for(var i=0;i<seatCount;i++) pieces.push([-1,-1,-1,-1]);
@@ -2115,6 +2242,7 @@ function enterRoom(code,state){
   online.lastVersion=0; online.lastEventSeq=0; online.queue=[]; online.queuedSeqs={};
   online.handledEvents={}; online.boardGameId=null; online.winShownFor='';
   online.failStreak=0; online.hbFailStreak=0; online.presenceOn=false;
+  online.writeChain=null; online.writeInFlight=0; online.pendingWrites=0;
   setSpeed(1);
   storeSet('bbnexdoRoomSession',JSON.stringify({roomCode:code,playerId:myPlayerId()}));
   try{
@@ -2130,9 +2258,11 @@ function stopOnlineLoops(){
   if(online.presenceTimer) clearTimeout(online.presenceTimer);
   online.pollTimer=null; online.hbTimer=null; online.presenceTimer=null;
 }
-/* adaptive poll cadence: fast enough that a friend's move shows up
-   within ~2s, slow when nothing can change for me, near-silent in a
-   hidden tab; exponential backoff while the store is struggling */
+/* adaptive poll cadence: while a game is live and it is a friend's
+   turn, poll about once a second so their dice / move shows up almost
+   right away; slower in the lobby, on my own turn (I act locally and
+   only need leave/takeover news), and near-silent in a hidden tab.
+   Exponential backoff while the store is struggling. */
 function nextPollDelay(){
   var base;
   if(document.hidden) base=12000;
@@ -2140,8 +2270,8 @@ function nextPollDelay(){
     var st=online.state;
     if(!st||st.phase==='lobby') base=2000;
     else if(st.phase==='finished') base=3000;
-    else if(authorizedForCurrent(st)) base=3000; /* my move: I act locally */
-    else base=2000; /* waiting on a friend / the host's computer seat */
+    else if(authorizedForCurrent(st)) base=2500; /* my move: I act locally */
+    else base=1000; /* waiting on a friend / the host's computer seat */
   }
   if(online.failStreak>0)
     base=Math.min(30000,base*Math.pow(2,Math.min(online.failStreak,4)));
@@ -2167,6 +2297,12 @@ async function pollOnce(){
 function schedulePoll(delay){
   if(online.pollTimer) clearTimeout(online.pollTimer);
   online.pollTimer=setTimeout(async function(){
+    /* my own action write is in flight: the server copy is about to be
+       mine anyway, so give the write the road and poll right after
+       (capped, so a hung write never starves polling for long) */
+    if(online.writeInFlight>0&&Date.now()-online.writeStartedAt<2500){
+      schedulePoll(350); return;
+    }
     await pollOnce();
     if(online.active&&!online.leaving) schedulePoll(nextPollDelay());
   },delay);
@@ -2175,6 +2311,7 @@ async function heartbeatOnce(){
   if(!online.active||online.leaving||document.hidden) return;
   /* a recent real action already refreshed lastSeen */
   if(Date.now()-online.lastWriteAt<15000) return;
+  if(online.writeInFlight>0||online.pendingWrites>0) return;
   try{
     var body={}; body['seen-'+myPlayerId()]=Date.now();
     var r=await fetchJson(roomUrl(online.roomCode),
@@ -2586,7 +2723,9 @@ async function processOnlineQueue(){
       }else if(ev.type==='move'){
         current=ev.seat; diceValue=ev.dice; busy=true; awaitingMove=false;
         renderChips();
-        await animateMoveVisual(ev.seat,ev.piece,ev.info,token);
+        var replayInfo=ev.info;
+        if(replayInfo&&!replayInfo.pieces) replayInfo.pieces=ev.pieces;
+        await animateMoveVisual(ev.seat,ev.piece,replayInfo,token);
         busy=false;
       }else if(ev.log){
         say(ev.log);
@@ -2646,20 +2785,27 @@ function maybeDriveOnline(){
     doOnlineMove(idx).then(function(){ online.drivingKey=''; });
   }
 }
+var rollRetry=0;
 async function doOnlineRoll(){
   var st=online.state;
-  if(!online.active||!st||st.phase!=='playing'||busy||online.processing) return;
+  if(!online.active||!st||st.phase!=='playing'||busy) return;
   if(st.game.phase!=='awaitRoll'||!authorizedForCurrent(st)) return;
+  if(online.processing){
+    /* tapped while a friend's animation is still replaying: do not
+       swallow the tap, roll as soon as the replay finishes */
+    if(rollRetry<16){ rollRetry++; setTimeout(doOnlineRoll,150); }
+    return;
+  }
+  rollRetry=0;
   busy=true; rollBtn.disabled=true; rollBtn.classList.remove('ready');
   var seatIdx=st.game.current;
   /* online rolls are always fair: no single-player luck here */
   var dice=rollDiceForPieces(st.game.pieces[seatIdx],false);
   var myEvent=null, finalEvent=null, movableNow=[];
-  try{
-    /* one transaction writes the roll AND its outcome (awaitMove or
-       skip) as two queued events: friends replay dice-then-result in
-       order, and we save a whole read-modify-write round trip */
-    var res=await transactRoom(online.roomCode,function(draft){
+  /* optimistic: compute the roll AND its outcome (awaitMove or skip)
+     locally as two queued events and start the center-dice animation
+     in this same tap; the cloud write syncs in the background */
+  var opt=applyOptimistic(function(draft){
       if(draft.phase!=='playing'||draft.game.phase!=='awaitRoll') return false;
       if(draft.game.current!==seatIdx) return false;
       var seat=draft.seats[seatIdx];
@@ -2689,31 +2835,23 @@ async function doOnlineRoll(){
         finalEvent=pushEvent(draft,{type:'skip',seat:seatIdx,dice:dice,log:msg});
       }
       return true;
-    });
-    if(!res.ok){ busy=false; if(res.state) handleOnlineState(res.state); return; }
-    online.state=res.state; online.lastVersion=res.state.version;
-    online.handledEvents[myEvent.seq]=1;
-    if(finalEvent) online.handledEvents[finalEvent.seq]=1;
-    online.localAnimSeq=myEvent.seq;
-    current=seatIdx; diceValue=dice; renderChips();
-    SFX.dice();
-    setCtl(charById(players[seatIdx].charId).name+' 掷骰子中…','看看掷到几点');
-    await centerRoll(dice,players[seatIdx],gameToken);
-    online.localAnimSeq=0;
-    online.lastEventSeq=Math.max(online.lastEventSeq,
-      finalEvent?finalEvent.seq:myEvent.seq);
-    busy=false;
-    if(online.state){ applySnapshot(online.state); applyOnlineUI(online.state); }
-    if(!movableNow.length){
-      SFX.invalid();
-      if(dice!==6) setMood(seatIdx,'sad','没棋走…');
-    }
-    maybeDriveOnline();
-  }catch(e){
-    online.localAnimSeq=0; busy=false;
-    setOnlineStatus('网络不太好，掷骰没发出去，再点一次');
-    if(online.state) applyOnlineUI(online.state);
+  });
+  if(!opt){ busy=false; if(online.state) applyOnlineUI(online.state); return; }
+  var mySeq=myEvent.seq, finalSeq=finalEvent?finalEvent.seq:myEvent.seq;
+  online.localAnimSeq=mySeq;
+  current=seatIdx; diceValue=dice; renderChips();
+  SFX.dice();
+  setCtl(charById(players[seatIdx].charId).name+' 掷骰子中…','看看掷到几点');
+  await centerRoll(dice,players[seatIdx],gameToken);
+  online.localAnimSeq=0;
+  online.lastEventSeq=Math.max(online.lastEventSeq,finalSeq);
+  busy=false;
+  if(online.state){ applySnapshot(online.state); applyOnlineUI(online.state); }
+  if(!movableNow.length){
+    SFX.invalid();
+    if(dice!==6) setMood(seatIdx,'sad','没棋走…');
   }
+  maybeDriveOnline();
 }
 async function advanceAfterRoll(){
   var st=online.state;
@@ -2727,8 +2865,7 @@ async function advanceAfterRoll(){
     await doOnlineMove(idx);
     return;
   }
-  try{
-    var res=await transactRoom(online.roomCode,function(draft){
+  var opt=applyOptimistic(function(draft){
       if(draft.phase!=='playing'||draft.game.phase!=='rolling') return false;
       if(draft.game.current!==seatIdx||draft.game.dice!==dice) return false;
       var seat=draft.seats[seatIdx];
@@ -2751,17 +2888,14 @@ async function advanceAfterRoll(){
         pushEvent(draft,{type:'skip',seat:seatIdx,dice:dice,log:msg});
       }
       return true;
-    });
-    busy=false;
-    if(res.state) handleOnlineState(res.state);
-    if(!movableNow.length){
-      SFX.invalid();
-      if(dice!==6) setMood(seatIdx,'sad','没棋走…');
-    }
-  }catch(e){
-    busy=false;
-    setOnlineStatus('网络不太好，正在重试同步…');
+  });
+  busy=false;
+  if(opt&&online.state){ applySnapshot(online.state); applyOnlineUI(online.state); }
+  if(!movableNow.length){
+    SFX.invalid();
+    if(dice!==6) setMood(seatIdx,'sad','没棋走…');
   }
+  maybeDriveOnline();
 }
 async function doOnlineMove(idx){
   var st=online.state;
@@ -2769,8 +2903,9 @@ async function doOnlineMove(idx){
   var seatIdx=st.game.current, dice=st.game.dice;
   busy=true; rollBtn.disabled=true;
   var myEvent=null, info=null;
-  try{
-    var res=await transactRoom(online.roomCode,function(draft){
+  /* optimistic: the piece starts hopping in this same tap, the cloud
+     write syncs in the background (queued behind the roll's write) */
+  var opt=applyOptimistic(function(draft){
       if(draft.phase!=='playing') return false;
       if(draft.game.current!==seatIdx||draft.game.dice!==dice) return false;
       if(draft.game.phase!=='awaitMove'&&draft.game.phase!=='rolling') return false;
@@ -2801,24 +2936,20 @@ async function doOnlineMove(idx){
       myEvent=pushEvent(draft,{type:'move',seat:seatIdx,piece:idx,dice:dice,
         info:info,log:draft.game.log});
       return true;
-    });
-    if(!res.ok){ busy=false; if(res.state) handleOnlineState(res.state); return; }
-    online.state=res.state; online.lastVersion=res.state.version;
-    online.handledEvents[myEvent.seq]=1;
-    online.localAnimSeq=myEvent.seq;
-    current=seatIdx; diceValue=dice; awaitingMove=false; movable=[];
-    renderChips();
-    await animateMoveVisual(seatIdx,idx,info,gameToken);
-    online.localAnimSeq=0;
-    online.lastEventSeq=Math.max(online.lastEventSeq,myEvent.seq);
-    busy=false;
-    if(online.state) { applySnapshot(online.state); applyOnlineUI(online.state); }
-    maybeDriveOnline();
-  }catch(e){
-    online.localAnimSeq=0; busy=false;
-    setOnlineStatus('网络不太好，走棋没发出去，再试一次');
+  });
+  if(!opt){ busy=false;
     if(online.state){ applySnapshot(online.state); applyOnlineUI(online.state); }
-  }
+    return; }
+  var mySeq=myEvent.seq, infoNow=info;
+  online.localAnimSeq=mySeq;
+  current=seatIdx; diceValue=dice; awaitingMove=false; movable=[];
+  renderChips();
+  await animateMoveVisual(seatIdx,idx,infoNow,gameToken);
+  online.localAnimSeq=0;
+  online.lastEventSeq=Math.max(online.lastEventSeq,mySeq);
+  busy=false;
+  if(online.state) { applySnapshot(online.state); applyOnlineUI(online.state); }
+  maybeDriveOnline();
 }
 async function takeoverSeat(idx){
   SFX.pop();
