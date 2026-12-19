@@ -375,6 +375,70 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .confetti{position:fixed;top:-30px;z-index:60;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(560deg);opacity:.15}}
 .hidden{display:none!important}
+/* ===== online mode ===== */
+input{font-family:inherit}
+.modebar{display:flex;gap:8px;margin:12px 0 4px;position:relative;z-index:2}
+.modebtn{flex:1;padding:12px 8px;border-radius:999px;background:rgba(20,140,200,.55);border:2px solid rgba(255,255,255,.6);
+  color:#fff;font-weight:800;font-size:16px;letter-spacing:1px;transition:all .15s}
+.modebtn.on{background:#fff;color:var(--deep);box-shadow:0 4px 0 #bfe6f7}
+.onlinepanel{position:relative;z-index:2}
+.oncard{background:rgba(255,255,255,.95);border-radius:20px;padding:14px;margin-top:10px;
+  box-shadow:0 5px 0 rgba(13,110,160,.32),0 12px 20px rgba(8,80,120,.2)}
+.oncard h3{margin:0 0 10px;font-size:16px;color:var(--deep)}
+.onlabel{display:block;font-weight:800;font-size:13px;color:#41627a;margin:8px 0 5px}
+.oninput{width:100%;font-size:16px;font-weight:700;color:var(--ink);padding:11px 14px;border-radius:14px;
+  border:2.5px solid #bfe6f7;background:#f4fbff;outline:none;-webkit-user-select:text;user-select:text;touch-action:auto}
+.oninput:focus{border-color:var(--blue)}
+.oninput.code{text-transform:uppercase;letter-spacing:4px;text-align:center;font-size:19px}
+.onrow{display:flex;gap:9px;align-items:stretch}
+.onrow .oninput{flex:1;min-width:0}
+.onbtn{flex:none;background:linear-gradient(180deg,#ff8fab,var(--pink));color:#fff;font-weight:800;font-size:16px;
+  letter-spacing:1px;padding:11px 20px;border-radius:999px;box-shadow:0 5px 0 #d94f70;transition:transform .12s}
+.onbtn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #d94f70}
+.onbtn:disabled{filter:grayscale(.7) opacity(.55);cursor:not-allowed}
+.onbtn.blue{background:linear-gradient(180deg,#4fc3f0,var(--blue));box-shadow:0 5px 0 #0d7fb8}
+.onbtn.blue:active:not(:disabled){box-shadow:0 2px 0 #0d7fb8}
+.onbtn.wide{width:100%;margin-top:12px;padding:14px;font-size:18px}
+.onmsg{text-align:center;color:#fff;font-weight:700;font-size:14px;min-height:21px;margin:9px 0 0;
+  text-shadow:0 1px 2px rgba(8,80,120,.45)}
+.onmsg.err{color:#ffe3e8}
+.card.taken{opacity:.45;filter:grayscale(.5)}
+.card.taken .badge{display:block;background:#8aa5b5}
+.card.is-pick{border-color:var(--pink);transform:translateY(-3px)}
+.card.is-pick .badge{display:block;background:var(--pink)}
+/* lobby */
+#lobbyScreen{display:none;position:relative;z-index:2}
+.roomcode{text-align:center;color:#fff;font-weight:800;font-size:15px;margin-top:10px;text-shadow:0 1px 2px rgba(8,80,120,.4)}
+.roomcode b{display:block;font-size:44px;letter-spacing:10px;line-height:1.15;text-shadow:0 3px 0 #0d7fb8}
+.linkrow{display:flex;gap:8px;margin-top:6px}
+.linkrow .oninput{flex:1;min-width:0;font-size:13px;letter-spacing:0}
+.seatlist{display:flex;flex-direction:column;gap:8px}
+.seatrow{display:flex;align-items:center;gap:10px;background:#f4fbff;border:2.5px solid #d9f0fb;border-radius:16px;padding:6px 10px}
+.seatrow .shead{width:44px;height:44px;flex:none;border-radius:50%;display:flex;align-items:flex-end;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#fff,var(--tint,#e8f7ff) 78%)}
+.seatrow .shead img{height:47px;width:auto;max-width:none;pointer-events:none}
+.seatrow .smeta{flex:1;min-width:0;line-height:1.3}
+.seatrow .smeta b{font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seatrow .smeta span{font-size:12px;color:#6b8598;font-weight:700}
+.seatrow .stag{flex:none;font-size:11px;font-weight:800;color:#fff;background:var(--c,#1ca9e1);border-radius:999px;padding:3px 9px}
+.seatrow .stag.off{background:#b9c9d4}
+.seatrow .sremove{flex:none;width:32px;height:32px;border-radius:50%;background:#ffe3e8;color:#d63a4e;font-weight:800;font-size:15px}
+.addai{display:flex;flex-wrap:wrap;gap:8px}
+.addai button{display:flex;align-items:center;gap:6px;background:#fff;border:2.5px solid #bfe6f7;border-radius:999px;
+  padding:5px 13px 5px 6px;font-weight:800;font-size:13px;color:var(--deep)}
+.addai button img{height:30px;width:auto;pointer-events:none}
+.lobbybtns{display:flex;gap:9px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+/* in-game online bar */
+.onlinebar{display:none;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.94);border-radius:16px;
+  padding:7px 10px;margin-top:6px;box-shadow:0 4px 0 rgba(13,110,160,.32);position:relative;z-index:3;
+  font-weight:800;font-size:13px;color:var(--deep)}
+.onlinebar.show{display:flex}
+.onlinebar .ocode{letter-spacing:2px}
+.onlinebar .ostatus{color:#6b8598;font-size:12px}
+.onlinebar .mini{margin-left:auto;background:var(--blue);color:#fff;font-weight:800;font-size:12.5px;
+  padding:7px 13px;border-radius:999px;box-shadow:0 3px 0 #0d7fb8}
+.onlinebar .takeover{background:#ffb52e;color:#7a4a00;font-weight:800;font-size:12.5px;
+  padding:7px 13px;border-radius:999px;box-shadow:0 3px 0 #d98e12}
 </style>
 </head>
 <body>
@@ -401,6 +465,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       <p class="sub">BOYNEXTDOOR</p>
     </div>
 
+    <div class="modebar">
+      <button class="modebtn on" id="modeSingleBtn">和电脑玩</button>
+      <button class="modebtn" id="modeOnlineBtn">和ONEDOOR玩</button>
+    </div>
+
+    <div id="singlePanel">
     <div class="stepbar">
       <div class="step on" id="step1"><small>第一步</small>选你自己</div>
       <div class="step" id="step2"><small>第二步</small>选 1–3 个对手</div>
@@ -423,10 +493,74 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       落到自己颜色<b>虚线圈住的飞行格</b>，可以沿虚线一下飞到对面。
       先把 4 个宝宝全部送回家的一家获胜！
     </div>
+    </div>
+
+    <div id="onlinePanel" class="onlinepanel hidden">
+      <p class="hintline" id="onlineHint">和 ONEDOOR 朋友开个房间，把链接发给她一起玩</p>
+      <div class="oncard">
+        <label class="onlabel" for="nickInput">你的昵称</label>
+        <input class="oninput" id="nickInput" maxlength="8" placeholder="比如：妈咪" autocomplete="off">
+        <label class="onlabel">选你的宝宝（不能和朋友重复）</label>
+        <div class="grid" id="onlineGrid"></div>
+        <button class="onbtn wide" id="createRoomBtn">创建房间</button>
+      </div>
+      <div class="oncard">
+        <h3>加入朋友的房间</h3>
+        <div class="onrow">
+          <input class="oninput code" id="joinCodeInput" maxlength="6" placeholder="房间号" autocomplete="off" autocapitalize="characters">
+          <button class="onbtn blue" id="joinRoomBtn">加入房间</button>
+        </div>
+        <div class="lobbybtns hidden" id="resumeRow">
+          <button class="ghostbtn" id="resumeBtn">继续上次的房间</button>
+        </div>
+      </div>
+      <p class="onmsg" id="onlineMsg"></p>
+      <div class="rules">
+        <b>联机玩法：</b>房主创建房间后，把邀请链接或 6 位房间号发给朋友，朋友打开选个没被选的宝宝就能进来，
+        2–4 人一起玩，不够的人房主可以加电脑补位。轮到谁、骰子几点、棋子走到哪，大家手机上都同步；
+        刷新页面或重新打开链接，会回到原来的座位。
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== LOBBY SCREEN ===== -->
+  <section id="lobbyScreen">
+    <div class="hero">
+      <h1>等待<span class="accent">大厅</span></h1>
+      <p class="sub">BBNEXDO</p>
+    </div>
+    <div class="roomcode">房间号<b id="lobbyCode">------</b></div>
+    <div class="oncard">
+      <label class="onlabel">邀请链接（发给朋友，点开就能加入）</label>
+      <div class="linkrow">
+        <input class="oninput" id="inviteLinkInput" readonly>
+        <button class="onbtn" id="copyLinkBtn">复制链接</button>
+      </div>
+      <p class="onmsg" id="lobbyMsg" style="color:var(--deep);text-shadow:none"></p>
+    </div>
+    <div class="oncard">
+      <h3 id="lobbyPlayersTitle">已加入的玩家</h3>
+      <div class="seatlist" id="seatList"></div>
+    </div>
+    <div class="oncard hidden" id="addAiCard">
+      <h3>加电脑补位（房主）</h3>
+      <div class="addai" id="addAiRow"></div>
+    </div>
+    <div class="lobbybtns">
+      <button class="bigbtn" id="lobbyStartBtn">开始游戏</button>
+      <button class="ghostbtn" id="leaveLobbyBtn">离开房间</button>
+    </div>
+    <p class="onmsg" id="lobbyHint"></p>
   </section>
 
   <!-- ===== GAME SCREEN ===== -->
   <section id="gameScreen">
+    <div class="onlinebar" id="onlineBar">
+      <span>联机房间 <span class="ocode" id="onlineBarCode"></span></span>
+      <span class="ostatus" id="onlineStatus">已连接</span>
+      <span id="takeoverRow"></span>
+      <button class="mini" id="copyLinkBtn2">复制邀请链接</button>
+    </div>
     <div class="turnbar">
       <div class="thead" id="turnHead"></div>
       <div class="ttext"><b id="turnTitle">准备开始</b><span id="turnSub"></span></div>
@@ -595,6 +729,18 @@ soundBtn.innerHTML=speakerSVG; musicBtn.innerHTML=noteSVG; musicBtn.classList.ad
 soundBtn.addEventListener('click',function(){ soundOn=!soundOn; soundBtn.classList.toggle('off',!soundOn); if(soundOn) SFX.pop(); });
 musicBtn.addEventListener('click',function(){ setMusic(!musicOn); if(musicOn) SFX.pop(); });
 
+/* ================= online state (module at the bottom) ================= */
+var online={active:false,roomCode:'',playerId:'',state:null,lastVersion:0,lastEventSeq:0,
+  processing:false,queue:[],queuedSeqs:{},handledEvents:{},localAnimSeq:0,pollTimer:null,hbTimer:null,
+  previewTimer:null,preview:null,previewCode:'',pickId:null,boardGameId:null,drivingKey:'',leaving:false,winShownFor:''};
+function escHtml(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(ch){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
+/* label helpers: single-player keeps the old wording; online shows nicknames */
+function whoSuffix(pl){ if(pl.isMine) return '（我）';
+  if(online.active&&pl.nickname&&!pl.isAI) return '（'+pl.nickname+'）'; return ''; }
+function whoPill(pl){ if(pl.isMine) return '你'; if(pl.isAI) return '电脑';
+  return pl.nickname||'朋友'; }
+
 /* ================= fast-forward ================= */
 var speed=1;
 var speedBtn=document.getElementById('speedBtn');
@@ -607,6 +753,7 @@ function setSpeed(v){
   document.documentElement.style.setProperty('--fxT',Math.max(0.55,1.5/v)+'s');
 }
 speedBtn.addEventListener('click',function(){
+  if(online.active){ say('联机时大家同一个速度哦'); return; }
   ac();
   setSpeed(speed>=4?1:speed+1);
   SFX.pop();
@@ -794,8 +941,10 @@ function buildBoard(){
         var ly=(axisPos(SLOTS[slot].base[1]+sp[1])-(axisPos(SLOTS[slot].base[1])+PANEL_INSET*baseW))/panelW*100;
         return '<span class="spot" style="left:'+lx+'%;top:'+ly+'%"></span>';
       }).join('');
+      var baseNick=(online.active&&pl.nickname&&!pl.isAI)
+        ? ' · '+escHtml(pl.nickname.length>5?pl.nickname.slice(0,5)+'…':pl.nickname) : '';
       b.innerHTML='<div class="panel">'+spots
-        +'<div class="bname">'+c.name+(pl.isHuman?' · 你':'')+'</div></div>';
+        +'<div class="bname">'+c.name+(pl.isMine?' · 你':baseNick)+'</div></div>';
     } else {
       b.style.setProperty('--c','#e6edf2'); b.style.setProperty('--cd',NEUTRAL_LINE);
       b.innerHTML='<div class="panel"><div class="emptyhouse">'+houseSVG(NEUTRAL_DARK)+cloudSVG(54,.9)+'</div></div>';
@@ -945,7 +1094,7 @@ function renderChips(){
     d.style.setProperty('--c',c.color); d.style.setProperty('--tint',c.tint);
     d.innerHTML='<div class="chead2">'+headImg(pl.charId)+'</div>'
       +'<div class="cmeta"><div class="cname">'+c.name+'</div>'
-      +'<div class="cprog"><span class="who">'+(pl.isHuman?'你':'电脑')+'</span><span class="hico">'+houseSVG('#1ca9e1')+'</span>'+finishedCount(pl)+'/4</div></div>'
+      +'<div class="cprog"><span class="who">'+escHtml(whoPill(pl))+'</span><span class="hico">'+houseSVG('#1ca9e1')+'</span>'+finishedCount(pl)+'/4</div></div>'
       +'<div class="csay">'+(pl.say||'')+'</div>';
     wrap.appendChild(d);
     pl.compEl=d;
@@ -955,7 +1104,7 @@ function renderChips(){
       var bubble=pl.figEl.querySelector('.figsay');
       if(bubble) bubble.textContent=pl.say||'';
       var turnBubble=pl.figEl.querySelector('.turnsay');
-      if(turnBubble) turnBubble.textContent=active?('轮到'+c.name+(pl.isHuman?'（我）':'')+'啦'):'';
+      if(turnBubble) turnBubble.textContent=active?('轮到'+c.name+whoSuffix(pl)+'啦'):'';
     }
     if(pl.fx){
       spawnFx(d,pl.fx);
@@ -991,7 +1140,7 @@ function setTurnUI(sub){
   var pl=players[current], c=charById(pl.charId);
   var th=document.getElementById('turnHead');
   th.style.setProperty('--tint',c.tint); th.innerHTML=headImg(pl.charId);
-  document.getElementById('turnTitle').textContent='轮到'+c.name+(pl.isHuman?'（我）':'')+'啦';
+  document.getElementById('turnTitle').textContent='轮到'+c.name+whoSuffix(pl)+'啦';
   document.getElementById('turnSub').textContent=sub||'';
   renderChips();
 }
@@ -1052,7 +1201,7 @@ function hideCenterDice(){
 async function centerRoll(value,pl,token){
   var c=charById(pl.charId);
   centerDiceEl.style.setProperty('--cdc',c.dark);
-  cdLabelEl.textContent=c.name+(pl.isHuman?'（我）':'')+' 掷骰子…';
+  cdLabelEl.textContent=c.name+whoSuffix(pl)+' 掷骰子…';
   centerDiceEl.classList.remove('leaving','settled','rolling');
   void centerDiceEl.offsetWidth;
   centerDiceEl.classList.add('show','rolling');
@@ -1078,12 +1227,19 @@ async function centerRoll(value,pl,token){
 function startGame(){
   gameToken++;
   var slotOrder=[3,0,1,2]; /* human bottom-left, opponents clockwise */
-  players=[{charId:myId,isHuman:true,slot:slotOrder[0],pieces:[-1,-1,-1,-1],mood:'normal',say:''}];
+  players=[{charId:myId,isHuman:true,isMine:true,isAI:false,nickname:'',seatIndex:0,slot:slotOrder[0],pieces:[-1,-1,-1,-1],mood:'normal',say:''}];
   oppIds.forEach(function(id,i){
-    players.push({charId:id,isHuman:false,slot:slotOrder[i+1],pieces:[-1,-1,-1,-1],mood:'normal',say:''});
+    players.push({charId:id,isHuman:false,isMine:false,isAI:true,nickname:'电脑',seatIndex:i+1,slot:slotOrder[i+1],pieces:[-1,-1,-1,-1],mood:'normal',say:''});
   });
   current=0; busy=false; awaitingMove=false; gameOver=false; movable=[];
   document.getElementById('selectScreen').style.display='none';
+  document.getElementById('lobbyScreen').style.display='none';
+  document.getElementById('onlineBar').classList.remove('show');
+  document.getElementById('restartBtn').textContent='再来一局';
+  document.getElementById('reselectBtn').textContent='重新选角';
+  document.getElementById('winAgainBtn').textContent='再来一局';
+  document.getElementById('winAgainBtn').disabled=false;
+  document.getElementById('winReselectBtn').textContent='重新选角';
   document.getElementById('gameScreen').style.display='block';
   document.getElementById('winOverlay').classList.remove('show');
   buildBoard(); buildPieces(); showDice(6,false); hideCenterDice();
@@ -1104,9 +1260,11 @@ function movablePieces(pl,dice){
   return res;
 }
 rollBtn.addEventListener('click',function(){
+  ac();
+  if(online.active){ doOnlineRoll(); return; }
   var pl=players[current];
   if(!pl||!pl.isHuman||busy||awaitingMove||gameOver) return;
-  ac(); doRoll();
+  doRoll();
 });
 /* Dice: normally 1-6 are equally likely for everyone. Launch boost — while
    all four of a side's pieces are still in base and none has taken off yet,
@@ -1114,18 +1272,19 @@ rollBtn.addEventListener('click',function(){
    is stuck waiting to launch. As soon as any piece is on the track, in the
    home column or finished, rolls return to uniform 1-6. Same rule for the
    player and the computer. */
-function rollDice(pl){
-  var allInBase=pl.pieces.every(function(p){ return p===-1; });
+function rollDiceForPieces(pieces){
+  var allInBase=pieces.every(function(p){ return p===-1; });
   if(!allInBase) return 1+Math.floor(Math.random()*6);
   var r=Math.random();
   return r<0.40 ? 6 : 1+Math.floor((r-0.40)/0.60*5);
 }
+function rollDice(pl){ return rollDiceForPieces(pl.pieces); }
 async function doRoll(){
   var token=gameToken, pl=players[current], c=charById(pl.charId);
   busy=true; rollBtn.disabled=true; rollBtn.classList.remove('ready');
   diceValue=rollDice(pl);
   SFX.dice();
-  setCtl(c.name+' 掷骰子中…', pl.isHuman?'看看掷到几点':'电脑正在掷骰子');
+  setCtl(c.name+' 掷骰子中…', pl.isMine?'看看掷到几点':(pl.isAI?'电脑正在掷骰子':'等'+(pl.nickname||'朋友')+'掷骰子'));
   if(!await centerRoll(diceValue,pl,token)) return;
   movable=movablePieces(pl,diceValue);
   if(movable.length===0){
@@ -1157,70 +1316,117 @@ async function doRoll(){
 }
 function onPieceClick(pi,idx){
   if(!awaitingMove||pi!==current||movable.indexOf(idx)<0) return;
+  if(online.active){
+    if(!canControlSeat(current)) return;
+    awaitingMove=false; movable=[]; renderPieces();
+    doOnlineMove(idx);
+    return;
+  }
   awaitingMove=false; busy=true; movable=[]; renderPieces();
   movePiece(pi,idx,gameToken);
 }
-async function movePiece(pi,idx,token){
-  var pl=players[pi], c=charById(pl.charId);
-  var from=pl.pieces[idx], launched=(from===-1);
-  if(from===-1){
-    pl.pieces[idx]=0; SFX.launch(); renderPieces(); hopAnim(pl,idx); setMood(pi,'happy','出发啦!','star');
-    say(c.name+' 出发啦！');
-    if(!await delay(280,token,110)) return;
-  } else {
-    for(var step=0;step<diceValue;step++){
-      pl.pieces[idx]++; SFX.hop(); renderPieces(); hopAnim(pl,idx);
-      if(!await delay(145,token,42)) return;
+/* Pure move computation, shared by single-player and online: given every
+   side's pieces and slots, apply launch / steps / fly shortcut / capture /
+   home and return the final pieces plus what happened. No DOM, no timers,
+   so the online actor can compute the authoritative result, store it in the
+   room state, and every client replays the same animation from it. */
+function computeMove(piecesArr,slotsArr,pi,idx,dice){
+  var pieces=piecesArr.map(function(a){ return a.slice(); });
+  var from=pieces[pi][idx], launched=(from===-1);
+  var landing=launched?0:from+dice;
+  var flew=(!launched&&landing===FLY_FROM);
+  var final=flew?FLY_TO:landing;
+  pieces[pi][idx]=final;
+  var captured=[];
+  if(!launched&&final<=50){
+    var gi=(SLOTS[slotsArr[pi]].start+final)%52;
+    if(!SAFE[gi]){
+      pieces.forEach(function(op,opi){
+        if(opi===pi) return;
+        op.forEach(function(op2,oidx){
+          if(op2>=0&&op2<=50&&(SLOTS[slotsArr[opi]].start+op2)%52===gi){
+            captured.push({seat:opi,idx:oidx}); pieces[opi][oidx]=-1;
+          }
+        });
+      });
     }
   }
-  var p=pl.pieces[idx], extraMsg='';
-  if(!launched&&p===FLY_FROM){
+  var finished=pieces[pi].filter(function(x){return x===56;}).length;
+  return {pieces:pieces,from:from,launched:launched,landing:landing,final:final,
+    flew:flew,captured:captured,finished:finished,winner:finished===4};
+}
+function moveLogText(pi,info){
+  var c=charById(players[pi].charId);
+  if(info.winner) return c.name+' 的 4 个宝宝全部到家啦！';
+  if(info.captured.length){
+    var names=info.captured.map(function(cp){ return charById(players[cp.seat].charId).name; });
+    return c.name+' 把 '+names.join('、')+' 的宝宝送回基地啦！';
+  }
+  if(info.final===56) return c.name+' 的一颗宝宝到家啦！（'+info.finished+'/4）';
+  if(info.flew) return c.name+' 沿虚线飞到对面啦！';
+  if(info.launched) return c.name+' 出发啦！起点是安全格';
+  if(info.final>=51) return c.name+' 进入终点道，离家只差 '+(56-info.final)+' 格';
+  if(info.final<=50&&SAFE[globalIndex(players[pi],info.final)]) return c.name+' 落在安全格上，不怕被吃';
+  return '';
+}
+/* Replay a computed move on the local board. Local players' pieces must
+   still hold the pre-move positions when this starts. Returns the log line,
+   or false if the game was restarted mid-animation. */
+async function animateMoveVisual(pi,idx,info,token){
+  var pl=players[pi], c=charById(pl.charId);
+  if(info.launched){
+    pl.pieces[idx]=0; SFX.launch(); renderPieces(); hopAnim(pl,idx); setMood(pi,'happy','出发啦!','star');
+    say(c.name+' 出发啦！');
+    if(!await delay(280,token,110)) return false;
+  } else {
+    for(var step=pl.pieces[idx];step<info.landing;step++){
+      pl.pieces[idx]++; SFX.hop(); renderPieces(); hopAnim(pl,idx);
+      if(!await delay(145,token,42)) return false;
+    }
+  }
+  if(info.flew){
     say(c.name+' 落在飞行格，沿虚线飞过去啦！');
     setMood(pi,'happy','飞过去啦!','star'); SFX.launch();
     var flyEl=pl.els[idx];
     if(flyEl) flyEl.classList.add('flying');
-    pl.pieces[idx]=FLY_TO; p=FLY_TO;
+    pl.pieces[idx]=info.final;
     renderPieces();
-    if(!await delay(560,token,280)) return;
+    if(!await delay(560,token,280)) return false;
     if(flyEl) flyEl.classList.remove('flying');
-    extraMsg=c.name+' 沿虚线飞到对面啦！';
   }
-  if(p===56){
-    SFX.home(); setMood(pi,'happy','到家啦!','heart'); extraMsg=c.name+' 的一颗宝宝到家啦！（'+finishedCount(pl)+'/4）';
-    renderChips();
-  } else if(p>=51){
-    extraMsg=c.name+' 进入终点道，离家只差 '+(56-p)+' 格';
+  var extraMsg=moveLogText(pi,info);
+  if(info.final===56){
+    SFX.home(); setMood(pi,'happy','到家啦!','heart'); renderChips();
+  } else if(info.final>=51){
     SFX.safe();
-  } else {
-    var gi=globalIndex(pl,p);
-    if(launched){ extraMsg=c.name+' 出发啦！起点是安全格'; }
-    else if(SAFE[gi]){
-      if(!extraMsg) extraMsg=c.name+' 落在安全格上，不怕被吃';
-      SFX.safe();
-    } else {
-      var captured=[], capturedIdx=[];
-      players.forEach(function(op,opi){
-        if(opi===pi) return;
-        op.pieces.forEach(function(op2,oidx){
-          if(op2>=0&&op2<=50&&globalIndex(op,op2)===gi){
-            op.pieces[oidx]=-1; captured.push(charById(op.charId).name); capturedIdx.push(opi);
-            if(op.els&&op.els[oidx]){ op.els[oidx].classList.add('captured');
-              setTimeout(function(){ if(op.els[oidx]) op.els[oidx].classList.remove('captured'); },Math.max(180,420/speed)); }
-          }
-        });
-      });
-      if(captured.length){
-        SFX.capture(); renderPieces();
-        setMood(pi,'happy','送你回家~','heart');
-        capturedIdx.forEach(function(vpi){ setTimeout(function(){ setMood(vpi,'dizzy','呜呜回基地'); },Math.max(120,260/speed)); });
-        extraMsg=c.name+' 把 '+captured.join('、')+' 的宝宝送回基地啦！';
-        if(!await delay(430,token,260)) return;
-      }
-    }
+  } else if(info.launched||SAFE[globalIndex(pl,info.final)]){
+    if(!info.launched) SFX.safe();
+  } else if(info.captured.length){
+    var capturedIdx=[];
+    info.captured.forEach(function(cp){
+      var op=players[cp.seat];
+      op.pieces[cp.idx]=-1; capturedIdx.push(cp.seat);
+      if(op.els&&op.els[cp.idx]){ op.els[cp.idx].classList.add('captured');
+        setTimeout(function(){ if(op.els[cp.idx]) op.els[cp.idx].classList.remove('captured'); },Math.max(180,420/speed)); }
+    });
+    SFX.capture(); renderPieces();
+    setMood(pi,'happy','送你回家~','heart');
+    capturedIdx.forEach(function(vpi){ setTimeout(function(){ setMood(vpi,'dizzy','呜呜回基地'); },Math.max(120,260/speed)); });
+    if(!await delay(430,token,260)) return false;
   }
+  /* settle exactly on the authoritative final positions */
+  players.forEach(function(p2,i2){ p2.pieces=info.pieces[i2].slice(); });
   if(extraMsg) say(extraMsg);
   renderPieces(); renderChips();
-  if(finishedCount(pl)===4){ winGame(pl); return; }
+  return extraMsg;
+}
+async function movePiece(pi,idx,token){
+  var pl=players[pi], c=charById(pl.charId);
+  var info=computeMove(players.map(function(x){return x.pieces;}),
+    players.map(function(x){return x.slot;}),pi,idx,diceValue);
+  var extraMsg=await animateMoveVisual(pi,idx,info,token);
+  if(extraMsg===false) return;
+  if(info.winner){ winGame(pl); return; }
   busy=false;
   if(diceValue===6){
     say((extraMsg?extraMsg+' ':'')+c.name+' 掷到 6，再掷一次！');
@@ -1236,9 +1442,10 @@ function hopAnim(pl,idx){
   el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop');
 }
 function beginTurn(extra){
+  if(online.active) return; /* online turns are driven by the room state */
   var pl=players[current], c=charById(pl.charId);
   setTurnUI(extra?'掷到 6，再来一次':'掷到 6 就能让宝宝出发');
-  if(pl.isHuman){
+  if(pl.isMine){
     setCtl(extra?'再掷一次！':'轮到你掷骰子', extra?'刚才掷到 6，奖励一次':'掷到 6 才能出发');
     rollBtn.disabled=false; rollBtn.classList.add('ready');
   } else {
@@ -1305,10 +1512,13 @@ function winGame(pl){
   SFX.win(); pl.mood='happy'; pl.say='我们赢啦!'; pl.fx='heart'; renderChips();
   document.getElementById('winHead').style.setProperty('--tint',c.tint);
   document.getElementById('winHead').innerHTML=fullImg(pl.charId);
-  document.getElementById('winTitle').textContent=pl.isHuman?'你赢啦！':c.name+' 获胜';
-  document.getElementById('winSub').textContent=pl.isHuman
+  document.getElementById('winTitle').textContent=pl.isMine?'你赢啦！'
+    :(online.active&&pl.nickname&&!pl.isAI?(pl.nickname+' 的 '+c.name+' 获胜'):c.name+' 获胜');
+  document.getElementById('winSub').textContent=pl.isMine
     ? c.name+' 的 4 个宝宝全部到家，太厉害啦！'
-    : '电脑的 '+c.name+' 先把宝宝都送回家，再来一局扳回来吧';
+    : (online.active&&!pl.isAI
+      ? (pl.nickname||'朋友')+' 先把 4 个宝宝都送回家，再来一局扳回来吧'
+      : '电脑的 '+c.name+' 先把宝宝都送回家，再来一局扳回来吧');
   setTimeout(function(){ document.getElementById('winOverlay').classList.add('show'); confetti(); },Math.max(280,550/speed));
 }
 function confetti(){
@@ -1330,17 +1540,1004 @@ function confetti(){
 
 /* buttons */
 document.getElementById('startBtn').addEventListener('click',function(){ ac(); SFX.launch(); startGame(); });
-document.getElementById('restartBtn').addEventListener('click',function(){ SFX.pop(); startGame(); });
-document.getElementById('winAgainBtn').addEventListener('click',function(){ SFX.pop(); startGame(); });
+document.getElementById('restartBtn').addEventListener('click',function(){
+  SFX.pop(); if(online.active){ onlineRestartOrLobby(); } else startGame();
+});
+document.getElementById('winAgainBtn').addEventListener('click',function(){
+  SFX.pop(); if(online.active){ onlineRestartOrLobby(); } else startGame();
+});
 function backToSelect(){
   gameToken++; gameOver=true; busy=false; awaitingMove=false; stopBlink(); hideCenterDice();
   document.getElementById('winOverlay').classList.remove('show');
   document.getElementById('gameScreen').style.display='none';
+  document.getElementById('lobbyScreen').style.display='none';
+  document.getElementById('onlineBar').classList.remove('show');
   document.getElementById('selectScreen').style.display='block';
   refreshSelect(); window.scrollTo(0,0);
 }
-document.getElementById('reselectBtn').addEventListener('click',function(){ SFX.pop(); backToSelect(); });
-document.getElementById('winReselectBtn').addEventListener('click',function(){ SFX.pop(); backToSelect(); });
+document.getElementById('reselectBtn').addEventListener('click',function(){
+  SFX.pop(); if(online.active){ leaveOnlineRoom(); } else backToSelect();
+});
+document.getElementById('winReselectBtn').addEventListener('click',function(){
+  SFX.pop(); if(online.active){ leaveOnlineRoom(); } else backToSelect();
+});
+
+
+/* ================= online multiplayer （和ONEDOOR玩） =================
+   Room state lives in a free no-signup JSON store (MantleDB), one key per
+   room, polled about once a second. Every write is read-modify-write with a
+   version number and a writer nonce, then read back to verify nobody
+   overwrote it in between; on a clash the change is re-applied to the
+   freshest state (or aborted if the turn already moved on).
+   The player whose turn it is (or the host, for computer seats) computes
+   the dice / move result and stores it as an event with the resulting
+   board; every client replays the same center-dice and piece animation
+   from the event queue, so all phones stay in sync. */
+var ONLINE_NS='bbnexdo-ludo-81a59018';
+var SLOT_ORDER=[3,0,1,2];
+var STALE_MS=25000;
+
+function storeGet(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
+function storeSet(k,v){ try{ window.localStorage.setItem(k,v); }catch(e){} }
+function storeDel(k){ try{ window.localStorage.removeItem(k); }catch(e){} }
+function randToken(n){
+  var a='ABCDEFGHJKMNPQRSTUVWXYZ23456789', out='';
+  try{
+    var buf=new Uint32Array(n); window.crypto.getRandomValues(buf);
+    for(var i=0;i<n;i++) out+=a[buf[i]%a.length];
+  }catch(e){ for(var j=0;j<n;j++) out+=a[Math.floor(Math.random()*a.length)]; }
+  return out;
+}
+function myPlayerId(){
+  if(online.playerId) return online.playerId;
+  var id=storeGet('bbnexdoPlayerId');
+  if(!id){ id='p'+randToken(16).toLowerCase(); storeSet('bbnexdoPlayerId',id); }
+  online.playerId=id; return id;
+}
+function roomUrl(code){ return 'https://mantledb.sh/v2/'+ONLINE_NS+'/room-'+code; }
+function inviteLink(code){
+  var host=window.location.hostname||'';
+  if(host==='oo2311.github.io')
+    return 'https://oo2311.github.io'+window.location.pathname+'?room='+code;
+  if(host==='localhost'||host==='127.0.0.1')
+    return 'http://'+window.location.host+window.location.pathname+'?room='+code;
+  /* inside Muse the page address is an internal gateway link a friend
+     cannot open, so hand out the public GitHub Pages link instead */
+  return 'https://oo2311.github.io/bbnexdo-ludo/?room='+code;
+}
+async function fetchJson(url,opts){
+  opts=opts||{};
+  var ctrl=null,timer=null;
+  if(window.AbortController){ ctrl=new AbortController(); opts.signal=ctrl.signal;
+    timer=setTimeout(function(){ ctrl.abort(); },7000); }
+  try{
+    var r=await fetch(url,opts);
+    if(timer) clearTimeout(timer);
+    return r;
+  }catch(e){ if(timer) clearTimeout(timer); throw e; }
+}
+async function getRoom(code){
+  var r=await fetchJson(roomUrl(code),{method:'GET',cache:'no-store'});
+  if(r.status===404) return null;
+  if(!r.ok) throw new Error('get '+r.status);
+  return await r.json();
+}
+async function putRoom(code,state){
+  var r=await fetchJson(roomUrl(code),{method:'POST',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify(state,function(k,v){ return k==='_eventSeq'?undefined:v; })});
+  if(!r.ok) throw new Error('put '+r.status);
+}
+/* Read-modify-write with version check. mutator(draft) returns false to
+   abort (turn already moved on). Retries re-run the mutator on fresh state,
+   so mutators must validate before changing anything. */
+async function transactRoom(code,mutator,opts){
+  opts=opts||{};
+  for(var attempt=0;attempt<6;attempt++){
+    var latest=await getRoom(code);
+    if(!latest) return {ok:false,state:null,reason:'gone'};
+    var draft=JSON.parse(JSON.stringify(latest));
+    if(mutator(draft)===false) return {ok:false,state:latest,reason:'aborted'};
+    draft.version=latest.version+1;
+    draft.updatedAt=Date.now();
+    var nonce=myPlayerId()+'-'+Date.now()+'-'+randToken(6);
+    draft.lastWriter=nonce;
+    await putRoom(code,draft);
+    if(opts.bestEffort) return {ok:true,state:draft};
+    var verify=await getRoom(code);
+    if(verify&&verify.version===draft.version&&verify.lastWriter===nonce)
+      return {ok:true,state:verify};
+    if(verify&&draft.game&&verify.game&&verify.game.eventSeq>=draft.game.eventSeq&&
+       verify.version>draft.version){
+      /* a heartbeat landed on top of our write; if our event survived, done */
+      var evs=verify.game.events||[];
+      for(var i=0;i<evs.length;i++)
+        if(draft._eventSeq&&evs[i].seq===draft._eventSeq) return {ok:true,state:verify};
+    }
+    /* overwritten before we could verify: loop and re-apply on fresh state */
+  }
+  throw new Error('conflict');
+}
+function pushEvent(state,ev){
+  state.game.eventSeq=(state.game.eventSeq||0)+1;
+  ev.seq=state.game.eventSeq;
+  ev.pieces=JSON.parse(JSON.stringify(state.game.pieces));
+  ev.currentAfter=state.game.current;
+  ev.dice=state.game.dice||0;
+  state.game.events=(state.game.events||[]).concat([ev]).slice(-14);
+  state._eventSeq=ev.seq;
+  return ev;
+}
+function freshGame(seatCount){
+  var pieces=[]; for(var i=0;i<seatCount;i++) pieces.push([-1,-1,-1,-1]);
+  return {id:'g'+Date.now().toString(36)+randToken(4),phase:'awaitRoll',current:0,
+    dice:0,movable:[],pieces:pieces,winner:-1,log:'游戏开始！先把 4 个宝宝都送回家的一家获胜',
+    eventSeq:0,events:[]};
+}
+function seatIsAI(seat){ return seat.kind==='ai'||!!seat.aiControlled; }
+function canControlSeat(i){
+  var st=online.state; if(!st||!st.seats[i]) return false;
+  var seat=st.seats[i];
+  return seat.kind==='human'&&!seat.aiControlled&&seat.playerId===myPlayerId();
+}
+function isHost(){ return !!(online.state&&online.state.hostId===myPlayerId()); }
+function mySeatIndex(){
+  var st=online.state; if(!st) return -1;
+  for(var i=0;i<st.seats.length;i++)
+    if(st.seats[i].playerId===myPlayerId()) return i;
+  return -1;
+}
+function setOnlineMsg(msg,isErr){
+  var el=document.getElementById('onlineMsg');
+  el.textContent=msg||''; el.classList.toggle('err',!!isErr);
+}
+function setOnlineStatus(msg){
+  document.getElementById('onlineStatus').textContent=msg;
+  var lm=document.getElementById('lobbyMsg');
+  if(lm&&online.state&&online.state.phase==='lobby') lm.textContent=msg;
+}
+
+/* ---------- mode switch + online character grid ---------- */
+var onlineGrid=document.getElementById('onlineGrid');
+CHARS.forEach(function(c){
+  var b=document.createElement('button');
+  b.className='card'; b.dataset.id=c.id;
+  b.style.setProperty('--c',c.color); b.style.setProperty('--tint',c.tint);
+  b.setAttribute('aria-label',c.name);
+  b.innerHTML='<span class="dot"></span><span class="badge"></span>'
+    +'<div class="headwrap">'+fullImg(c.id)+'</div><h3>'+c.name+'</h3>';
+  b.addEventListener('click',function(){ pickOnlineChar(c.id); });
+  onlineGrid.appendChild(b);
+});
+function takenCharIds(){
+  var taken={};
+  if(online.preview&&online.preview.seats)
+    online.preview.seats.forEach(function(seat){
+      if(seat.playerId!==myPlayerId()) taken[seat.charId]=seat.nickname||'朋友';
+    });
+  return taken;
+}
+function refreshOnlineGrid(){
+  var taken=takenCharIds();
+  onlineGrid.querySelectorAll('.card').forEach(function(card){
+    var id=card.dataset.id,badge=card.querySelector('.badge');
+    card.classList.remove('is-pick','taken');
+    if(id===online.pickId){ card.classList.add('is-pick'); badge.textContent='你'; }
+    else if(taken[id]){ card.classList.add('taken'); badge.textContent='已被选'; }
+  });
+}
+function pickOnlineChar(id){
+  ac();
+  if(takenCharIds()[id]){ SFX.invalid();
+    setOnlineMsg(charById(id).name+' 已经被朋友选啦，换一个宝宝吧',true); return; }
+  online.pickId=(online.pickId===id?null:id);
+  SFX.select(); refreshOnlineGrid();
+}
+function setMode(onlineMode){
+  document.getElementById('modeSingleBtn').classList.toggle('on',!onlineMode);
+  document.getElementById('modeOnlineBtn').classList.toggle('on',onlineMode);
+  document.getElementById('singlePanel').classList.toggle('hidden',onlineMode);
+  document.getElementById('onlinePanel').classList.toggle('hidden',!onlineMode);
+  if(onlineMode) refreshOnlineGrid();
+}
+document.getElementById('modeSingleBtn').addEventListener('click',function(){ SFX.pop(); setMode(false); });
+document.getElementById('modeOnlineBtn').addEventListener('click',function(){ SFX.pop(); setMode(true); });
+
+function readNickname(){
+  var nick=document.getElementById('nickInput').value.trim().slice(0,8);
+  if(nick) storeSet('bbnexdoNickname',nick);
+  return nick;
+}
+
+/* ---------- create / join / preview ---------- */
+async function createRoom(){
+  ac();
+  var nick=readNickname();
+  if(!nick){ setOnlineMsg('先填一下你的昵称吧',true); return; }
+  if(!online.pickId){ setOnlineMsg('先选一个宝宝当你自己吧',true); return; }
+  var btn=document.getElementById('createRoomBtn');
+  btn.disabled=true; setOnlineMsg('正在创建房间…');
+  try{
+    for(var tries=0;tries<5;tries++){
+      var code=randToken(6);
+      if(await getRoom(code)) continue; /* astronomically unlikely clash */
+      var now=Date.now();
+      var state={v:1,version:1,roomCode:code,hostId:myPlayerId(),phase:'lobby',
+        createdAt:now,updatedAt:now,lastWriter:myPlayerId(),
+        seats:[{playerId:myPlayerId(),nickname:nick,charId:online.pickId,
+          kind:'human',aiControlled:false,lastSeen:now,joinedAt:now}],
+        game:freshGame(1)};
+      await putRoom(code,state);
+      var verify=await getRoom(code);
+      if(verify&&verify.hostId===myPlayerId()){
+        SFX.launch(); enterRoom(code,verify); return;
+      }
+    }
+    setOnlineMsg('房间号撞车啦，再点一次创建吧',true);
+  }catch(e){
+    setOnlineMsg('网络好像不太好，创建失败，再试一次吧',true);
+  }finally{ btn.disabled=false; }
+}
+document.getElementById('createRoomBtn').addEventListener('click',createRoom);
+
+async function previewRoom(code,silent){
+  try{
+    var st=await getRoom(code);
+    online.preview=st; online.previewCode=code;
+    refreshOnlineGrid();
+    if(!st){ if(!silent) setOnlineMsg('没找到房间 '+code+'，检查一下房间号吧',true); return null; }
+    if(st.phase==='closed'){ if(!silent) setOnlineMsg('这个房间已经关闭啦',true); return st; }
+    var mine=st.seats.some(function(x){ return x.playerId===myPlayerId(); });
+    if(mine) return st;
+    if(st.phase==='lobby'){
+      document.getElementById('createRoomBtn').textContent='自己另外创建房间';
+      document.getElementById('onlineHint').textContent='找到朋友的房间啦，填昵称、选宝宝，点下面「加入房间」';
+    }
+    if(st.phase!=='lobby'){
+      if(!silent) setOnlineMsg('这个房间已经开局啦，等下一局或者让房主回大厅吧',true);
+    }else if(st.seats.length>=4){
+      if(!silent) setOnlineMsg('房间满啦（最多 4 个人）',true);
+    }else if(!silent){
+      var names=st.seats.map(function(x){ return x.nickname; }).join('、');
+      setOnlineMsg('房间里已有：'+names+'。填昵称、选个没被选的宝宝，再点加入房间');
+    }
+    return st;
+  }catch(e){
+    if(!silent) setOnlineMsg('网络好像不太好，再试一次吧',true);
+    return null;
+  }
+}
+async function joinRoom(code){
+  ac();
+  code=(code||'').trim().toUpperCase();
+  if(code.length!==6){ setOnlineMsg('房间号是 6 位哦',true); return; }
+  var btn=document.getElementById('joinRoomBtn');
+  btn.disabled=true;
+  try{
+    var st=await previewRoom(code,false);
+    if(!st||st.phase==='closed'){ return; }
+    var mine=st.seats.some(function(x){ return x.playerId===myPlayerId(); });
+    if(mine){ await reclaimSeat(code); return; }
+    if(st.phase!=='lobby'||st.seats.length>=4) return; /* message already shown */
+    var nick=readNickname();
+    if(!nick){ setOnlineMsg('先填一下你的昵称吧',true); return; }
+    if(!online.pickId){ setOnlineMsg('选一个还没被选的宝宝吧',true); return; }
+    if(takenCharIds()[online.pickId]){
+      setOnlineMsg(charById(online.pickId).name+' 刚被朋友选走啦，换一个吧',true); return;
+    }
+    setOnlineMsg('正在加入房间…');
+    var pick=online.pickId;
+    var res=await transactRoom(code,function(draft){
+      if(draft.phase!=='lobby'||draft.seats.length>=4) return false;
+      if(draft.seats.some(function(x){ return x.charId===pick; })) return false;
+      if(draft.seats.some(function(x){ return x.playerId===myPlayerId(); })) return false;
+      var now=Date.now();
+      draft.seats.push({playerId:myPlayerId(),nickname:nick,charId:pick,
+        kind:'human',aiControlled:false,lastSeen:now,joinedAt:now});
+      return true;
+    });
+    if(res.ok){ SFX.launch(); enterRoom(code,res.state); }
+    else{
+      online.preview=res.state; refreshOnlineGrid();
+      setOnlineMsg('没挤进去：宝宝可能刚被选走，或者房间满了/开局了，看看再试',true);
+    }
+  }catch(e){
+    setOnlineMsg('网络好像不太好，加入失败，再试一次吧',true);
+  }finally{ btn.disabled=false; }
+}
+document.getElementById('joinRoomBtn').addEventListener('click',function(){
+  joinRoom(document.getElementById('joinCodeInput').value);
+});
+document.getElementById('joinCodeInput').addEventListener('input',function(){
+  online.preview=null; online.previewCode=''; refreshOnlineGrid();
+});
+/* returning player: refresh / reopened link lands back on the same seat;
+   if the host had handed the seat to the computer, take it back */
+async function reclaimSeat(code){
+  try{
+    var res=await transactRoom(code,function(draft){
+      var seat=null;
+      draft.seats.forEach(function(x){ if(x.playerId===myPlayerId()) seat=x; });
+      if(!seat) return false;
+      seat.lastSeen=Date.now();
+      if(seat.aiControlled&&draft.phase!=='finished'){
+        seat.aiControlled=false;
+        if(draft.phase==='playing')
+          pushEvent(draft,{type:'log',seat:draft.seats.indexOf(seat),
+            log:seat.nickname+' 回来啦，继续自己玩'});
+      }
+      return true;
+    },{bestEffort:false});
+    if(res.ok) enterRoom(code,res.state);
+    else if(res.state) enterRoom(code,res.state);
+  }catch(e){
+    var st=await getRoom(code).catch(function(){ return null; });
+    if(st) enterRoom(code,st);
+    else setOnlineMsg('网络好像不太好，再试一次吧',true);
+  }
+}
+
+/* ---------- enter / leave / poll / heartbeat ---------- */
+function enterRoom(code,state){
+  online.active=true; online.leaving=false; online.roomCode=code;
+  online.lastVersion=0; online.lastEventSeq=0; online.queue=[]; online.queuedSeqs={};
+  online.handledEvents={}; online.boardGameId=null; online.winShownFor='';
+  setSpeed(1);
+  storeSet('bbnexdoRoomSession',JSON.stringify({roomCode:code,playerId:myPlayerId()}));
+  try{
+    window.history.replaceState(null,'','?room='+code);
+  }catch(e){}
+  handleOnlineState(state);
+  startOnlineLoops();
+}
+function stopOnlineLoops(){
+  if(online.pollTimer) clearTimeout(online.pollTimer);
+  if(online.hbTimer) clearTimeout(online.hbTimer);
+  online.pollTimer=null; online.hbTimer=null;
+}
+function startOnlineLoops(){
+  stopOnlineLoops();
+  var poll=async function(){
+    if(!online.active||online.leaving) return;
+    try{
+      var st=await getRoom(online.roomCode);
+      if(st&&st.phase!=='closed'){ setOnlineStatus('已连接'); handleOnlineState(st); }
+      else if(st&&st.phase==='closed'){ roomClosed(); return; }
+      else setOnlineStatus('房间找不到了…');
+    }catch(e){ setOnlineStatus('网络断开，重连中…'); }
+    if(online.active&&!online.leaving)
+      online.pollTimer=setTimeout(poll,document.hidden?3000:1000);
+  };
+  online.pollTimer=setTimeout(poll,1000);
+  var beat=async function(){
+    if(!online.active||online.leaving) return;
+    try{
+      var res=await transactRoom(online.roomCode,function(draft){
+        var seat=null;
+        draft.seats.forEach(function(x){ if(x.playerId===myPlayerId()) seat=x; });
+        if(!seat) return false;
+        seat.lastSeen=Date.now();
+        return true;
+      },{bestEffort:true});
+      if(res.ok&&res.state) handleOnlineState(res.state);
+    }catch(e){ /* next beat retries */ }
+    if(online.active&&!online.leaving) online.hbTimer=setTimeout(beat,8000);
+  };
+  online.hbTimer=setTimeout(beat,8000);
+}
+function roomClosed(){
+  stopOnlineLoops();
+  online.active=false; online.state=null; online.boardGameId=null;
+  storeDel('bbnexdoRoomSession');
+  backToSelect(); setMode(true);
+  setOnlineMsg('房间已经关闭啦，可以重新创建一个',true);
+}
+async function leaveOnlineRoom(){
+  if(!online.active){ backToSelect(); return; }
+  var code=online.roomCode;
+  online.leaving=true; stopOnlineLoops();
+  try{
+    await transactRoom(code,function(draft){
+      var idx=-1;
+      draft.seats.forEach(function(x,i){ if(x.playerId===myPlayerId()) idx=i; });
+      if(idx<0) return false;
+      var seat=draft.seats[idx];
+      if(draft.phase==='lobby'){
+        draft.seats.splice(idx,1);
+        var humans=draft.seats.filter(function(x){ return x.kind==='human'; });
+        if(!humans.length){ draft.phase='closed'; }
+        else if(draft.hostId===myPlayerId()) draft.hostId=humans[0].playerId;
+      }else{
+        /* mid-game: hand the seat to the computer so the game can finish */
+        seat.aiControlled=true; seat.lastSeen=0;
+        if(draft.hostId===myPlayerId()){
+          var next=draft.seats.filter(function(x){
+            return x.kind==='human'&&!x.aiControlled&&x.playerId!==myPlayerId(); })[0];
+          if(next) draft.hostId=next.playerId;
+        }
+        if(draft.phase==='playing')
+          pushEvent(draft,{type:'log',seat:idx,
+            log:seat.nickname+' 离开啦，电脑接手这个宝宝'});
+      }
+      return true;
+    });
+  }catch(e){ /* leaving locally regardless */ }
+  online.active=false; online.state=null; online.boardGameId=null; online.leaving=false;
+  storeDel('bbnexdoRoomSession');
+  try{
+    window.history.replaceState(null,'',window.location.pathname);
+  }catch(e){}
+  backToSelect(); setMode(true);
+  setOnlineMsg('已经离开房间啦');
+}
+document.getElementById('leaveLobbyBtn').addEventListener('click',function(){
+  SFX.pop(); leaveOnlineRoom();
+});
+
+/* ---------- lobby ---------- */
+function copyInvite(btn){
+  var link=inviteLink(online.roomCode);
+  var done=function(){
+    var old=btn.textContent; btn.textContent='复制好啦！';
+    setTimeout(function(){ btn.textContent=old; },1600);
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(done,function(){ fallbackCopy(link,done); });
+  }else fallbackCopy(link,done);
+}
+function fallbackCopy(text,done){
+  var ta=document.createElement('textarea');
+  ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){}
+  ta.remove();
+}
+document.getElementById('copyLinkBtn').addEventListener('click',function(){ copyInvite(this); });
+document.getElementById('copyLinkBtn2').addEventListener('click',function(){ copyInvite(this); });
+
+function renderLobby(st){
+  document.getElementById('selectScreen').style.display='none';
+  document.getElementById('gameScreen').style.display='none';
+  document.getElementById('lobbyScreen').style.display='block';
+  document.getElementById('winOverlay').classList.remove('show');
+  document.getElementById('lobbyCode').textContent=st.roomCode;
+  document.getElementById('inviteLinkInput').value=inviteLink(st.roomCode);
+  document.getElementById('lobbyPlayersTitle').textContent=
+    '已加入的玩家（'+st.seats.length+'/4）';
+  var now=Date.now(), list=document.getElementById('seatList');
+  list.innerHTML='';
+  st.seats.forEach(function(seat,i){
+    var c=charById(seat.charId);
+    var row=document.createElement('div');
+    row.className='seatrow';
+    row.style.setProperty('--c',c.color); row.style.setProperty('--tint',c.tint);
+    var onlineNow=seat.kind==='human'&&(now-(seat.lastSeen||0)<STALE_MS);
+    var tag=seat.kind==='ai'?'电脑'
+      :(seat.playerId===st.hostId?'房主':(onlineNow?'在线':'可能掉线'));
+    var who=seat.playerId===myPlayerId()?'（你）':'';
+    row.innerHTML='<div class="shead">'+headImg(seat.charId)+'</div>'
+      +'<div class="smeta"><b>'+escHtml(seat.nickname)+who+'</b><span>'+c.name+'</span></div>'
+      +'<span class="stag'+(seat.kind==='human'&&!onlineNow?' off':'')+'">'+tag+'</span>'
+      +(isHost()&&seat.kind==='ai'
+        ?'<button class="sremove" data-remove-ai="'+i+'" aria-label="移除电脑">×</button>':'');
+    list.appendChild(row);
+  });
+  list.querySelectorAll('[data-remove-ai]').forEach(function(b){
+    b.addEventListener('click',function(){ removeAiSeat(parseInt(b.dataset.removeAi,10)); });
+  });
+  /* host: add computer seats with unchosen babies */
+  var addCard=document.getElementById('addAiCard');
+  var chosen={}; st.seats.forEach(function(x){ chosen[x.charId]=1; });
+  var free=CHARS.filter(function(c){ return !chosen[c.id]; });
+  if(isHost()&&st.seats.length<4&&free.length){
+    addCard.classList.remove('hidden');
+    var row2=document.getElementById('addAiRow'); row2.innerHTML='';
+    free.forEach(function(c){
+      var b=document.createElement('button');
+      b.innerHTML=headImg(c.id)+'<span>'+c.name+' 电脑</span>';
+      b.addEventListener('click',function(){ addAiSeat(c.id); });
+      row2.appendChild(b);
+    });
+  }else addCard.classList.add('hidden');
+  var startBtn=document.getElementById('lobbyStartBtn');
+  var hint=document.getElementById('lobbyHint');
+  if(isHost()){
+    startBtn.style.display='';
+    startBtn.disabled=st.seats.length<2;
+    hint.textContent=st.seats.length<2
+      ?'把邀请链接发给朋友，或者加个电脑补位，就能开始啦'
+      :'人到齐啦？点开始游戏吧（'+st.seats.length+' 个宝宝参赛）';
+  }else{
+    startBtn.style.display='none';
+    hint.textContent='等房主开始游戏…朋友到齐了房主会点开始';
+  }
+}
+async function addAiSeat(charId){
+  SFX.pop();
+  try{
+    var res=await transactRoom(online.roomCode,function(draft){
+      if(draft.phase!=='lobby'||draft.hostId!==myPlayerId()) return false;
+      if(draft.seats.length>=4) return false;
+      if(draft.seats.some(function(x){ return x.charId===charId; })) return false;
+      draft.seats.push({playerId:null,nickname:'电脑',charId:charId,kind:'ai',
+        aiControlled:false,lastSeen:0,joinedAt:Date.now()});
+      return true;
+    });
+    if(res.state) handleOnlineState(res.state);
+  }catch(e){ setOnlineStatus('网络不太好，再试一次'); }
+}
+async function removeAiSeat(idx){
+  SFX.pop();
+  try{
+    var res=await transactRoom(online.roomCode,function(draft){
+      if(draft.phase!=='lobby'||draft.hostId!==myPlayerId()) return false;
+      if(!draft.seats[idx]||draft.seats[idx].kind!=='ai') return false;
+      draft.seats.splice(idx,1);
+      return true;
+    });
+    if(res.state) handleOnlineState(res.state);
+  }catch(e){ setOnlineStatus('网络不太好，再试一次'); }
+}
+document.getElementById('lobbyStartBtn').addEventListener('click',async function(){
+  ac(); SFX.launch();
+  try{
+    var res=await transactRoom(online.roomCode,function(draft){
+      if(draft.phase!=='lobby'||draft.hostId!==myPlayerId()) return false;
+      if(draft.seats.length<2) return false;
+      var keepSeq=(draft.game&&draft.game.eventSeq)||0;
+      draft.game=freshGame(draft.seats.length);
+      draft.game.eventSeq=keepSeq;
+      draft.phase='playing';
+      pushEvent(draft,{type:'start',seat:0,log:draft.game.log});
+      return true;
+    });
+    if(res.state) handleOnlineState(res.state);
+  }catch(e){ setOnlineStatus('网络不太好，再试一次'); }
+});
+/* host: rematch after a win, or back to lobby mid-game */
+async function onlineRestartOrLobby(){
+  var st=online.state; if(!st) return;
+  if(!isHost()){ say('等房主来操作哦'); return; }
+  document.getElementById('winOverlay').classList.remove('show');
+  try{
+    var res=await transactRoom(online.roomCode,function(draft){
+      if(draft.hostId!==myPlayerId()) return false;
+      if(draft.phase==='finished'){
+        var keepSeq=draft.game.eventSeq||0;
+        draft.game=freshGame(draft.seats.length);
+        draft.game.eventSeq=keepSeq;
+        draft.phase='playing';
+        pushEvent(draft,{type:'start',seat:0,log:'再来一局！'+draft.game.log});
+      }else if(draft.phase==='playing'){
+        draft.phase='lobby';
+        draft.seats.forEach(function(x){ if(x.kind==='human') x.aiControlled=false; });
+      }else return false;
+      return true;
+    });
+    if(res.state) handleOnlineState(res.state);
+  }catch(e){ setOnlineStatus('网络不太好，再试一次'); }
+}
+
+/* ---------- state handling + event replay ---------- */
+function syncPlayerMeta(st){
+  st.seats.forEach(function(seat,i){
+    var pl=players[i]; if(!pl) return;
+    pl.nickname=seat.nickname; pl.kind=seat.kind;
+    pl.isAI=seatIsAI(seat);
+    pl.isHuman=seat.kind==='human';
+    pl.isMine=seat.playerId===myPlayerId()&&!seat.aiControlled;
+  });
+}
+function buildOnlineBoard(st){
+  gameToken++;
+  players=st.seats.map(function(seat,i){
+    return {charId:seat.charId,kind:seat.kind,nickname:seat.nickname,
+      isHuman:seat.kind==='human',isAI:seatIsAI(seat),
+      isMine:seat.playerId===myPlayerId()&&!seat.aiControlled,
+      seatIndex:i,slot:SLOT_ORDER[i],
+      pieces:st.game.pieces[i].slice(),mood:'normal',say:''};
+  });
+  current=st.game.current; diceValue=st.game.dice||6;
+  movable=st.game.movable||[]; busy=false; awaitingMove=false;
+  gameOver=st.phase==='finished';
+  online.boardGameId=st.game.id;
+  document.getElementById('selectScreen').style.display='none';
+  document.getElementById('lobbyScreen').style.display='none';
+  document.getElementById('gameScreen').style.display='block';
+  document.getElementById('onlineBar').classList.add('show');
+  document.getElementById('onlineBarCode').textContent=st.roomCode;
+  document.getElementById('winOverlay').classList.remove('show');
+  buildBoard(); buildPieces(); showDice(diceValue,false); hideCenterDice();
+  window.scrollTo(0,0);
+}
+function applySnapshot(st){
+  var g=st.game;
+  syncPlayerMeta(st);
+  g.pieces.forEach(function(arr,i){ if(players[i]) players[i].pieces=arr.slice(); });
+  current=g.current; diceValue=g.dice||diceValue;
+  movable=g.movable||[];
+  awaitingMove=(g.phase==='awaitMove'&&canControlSeat(current));
+  gameOver=(st.phase==='finished');
+  if(g.dice) showDice(g.dice,false);
+  renderPieces(); renderChips();
+}
+function applyOnlineUI(st){
+  var g=st.game, pl=players[current];
+  if(!pl) return;
+  var c=charById(pl.charId), mine=canControlSeat(current);
+  document.getElementById('onlineBarCode').textContent=st.roomCode;
+  /* takeover buttons: host can hand a long-silent friend's seat to the computer */
+  var tRow=document.getElementById('takeoverRow'); tRow.innerHTML='';
+  if(isHost()&&st.phase==='playing'){
+    var now=Date.now();
+    st.seats.forEach(function(seat,i){
+      if(seat.kind==='human'&&!seat.aiControlled&&seat.playerId!==myPlayerId()
+         &&now-(seat.lastSeen||0)>STALE_MS){
+        var b=document.createElement('button');
+        b.className='takeover';
+        b.textContent='把'+seat.nickname+'转电脑托管';
+        b.addEventListener('click',function(){ takeoverSeat(i); });
+        tRow.appendChild(b);
+      }
+    });
+  }
+  var restartBtn=document.getElementById('restartBtn');
+  var reselectBtn=document.getElementById('reselectBtn');
+  reselectBtn.textContent='退出房间';
+  if(st.phase==='finished'){
+    restartBtn.textContent=isHost()?'再来一局':'等房主再来一局';
+    restartBtn.disabled=!isHost();
+  }else{
+    restartBtn.textContent=isHost()?'回到大厅':'等房主操作';
+    restartBtn.disabled=!isHost();
+  }
+  if(st.phase==='finished'&&g.winner>=0){
+    setTurnUI('比赛结束啦');
+    setCtl(charById(players[g.winner].charId).name+' 获胜','');
+    rollBtn.disabled=true; rollBtn.classList.remove('ready');
+    say(g.log||'');
+    var key=g.id+'-'+g.winner;
+    if(online.winShownFor!==key){
+      online.winShownFor=key;
+      document.getElementById('winAgainBtn').textContent=isHost()?'再来一局':'等房主再来一局';
+      document.getElementById('winAgainBtn').disabled=!isHost();
+      document.getElementById('winReselectBtn').textContent='退出房间';
+      winGame(players[g.winner]);
+    }
+    return;
+  }
+  if(g.phase==='awaitRoll'){
+    setTurnUI(mine?'掷到 6 就能让宝宝出发'
+      :(pl.isAI?'电脑马上掷骰子':'等'+(pl.nickname||'朋友')+'掷骰子'));
+    if(mine){ setCtl('轮到你掷骰子','掷到 6 才能出发'); }
+    else if(pl.isAI){ setCtl(c.name+' 的回合','电脑马上掷骰子…'); }
+    else setCtl('等'+(pl.nickname||'朋友')+'掷骰子','轮到'+c.name+'啦');
+    rollBtn.disabled=!mine||busy;
+    rollBtn.classList.toggle('ready',mine&&!busy);
+  }else if(g.phase==='rolling'){
+    setTurnUI('掷骰子中…');
+    setCtl(c.name+' 掷骰子中…',mine?'看看掷到几点':(pl.isAI?'电脑正在掷骰子':'等结果…'));
+    rollBtn.disabled=true; rollBtn.classList.remove('ready');
+  }else if(g.phase==='awaitMove'){
+    setTurnUI('掷到 '+g.dice+' 点'+(mine?'，点一颗发光的宝宝移动':''));
+    if(mine) setCtl('掷到 '+g.dice+' 点！','点棋盘上发光蹦跳的宝宝，让它走 '+g.dice+' 格');
+    else if(pl.isAI) setCtl(c.name+' 掷到 '+g.dice+' 点','电脑想走哪颗…');
+    else setCtl(c.name+' 掷到 '+g.dice+' 点','等'+(pl.nickname||'朋友')+'选宝宝');
+    rollBtn.disabled=true; rollBtn.classList.remove('ready');
+  }
+  if(g.log) say(g.log);
+  renderPieces();
+}
+function handleOnlineState(st){
+  if(!online.active||online.leaving) return;
+  if(st.version<online.lastVersion) return;
+  online.lastVersion=st.version;
+  online.state=st;
+  if(st.phase==='lobby'){
+    if(online.boardGameId) gameToken++;
+    online.boardGameId=null; online.winShownFor='';
+    gameOver=true; busy=false; awaitingMove=false; hideCenterDice();
+    renderLobby(st);
+    return;
+  }
+  if(st.phase!=='playing'&&st.phase!=='finished') return;
+  if(online.boardGameId!==st.game.id){
+    /* first sight of this game (join / reconnect / rematch): snap to the
+       current board instead of replaying history */
+    buildOnlineBoard(st);
+    online.lastEventSeq=st.game.eventSeq||0;
+    online.queue=[]; online.queuedSeqs={};
+    applySnapshot(st); applyOnlineUI(st);
+    maybeDriveOnline();
+    return;
+  }
+  syncPlayerMeta(st);
+  var unseen=(st.game.events||[]).filter(function(ev){
+    return ev.seq>online.lastEventSeq&&!online.queuedSeqs[ev.seq];
+  });
+  unseen.forEach(function(ev){ online.queuedSeqs[ev.seq]=1; online.queue.push(ev); });
+  if(online.processing) return;
+  if(unseen.length){ processOnlineQueue(); return; }
+  applySnapshot(st); applyOnlineUI(st);
+  maybeDriveOnline();
+}
+async function processOnlineQueue(){
+  if(online.processing) return;
+  online.processing=true;
+  var token=gameToken;
+  try{
+    while(online.queue.length&&online.active){
+      var ev=online.queue.shift();
+      delete online.queuedSeqs[ev.seq];
+      if(ev.seq<=online.lastEventSeq) continue;
+      if(online.handledEvents[ev.seq]){
+        /* we already animated this one locally; wait for it to finish */
+        while(online.localAnimSeq===ev.seq&&online.active)
+          await new Promise(function(r){ setTimeout(r,80); });
+      }else if(ev.type==='roll'){
+        current=ev.seat; diceValue=ev.dice; busy=true;
+        renderChips();
+        SFX.dice();
+        await centerRoll(ev.dice,players[ev.seat],token);
+        busy=false;
+      }else if(ev.type==='move'){
+        current=ev.seat; diceValue=ev.dice; busy=true; awaitingMove=false;
+        renderChips();
+        await animateMoveVisual(ev.seat,ev.piece,ev.info,token);
+        busy=false;
+      }else if(ev.log){
+        say(ev.log);
+      }
+      /* settle on the event's authoritative snapshot */
+      if(online.state&&online.boardGameId===online.state.game.id){
+        ev.pieces.forEach(function(arr,i){ if(players[i]) players[i].pieces=arr.slice(); });
+        current=ev.currentAfter;
+        if(ev.dice){ diceValue=ev.dice; showDice(ev.dice,false); }
+        renderPieces(); renderChips();
+      }
+      online.lastEventSeq=ev.seq;
+      delete online.handledEvents[ev.seq];
+    }
+  }finally{
+    online.processing=false;
+  }
+  if(online.active&&online.state&&
+     (online.state.phase==='playing'||online.state.phase==='finished')&&
+     online.boardGameId===online.state.game.id){
+    applySnapshot(online.state);
+    applyOnlineUI(online.state);
+    maybeDriveOnline();
+  }
+}
+
+/* ---------- driving the game (my turn, or host for computer seats) ---------- */
+function authorizedForCurrent(st){
+  var seat=st.seats[st.game.current];
+  if(!seat) return false;
+  if(canControlSeat(st.game.current)) return true;
+  return isHost()&&seatIsAI(seat);
+}
+function maybeDriveOnline(){
+  var st=online.state;
+  if(!online.active||!st||st.phase!=='playing') return;
+  if(online.processing||busy||online.localAnimSeq) return;
+  var g=st.game;
+  var key=g.id+':'+g.eventSeq+':'+g.phase+':'+g.current;
+  if(online.drivingKey===key) return;
+  if(g.phase==='awaitRoll'&&isHost()&&seatIsAI(st.seats[g.current])){
+    online.drivingKey=key;
+    var token=gameToken;
+    delay(520,token).then(function(ok){
+      online.drivingKey='';
+      if(ok&&online.active&&online.state&&online.state.game.phase==='awaitRoll')
+        doOnlineRoll();
+    });
+  }else if(g.phase==='rolling'&&authorizedForCurrent(st)
+           &&online.lastEventSeq>=g.eventSeq){
+    online.drivingKey=key;
+    advanceAfterRoll().then(function(){ online.drivingKey=''; });
+  }else if(g.phase==='awaitMove'&&isHost()&&seatIsAI(st.seats[g.current])){
+    online.drivingKey=key;
+    movable=g.movable||[];
+    var idx=chooseAI(players[g.current],g.dice);
+    doOnlineMove(idx).then(function(){ online.drivingKey=''; });
+  }
+}
+async function doOnlineRoll(){
+  var st=online.state;
+  if(!online.active||!st||st.phase!=='playing'||busy||online.processing) return;
+  if(st.game.phase!=='awaitRoll'||!authorizedForCurrent(st)) return;
+  busy=true; rollBtn.disabled=true; rollBtn.classList.remove('ready');
+  var seatIdx=st.game.current;
+  var dice=rollDiceForPieces(st.game.pieces[seatIdx]);
+  var myEvent=null;
+  try{
+    var res=await transactRoom(online.roomCode,function(draft){
+      if(draft.phase!=='playing'||draft.game.phase!=='awaitRoll') return false;
+      if(draft.game.current!==seatIdx) return false;
+      var seat=draft.seats[seatIdx];
+      var mine=seat.kind==='human'&&!seat.aiControlled&&seat.playerId===myPlayerId();
+      if(!mine&&!(draft.hostId===myPlayerId()&&seatIsAI(seat))) return false;
+      draft.game.dice=dice;
+      draft.game.phase='rolling';
+      draft.game.movable=movablePieces({pieces:draft.game.pieces[seatIdx]},dice);
+      var c=charById(seat.charId);
+      draft.game.log=c.name+' 掷骰子中…';
+      myEvent=pushEvent(draft,{type:'roll',seat:seatIdx,dice:dice});
+      return true;
+    });
+    if(!res.ok){ busy=false; if(res.state) handleOnlineState(res.state); return; }
+    online.state=res.state; online.lastVersion=res.state.version;
+    online.handledEvents[myEvent.seq]=1;
+    online.localAnimSeq=myEvent.seq;
+    current=seatIdx; diceValue=dice; renderChips();
+    SFX.dice();
+    setCtl(charById(players[seatIdx].charId).name+' 掷骰子中…','看看掷到几点');
+    await centerRoll(dice,players[seatIdx],gameToken);
+    online.localAnimSeq=0;
+    online.lastEventSeq=Math.max(online.lastEventSeq,myEvent.seq);
+    await advanceAfterRoll();
+  }catch(e){
+    online.localAnimSeq=0; busy=false;
+    setOnlineStatus('网络不太好，掷骰没发出去，再点一次');
+    if(online.state) applyOnlineUI(online.state);
+  }
+}
+async function advanceAfterRoll(){
+  var st=online.state;
+  if(!online.active||!st||st.phase!=='playing'||st.game.phase!=='rolling') { busy=false; return; }
+  if(!authorizedForCurrent(st)){ busy=false; return; }
+  var seatIdx=st.game.current, dice=st.game.dice;
+  var movableNow=st.game.movable||[];
+  if(movableNow.length&&seatIsAI(st.seats[seatIdx])){
+    movable=movableNow;
+    var idx=chooseAI(players[seatIdx],dice);
+    await doOnlineMove(idx);
+    return;
+  }
+  try{
+    var res=await transactRoom(online.roomCode,function(draft){
+      if(draft.phase!=='playing'||draft.game.phase!=='rolling') return false;
+      if(draft.game.current!==seatIdx||draft.game.dice!==dice) return false;
+      var seat=draft.seats[seatIdx];
+      var c=charById(seat.charId);
+      if(movableNow.length){
+        draft.game.phase='awaitMove';
+        draft.game.log=dice===6?'掷到 6 啦！可以出发，之后还能再掷一次'
+          :'掷到 '+dice+' 点，选一颗宝宝走吧';
+        pushEvent(draft,{type:'awaitMove',seat:seatIdx,dice:dice,log:draft.game.log});
+      }else{
+        var pieces=draft.game.pieces[seatIdx];
+        var anyBase=pieces.indexOf(-1)>=0;
+        var msg=(anyBase&&pieces.every(function(x){return x===-1||x===56;}))
+          ? c.name+' 掷到 '+dice+'，没掷到 6，宝宝还出不了基地'
+          : c.name+' 掷到 '+dice+'，没有能走的宝宝（到家要刚好掷到，掷过头不能走）';
+        draft.game.log=msg;
+        draft.game.movable=[];
+        draft.game.phase='awaitRoll';
+        if(dice!==6) draft.game.current=(seatIdx+1)%draft.seats.length;
+        pushEvent(draft,{type:'skip',seat:seatIdx,dice:dice,log:msg});
+      }
+      return true;
+    });
+    busy=false;
+    if(res.state) handleOnlineState(res.state);
+    if(!movableNow.length){
+      SFX.invalid();
+      if(dice!==6) setMood(seatIdx,'sad','没棋走…');
+    }
+  }catch(e){
+    busy=false;
+    setOnlineStatus('网络不太好，正在重试同步…');
+  }
+}
+async function doOnlineMove(idx){
+  var st=online.state;
+  if(!online.active||!st||st.phase!=='playing') { busy=false; return; }
+  var seatIdx=st.game.current, dice=st.game.dice;
+  busy=true; rollBtn.disabled=true;
+  var myEvent=null, info=null;
+  try{
+    var res=await transactRoom(online.roomCode,function(draft){
+      if(draft.phase!=='playing') return false;
+      if(draft.game.current!==seatIdx||draft.game.dice!==dice) return false;
+      if(draft.game.phase!=='awaitMove'&&draft.game.phase!=='rolling') return false;
+      var seat=draft.seats[seatIdx];
+      var mine=seat.kind==='human'&&!seat.aiControlled&&seat.playerId===myPlayerId();
+      if(!mine&&!(draft.hostId===myPlayerId()&&seatIsAI(seat))) return false;
+      var legal=movablePieces({pieces:draft.game.pieces[seatIdx]},dice);
+      if(legal.indexOf(idx)<0) return false;
+      var slots=draft.seats.map(function(x,i){ return SLOT_ORDER[i]; });
+      info=computeMove(draft.game.pieces,slots,seatIdx,idx,dice);
+      draft.game.pieces=info.pieces;
+      draft.game.movable=[];
+      var c=charById(seat.charId);
+      var log=moveLogText(seatIdx,info);
+      if(info.winner){
+        draft.phase='finished'; draft.game.phase='finished';
+        draft.game.winner=seatIdx;
+        draft.game.log=log||(c.name+' 获胜啦！');
+      }else{
+        draft.game.phase='awaitRoll';
+        if(dice===6){
+          draft.game.log=(log?log+' ':'')+c.name+' 掷到 6，再掷一次！';
+        }else{
+          draft.game.current=(seatIdx+1)%draft.seats.length;
+          draft.game.log=log||(c.name+' 走完啦');
+        }
+      }
+      myEvent=pushEvent(draft,{type:'move',seat:seatIdx,piece:idx,dice:dice,
+        info:info,log:draft.game.log});
+      return true;
+    });
+    if(!res.ok){ busy=false; if(res.state) handleOnlineState(res.state); return; }
+    online.state=res.state; online.lastVersion=res.state.version;
+    online.handledEvents[myEvent.seq]=1;
+    online.localAnimSeq=myEvent.seq;
+    current=seatIdx; diceValue=dice; awaitingMove=false; movable=[];
+    renderChips();
+    await animateMoveVisual(seatIdx,idx,info,gameToken);
+    online.localAnimSeq=0;
+    online.lastEventSeq=Math.max(online.lastEventSeq,myEvent.seq);
+    busy=false;
+    if(online.state) { applySnapshot(online.state); applyOnlineUI(online.state); }
+    maybeDriveOnline();
+  }catch(e){
+    online.localAnimSeq=0; busy=false;
+    setOnlineStatus('网络不太好，走棋没发出去，再试一次');
+    if(online.state){ applySnapshot(online.state); applyOnlineUI(online.state); }
+  }
+}
+async function takeoverSeat(idx){
+  SFX.pop();
+  try{
+    var res=await transactRoom(online.roomCode,function(draft){
+      if(draft.hostId!==myPlayerId()||draft.phase!=='playing') return false;
+      var seat=draft.seats[idx];
+      if(!seat||seat.kind!=='human'||seat.aiControlled) return false;
+      seat.aiControlled=true;
+      draft.game.log=seat.nickname+' 好像掉线啦，电脑先替她玩，回来还能接手';
+      pushEvent(draft,{type:'log',seat:idx,log:draft.game.log});
+      return true;
+    });
+    if(res.state) handleOnlineState(res.state);
+  }catch(e){ setOnlineStatus('网络不太好，再试一次'); }
+}
+
+/* ---------- boot: invite link / saved session ---------- */
+(function onlineBoot(){
+  var savedNick=storeGet('bbnexdoNickname');
+  if(savedNick) document.getElementById('nickInput').value=savedNick;
+  var params=null;
+  try{ params=new URLSearchParams(window.location.search); }catch(e){}
+  var roomParam=params?(params.get('room')||'').trim().toUpperCase():'';
+  var session=null;
+  try{ session=JSON.parse(storeGet('bbnexdoRoomSession')||'null'); }catch(e){}
+  if(roomParam&&roomParam.length===6){
+    setMode(true);
+    document.getElementById('joinCodeInput').value=roomParam;
+    previewRoom(roomParam,false).then(function(st){
+      if(st&&st.seats.some(function(x){ return x.playerId===myPlayerId(); }))
+        reclaimSeat(roomParam);
+    });
+    /* keep the taken-baby view fresh while choosing */
+    online.previewTimer=setInterval(function(){
+      if(online.active){ clearInterval(online.previewTimer); return; }
+      if(document.getElementById('onlinePanel').classList.contains('hidden')) return;
+      previewRoom(roomParam,true);
+    },3000);
+  }else if(session&&session.roomCode){
+    var row=document.getElementById('resumeRow');
+    row.classList.remove('hidden');
+    document.getElementById('resumeBtn').textContent='继续上次的房间 '+session.roomCode;
+    document.getElementById('resumeBtn').addEventListener('click',function(){
+      setMode(true);
+      document.getElementById('joinCodeInput').value=session.roomCode;
+      joinRoom(session.roomCode);
+    });
+  }
+  refreshOnlineGrid();
+})();
+
 
 /* lock page zoom while playing: rapid taps on pieces/dice must not trigger
    double-tap zoom, and two fingers must not pinch-zoom. viewport +
