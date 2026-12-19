@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-version="v27">
+<html lang="zh-CN" data-version="v28">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -730,7 +730,7 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
         刷新页面或重新打开链接，会回到原来的座位。
       </div>
     </div>
-    <p class="verline">BBNEXDO飞行棋 · v27（传统棋盘对色版）</p>
+    <p class="verline">BBNEXDO飞行棋 · v28（空房不计数版）</p>
   </section>
 
   <!-- ===== LOBBY SCREEN ===== -->
@@ -820,7 +820,7 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
 <button id="updateBanner" class="hidden" type="button">有新版啦，点这里刷新到最新版</button>
 <div class="chatbackdrop" id="chatBackdrop"></div>
 <section class="chatpanel" id="chatPanel" aria-label="房间聊天" aria-hidden="true">
-  <div class="chathead"><b>房间聊天</b><span id="chatRoomCode"></span><span class="vertag">v27</span>
+  <div class="chathead"><b>房间聊天</b><span id="chatRoomCode"></span><span class="vertag">v28</span>
     <button class="chatclose" id="chatCloseBtn" type="button">收起</button></div>
   <div class="quickrow" id="quickRow">
     <button class="quickchip" data-quick="快点快点">快点快点</button>
@@ -1957,8 +1957,14 @@ bindInstantTap('winReselectBtn',function(){
    never clobber a game write); real actions piggyback lastSeen, so
    the heartbeat is skipped while a player is actively playing.
    A separate stats namespace holds one hashed presence entry per
-   active room (host refreshes it ~every 100s) for the X/50 room
-   count and the 50-room cap; if stats fail, the count just hides
+   live room (host refreshes it ~every 25s, and only while the host
+   seat + at least one human are fresh and the room is lobby/playing
+   and not idle) for the X/50 room count and the 50-room cap. The
+   count only trusts entries <90s old, so an empty room whose host
+   vanished (closed tab, killed app) stops counting and frees its
+   slot within ~90s instead of squatting for minutes; a host who
+   leaves / finishes / hides the page deletes the entry at once.
+   If stats fail, the count just hides
    and room creation fails open, gameplay is unaffected.
    Game actions are optimistic: the acting phone computes the result
    from its local state and starts the dice / piece animation in the
@@ -1978,7 +1984,8 @@ var STATS_NS='bbnexdo-ludo-stats-81a59018';
 var ROOM_CAP=50;
 var SLOT_ORDER=[3,0,1,2];
 var STALE_MS=60000; /* heartbeat is ~20s, so ~3 missed beats = silent */
-var PRESENCE_FRESH_MS=5*60*1000;
+var PRESENCE_FRESH_MS=90*1000; /* residual empty-room presence dies fast */
+var PRESENCE_REFRESH_MS=25000; /* host refresh, well inside the fresh window */
 function hashCode(str,seed){
   var h=seed||2166136261;
   for(var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); }
@@ -2000,10 +2007,10 @@ function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
    too. Heartbeats PATCH only seen-<id> and presence lives in the stats
    namespace, so neither counts as activity. */
 var ROOM_IDLE_MS=10*60*1000;
-function roomIdle(st){
+function roomIdle(st,now){
   if(!st||st.phase==='closed') return false;
   var last=st.updatedAt||st.createdAt||0;
-  return !!last&&Date.now()-last>ROOM_IDLE_MS;
+  return !!last&&(now||Date.now())-last>ROOM_IDLE_MS;
 }
 function roomExpired(st){ return roomIdle(st); }
 /* Close an idle room (whoever notices first: a player polling, or a
@@ -2020,7 +2027,7 @@ async function closeRoomIfIdle(code){
       draft.phase='closed'; draft.closedReason='idle';
       return true;
     });
-    if(res.state&&res.state.phase==='closed') deletePresence(code);
+    if(res.state&&res.state.phase==='closed') deletePresence(code).then(refreshRoomCount);
     return res.state;
   }catch(e){ return null; }
 }
@@ -2047,7 +2054,7 @@ function roomUrl(code,ns){
     ?online.roomNs:shardNs(code));
   return 'https://mantledb.sh/v2/'+useNs+'/room-'+code;
 }
-var APP_VERSION='v27';
+var APP_VERSION='v28';
 function inviteLink(code){
   var host=window.location.hostname||'';
   if(host==='oo2311.github.io')
@@ -2389,11 +2396,43 @@ function readNickname(){
 }
 
 /* ---------- room count + 50-room cap (stats namespace) ----------
-   One hashed presence entry per active room; the list endpoint's
-   updated_at tells us which are still alive. Only the count is ever
-   shown, never room codes or nicknames. Any stats failure hides the
-   count and lets creation through (fail open) so a stats hiccup can
-   never block or break actual gameplay. */
+   One hashed presence entry per LIVE room; the list endpoint's
+   updated_at tells us which are still alive. Empty rooms never
+   count: the host only writes/refreshes presence while
+   roomPresenceWanted() holds (lobby/playing, not idle-10min, host
+   seat a fresh human, >=1 fresh human), deletes it the moment she
+   leaves / the room finishes or closes / the page hides, and the
+   counter only trusts entries younger than PRESENCE_FRESH_MS, so
+   even a vanished host's leftover entry stops counting (and stops
+   occupying one of the 50 slots) within ~90s. Only the count is
+   ever shown, never room codes or nicknames. Any stats failure
+   hides the count and lets creation through (fail open) so a stats
+   hiccup can never block or break actual gameplay. */
+function presenceEntryLive(updatedAt,now){
+  return !!updatedAt&&(now-updatedAt)<PRESENCE_FRESH_MS;
+}
+function seatFreshHuman(seat,now,myId){
+  if(!seat||seat.kind!=='human'||seat.aiControlled) return false;
+  /* my own lastSeen in the local copy can lag my heartbeat PATCHes;
+     the writer being here, visible, is itself the fresh heartbeat */
+  if(myId&&seat.playerId===myId) return true;
+  return now-(seat.lastSeen||0)<STALE_MS;
+}
+function freshHumanCount(st,now,myId){
+  if(!st||!st.seats) return 0;
+  return st.seats.filter(function(seat){
+    return seatFreshHuman(seat,now,myId); }).length;
+}
+function roomPresenceWanted(st,now,myId){
+  if(!st) return false;
+  if(st.phase!=='lobby'&&st.phase!=='playing') return false;
+  if(roomIdle(st,now)) return false; /* 10min no action: not a live room */
+  var host=null;
+  (st.seats||[]).forEach(function(seat){
+    if(seat.playerId===st.hostId) host=seat; });
+  if(!seatFreshHuman(host,now,myId)) return false; /* host heartbeat fresh */
+  return freshHumanCount(st,now,myId)>=1;
+}
 var roomCount=null, roomCountAt=0, roomCountTimer=null;
 async function fetchRoomCount(){
   var r=await fetchJson('https://mantledb.sh/v2/list/'+STATS_NS,{method:'GET',cache:'no-store'});
@@ -2402,13 +2441,14 @@ async function fetchRoomCount(){
   var data=await r.json(), now=Date.now(), count=0, stale=[];
   (data.entries||[]).forEach(function(en){
     if(en.path.indexOf('r-')!==0) return;
-    if(now-(en.updated_at||0)<PRESENCE_FRESH_MS) count++;
+    /* empty-room leftovers are simply not counted, cap included */
+    if(presenceEntryLive(en.updated_at||0,now)) count++;
     else stale.push(en.path);
   });
-  /* opportunistic cleanup so dead rooms never squat on the cap or
-     the 100-entry limit; only occasionally, a few at a time */
-  if(stale.length>15&&Math.random()<0.3){
-    stale.slice(0,5).forEach(function(path){
+  /* opportunistic cleanup so dead rooms never squat on the
+     100-entry limit; only occasionally, a few at a time */
+  if(stale.length&&Math.random()<0.3){
+    stale.slice(0,3).forEach(function(path){
       fetchJson('https://mantledb.sh/v2/'+STATS_NS+'/'+path,{method:'DELETE'})
         .catch(function(){});
     });
@@ -2451,32 +2491,50 @@ function roomCountLoop(){
   roomCountTimer=setTimeout(tick,jitter(30000));
 }
 /* host keeps the room's presence entry fresh; guests never write it.
-   Finished rooms stop counting (rematch / back-to-lobby re-adds). */
+   The moment the room stops being live (finished / closed / idle /
+   no fresh human / host seat handed to the computer) the entry is
+   deleted instead of refreshed, so it leaves the count at once. */
 async function writePresence(){
-  if(!online.active||!online.roomCode) return;
-  var st=online.state;
+  if(!online.active||!online.roomCode||online.leaving) return;
+  if(document.hidden) return; /* hidden page = not counted; hide deletes */
+  var st=online.state, code=online.roomCode;
   if(!st||st.hostId!==myPlayerId()) return;
-  if(st.phase!=='lobby'&&st.phase!=='playing') return;
-  if(roomIdle(st)) return; /* idle room must release its 50-room slot */
+  if(!roomPresenceWanted(st,Date.now(),myPlayerId())){
+    if(online.presenceOn) deletePresence(code).then(refreshRoomCount);
+    return;
+  }
   if(online.presencePromise) return online.presencePromise;
-  if(Date.now()-(online.presenceTryAt||0)<30000) return;
+  if(Date.now()-(online.presenceTryAt||0)<15000) return;
   online.presenceTryAt=Date.now();
   online.presencePromise=(async function(){
     try{
-      var r=await fetchJson('https://mantledb.sh/v2/'+STATS_NS+'/'+presenceKey(online.roomCode),
+      var r=await fetchJson('https://mantledb.sh/v2/'+STATS_NS+'/'+presenceKey(code),
         {method:'POST',headers:{'Content-Type':'application/json'},
          body:JSON.stringify({t:Date.now()})});
-      if(r.ok) online.presenceOn=true;
+      if(r.ok){
+        /* the POST may land after I left / hid / finished and already
+           deleted the entry: never let it resurrect an empty room */
+        var cur=online.state;
+        if(online.active&&online.roomCode===code&&!online.leaving
+           &&!document.hidden&&cur&&cur.hostId===myPlayerId()
+           &&roomPresenceWanted(cur,Date.now(),myPlayerId()))
+          online.presenceOn=true;
+        else deletePresence(code);
+      }
     }catch(e){ /* count is best-effort only */ }
     online.presencePromise=null;
   })();
   return online.presencePromise;
 }
-async function deletePresence(code){
-  if(code===online.roomCode) online.presenceOn=false;
+async function deletePresence(code,opts){
+  if(code===online.roomCode){
+    online.presenceOn=false;
+    online.presenceTryAt=0; /* coming back re-adds immediately */
+  }
   try{
-    await fetchJson('https://mantledb.sh/v2/'+STATS_NS+'/'+presenceKey(code),
-      {method:'DELETE'});
+    var o={method:'DELETE'};
+    if(opts&&opts.keepalive) o.keepalive=true; /* page going away */
+    await fetchJson('https://mantledb.sh/v2/'+STATS_NS+'/'+presenceKey(code),o);
   }catch(e){}
 }
 function presenceLoop(){
@@ -2489,10 +2547,20 @@ function presenceLoop(){
         closeIdleRoomHere();
       else writePresence();
     }
-    online.presenceTimer=setTimeout(tick,jitter(100000));
+    online.presenceTimer=setTimeout(tick,jitter(PRESENCE_REFRESH_MS));
   };
-  online.presenceTimer=setTimeout(tick,jitter(100000));
+  online.presenceTimer=setTimeout(tick,jitter(PRESENCE_REFRESH_MS));
 }
+/* closing the page / switching to another app: the host deletes her
+   presence right away (keepalive lets the DELETE outlive the page),
+   so her room leaves the count immediately instead of lingering.
+   Coming back re-adds it via the visibilitychange handler below. */
+function dropPresenceOnHide(){
+  if(!online.active||!online.roomCode||online.leaving) return;
+  if(!online.state||online.state.hostId!==myPlayerId()) return;
+  if(online.presenceOn) deletePresence(online.roomCode,{keepalive:true});
+}
+window.addEventListener('pagehide',dropPresenceOnHide);
 
 /* ---------- create / join / preview ---------- */
 async function createRoom(){
@@ -2649,7 +2717,7 @@ async function reclaimSeat(code){
       return true;
     },{bestEffort:false});
     if(res.state&&res.state.phase==='closed'){
-      deletePresence(code);
+      deletePresence(code).then(refreshRoomCount);
       storeDel('bbnexdoRoomSession');
       clearRoomSelection();
       setOnlineMsg(res.state.closedReason==='idle'
@@ -2808,12 +2876,13 @@ function startOnlineLoops(){
 /* back to the foreground / network restored: sync right away instead
    of waiting out the slow hidden-tab cadence */
 document.addEventListener('visibilitychange',function(){
-  if(document.hidden) return;
+  if(document.hidden){ dropPresenceOnHide(); return; }
   if(online.active&&!online.leaving){
     schedulePoll(0);
     if(Date.now()-online.lastBeatAt>15000&&Date.now()-online.lastWriteAt>15000)
       heartbeatOnce();
-    writePresence();
+    /* back in the room: presence was deleted on hide, re-add + recount */
+    writePresence().then(refreshRoomCount);
   }
 });
 window.addEventListener('online',function(){
@@ -2833,7 +2902,7 @@ async function closeIdleRoomHere(){
 }
 function roomClosed(st){
   stopOnlineLoops();
-  if(online.roomCode) deletePresence(online.roomCode);
+  if(online.roomCode) deletePresence(online.roomCode).then(refreshRoomCount);
   online.active=false; online.state=null; online.boardGameId=null; online.roomNs='';
   online.roomCode='';
   storeDel('bbnexdoRoomSession');
@@ -2846,6 +2915,12 @@ function roomClosed(st){
 function leaveOnlineRoom(){
   if(!online.active){ backToSelect(); return; }
   var code=online.roomCode, ns=online.roomNs, pid=myPlayerId();
+  var wasHost=!!(online.state&&online.state.hostId===pid);
+  /* host leaving: drop the room from the count RIGHT NOW, before the
+     seat-handover write below — opening a room and immediately
+     exiting must not leave it counted. If friends remain, the new
+     host re-adds presence on the version bump. */
+  if(wasHost) deletePresence(code).then(refreshRoomCount);
   /* UI first, instantly: leaving must never wait on the network
      (a slow seat-handover write made 退出房间 look dead / stuck).
      Close chat + keyboard, drop local state, back to select right
@@ -2869,8 +2944,9 @@ function leaveOnlineRoom(){
      if I was the last human. Skipped if I already rejoined this
      same room — then I am back in it and must not be handed over. */
   (async function(){
+    var finalState=null, syncFailed=false;
     try{
-      await transactRoom(code,function(draft){
+      var res=await transactRoom(code,function(draft){
         if(online.active&&online.roomCode===code) return false;
         var idx=-1;
         draft.seats.forEach(function(x,i){ if(x.playerId===pid) idx=i; });
@@ -2899,8 +2975,21 @@ function leaveOnlineRoom(){
         }
         return true;
       },{ns:ns});
-    }catch(e){ /* already left locally; idle-close cleans up */ }
-    deletePresence(code);
+      finalState=res&&res.state;
+    }catch(e){ syncFailed=true; /* already left locally */ }
+    /* backstop delete (also undoes a presence POST that landed late):
+       only when the room is really over / empty, or I was the host
+       and the handover never landed. A room with humans still in it
+       keeps counting under its new host; a guest leaving never
+       deletes the host's presence. */
+    var humansLeft=finalState&&finalState.seats
+      ?finalState.seats.filter(function(x){
+         return x.kind==='human'&&!x.aiControlled; }).length:0;
+    if(!finalState||finalState.phase==='closed'
+       ||finalState.phase==='finished'||!humansLeft
+       ||(wasHost&&syncFailed))
+      deletePresence(code).then(refreshRoomCount);
+    else refreshRoomCount();
   })();
 }
 bindInstantTap('leaveLobbyBtn',function(){
@@ -3303,12 +3392,16 @@ function handleOnlineState(st){
   online.lastVersion=st.version;
   online.state=st;
   syncChatFromState(st);
-  /* room-count presence follows the phase: finished rooms free
-     their slot, rematch / back-to-lobby takes it again */
-  if(st.hostId===myPlayerId()){
-    if(st.phase==='finished'&&online.presenceOn) deletePresence(online.roomCode);
-    else if((st.phase==='lobby'||st.phase==='playing')&&!online.presenceOn)
-      writePresence();
+  /* room-count presence follows liveness: finished / closed / idle /
+     no-fresh-human rooms free their slot at once (whoever notices —
+     a finished room is not counted even if its host already left),
+     rematch / back-to-lobby takes it again. The host also refreshes
+     here on every version change; writePresence throttles itself. */
+  if(!roomPresenceWanted(st,Date.now(),myPlayerId())){
+    if(online.presenceOn||st.phase==='finished'||st.phase==='closed')
+      deletePresence(online.roomCode).then(refreshRoomCount);
+  }else if(st.hostId===myPlayerId()){
+    writePresence();
   }
   if(st.phase==='lobby'){
     if(online.boardGameId) gameToken++;
