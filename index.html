@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-version="v30">
+<html lang="zh-CN" data-version="v31">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -731,7 +731,7 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
         刷新页面或重新打开链接，会回到原来的座位。
       </div>
     </div>
-    <p class="verline">BBNEXDO飞行棋 · v30（房间数常显版）</p>
+    <p class="verline">BBNEXDO飞行棋 · v31（声音版）</p>
   </section>
 
   <!-- ===== LOBBY SCREEN ===== -->
@@ -821,7 +821,7 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
 <button id="updateBanner" class="hidden" type="button">有新版啦，点这里刷新到最新版</button>
 <div class="chatbackdrop" id="chatBackdrop"></div>
 <section class="chatpanel" id="chatPanel" aria-label="房间聊天" aria-hidden="true">
-  <div class="chathead"><b>房间聊天</b><span id="chatRoomCode"></span><span class="vertag">v30</span>
+  <div class="chathead"><b>房间聊天</b><span id="chatRoomCode"></span><span class="vertag">v31</span>
     <button class="chatclose" id="chatCloseBtn" type="button">收起</button></div>
   <div class="quickrow" id="quickRow">
     <button class="quickchip" data-quick="快点快点">快点快点</button>
@@ -940,11 +940,52 @@ function headImgSmall(id){
 
 /* ================= audio ================= */
 var audioCtx=null, soundOn=true, musicOn=false, musicTimer=null, musicStep=0;
+/* iPhone: WebAudio alone follows the silent switch (ringer category), so SFX
+   vanished whenever the switch was off. Put the page on the media-playback
+   channel instead: navigator.audioSession (iOS 16.4+) where available, plus a
+   looping silent <audio> track, which switches older iOS to the playback
+   category the same way. The game's own sound/music toggles still rule. */
+var silentAudio=null;
+function setPlaybackSession(){
+  try{ if(navigator.audioSession && navigator.audioSession.type!=='playback') navigator.audioSession.type='playback'; }catch(e){}
+}
+setPlaybackSession();
+function silentWavUrl(){
+  var rate=8000, samples=rate/2, bytes=44+samples*2, buf=new ArrayBuffer(bytes), v=new DataView(buf);
+  function str(off,s){ for(var i=0;i<s.length;i++) v.setUint8(off+i,s.charCodeAt(i)); }
+  str(0,'RIFF'); v.setUint32(4,bytes-8,true); str(8,'WAVE'); str(12,'fmt ');
+  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,rate,true); v.setUint32(28,rate*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+  str(36,'data'); v.setUint32(40,samples*2,true); /* sample bytes stay 0 = silence */
+  try{ return URL.createObjectURL(new Blob([buf],{type:'audio/wav'})); }catch(e){ return ''; }
+}
+function ensureAudible(){
+  setPlaybackSession();
+  if(!soundOn && !musicOn){ if(silentAudio && !silentAudio.paused) silentAudio.pause(); return; }
+  if(!silentAudio){
+    silentAudio=document.createElement('audio');
+    silentAudio.setAttribute('playsinline',''); silentAudio.setAttribute('webkit-playsinline','');
+    silentAudio.loop=true; silentAudio.preload='auto'; silentAudio.src=silentWavUrl();
+  }
+  if(silentAudio.paused){ var p=silentAudio.play(); if(p && p.catch) p.catch(function(){}); }
+}
 function ac(){
+  ensureAudible();
   if(!audioCtx){ try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
-  if(audioCtx && audioCtx.state==='suspended') audioCtx.resume();
+  if(audioCtx && audioCtx.state!=='running' && audioCtx.resume) audioCtx.resume();
   return audioCtx;
 }
+/* Media playback may only start from a tap: (re)start it on every tap, in the
+   capture phase so it is already rolling before the tap's own SFX fires. This
+   also revives sound after an interruption (call, lock screen) pauses it. */
+['touchend','click'].forEach(function(ev){
+  document.addEventListener(ev,function(){ if(soundOn||musicOn) ac(); },true);
+});
+/* Don't hold the phone's playback channel while the game is in the background. */
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){ if(silentAudio && !silentAudio.paused) silentAudio.pause(); }
+  else ensureAudible();
+});
 function tone(freq,dur,type,vol,when,slideTo){
   if(!soundOn) return; var ctx=ac(); if(!ctx) return;
   var t=ctx.currentTime+(when||0);
@@ -986,7 +1027,7 @@ function musicTick(){
   if(f){ var keep=soundOn; soundOn=true; tone(f,0.34,'triangle',0.055); if(musicStep%2===0) tone(f/2,0.34,'sine',0.04); soundOn=keep; }
 }
 function setMusic(on){
-  musicOn=on;
+  musicOn=on; ensureAudible();
   document.getElementById('musicBtn').classList.toggle('off',!on);
   if(on){ ac(); musicStep=0; musicTick(); musicTimer=setInterval(musicTick,300); }
   else if(musicTimer){ clearInterval(musicTimer); musicTimer=null; }
@@ -995,7 +1036,7 @@ var speakerSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 var noteSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor" stroke="none"/><circle cx="17" cy="16" r="3" fill="currentColor" stroke="none"/></svg>';
 var soundBtn=document.getElementById('soundBtn'), musicBtn=document.getElementById('musicBtn');
 soundBtn.innerHTML=speakerSVG; musicBtn.innerHTML=noteSVG; musicBtn.classList.add('off');
-soundBtn.addEventListener('click',function(){ soundOn=!soundOn; soundBtn.classList.toggle('off',!soundOn); if(soundOn) SFX.pop(); });
+soundBtn.addEventListener('click',function(){ soundOn=!soundOn; soundBtn.classList.toggle('off',!soundOn); ensureAudible(); if(soundOn) SFX.pop(); });
 musicBtn.addEventListener('click',function(){ setMusic(!musicOn); if(musicOn) SFX.pop(); });
 
 /* ================= online state (module at the bottom) ================= */
@@ -2212,7 +2253,7 @@ function roomUrl(code,ns){
     ?online.roomNs:shardNs(code));
   return 'https://mantledb.sh/v2/'+useNs+'/room-'+code;
 }
-var APP_VERSION='v30';
+var APP_VERSION='v31';
 function inviteLink(code){
   var host=window.location.hostname||'';
   if(host==='oo2311.github.io')
