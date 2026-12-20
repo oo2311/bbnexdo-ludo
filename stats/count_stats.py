@@ -78,14 +78,17 @@ def count_rooms():
 
 def main():
     now = datetime.datetime.now(TZ)
-    today = now.strftime("%Y-%m-%d")
+    # Scheduled 23:59; if the runner starts a few minutes late past
+    # midnight, still record the day that just ended.
+    target = now if now.hour >= 12 else now - datetime.timedelta(days=1)
+    today = target.strftime("%Y-%m-%d")
     players, pf, players_today = count_prefix(
         [f"bbnexdo-ludo-players1-81a59018-s{s}" for s in range(32)], "u-", today)
     games, gf, games_today = count_prefix(
         [f"bbnexdo-ludo-games1-81a59018-s{s}" for s in range(128)], "g-", today)
     rooms, rf = count_rooms()
     rec = {
-        "date": now.strftime("%Y-%m-%d"),
+        "date": today,
         "at": now.strftime("%Y-%m-%d %H:%M:%S %z"),
         "players_today": players_today,
         "games_today": games_today,
