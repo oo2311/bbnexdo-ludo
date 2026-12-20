@@ -38,15 +38,27 @@ def list_ns(ns, tries=3):
     return None  # failed: caller records the gap instead of a fake 0
 
 
-def count_prefix(namespaces, prefix):
-    total, failed = 0, 0
+TZ = datetime.timezone(datetime.timedelta(hours=8))
+
+
+def count_prefix(namespaces, prefix, today=None):
+    """Total entries with prefix, plus how many were created today
+    (Asia/Shanghai calendar day, from each entry's updated_at)."""
+    total, failed, today_count = 0, 0, 0
     with concurrent.futures.ThreadPoolExecutor(16) as ex:
         for entries in ex.map(list_ns, namespaces):
             if entries is None:
                 failed += 1
             else:
-                total += sum(1 for e in entries if e.get("path", "").startswith(prefix))
-    return total, failed
+                for e in entries:
+                    if e.get("path", "").startswith(prefix):
+                        total += 1
+                        ts = e.get("updated_at")
+                        if today and ts:
+                            d = datetime.datetime.fromtimestamp(ts / 1000, TZ).strftime("%Y-%m-%d")
+                            if d == today:
+                                today_count += 1
+    return total, failed, today_count
 
 
 def count_rooms():
@@ -65,16 +77,19 @@ def count_rooms():
 
 
 def main():
-    players, pf = count_prefix(
-        [f"bbnexdo-ludo-players1-81a59018-s{s}" for s in range(32)], "u-")
-    games, gf = count_prefix(
-        [f"bbnexdo-ludo-games1-81a59018-s{s}" for s in range(128)], "g-")
+    now = datetime.datetime.now(TZ)
+    today = now.strftime("%Y-%m-%d")
+    players, pf, players_today = count_prefix(
+        [f"bbnexdo-ludo-players1-81a59018-s{s}" for s in range(32)], "u-", today)
+    games, gf, games_today = count_prefix(
+        [f"bbnexdo-ludo-games1-81a59018-s{s}" for s in range(128)], "g-", today)
     rooms, rf = count_rooms()
-    tz = datetime.timezone(datetime.timedelta(hours=8))
-    now = datetime.datetime.now(tz)
     rec = {
         "date": now.strftime("%Y-%m-%d"),
         "at": now.strftime("%Y-%m-%d %H:%M:%S %z"),
+        "players_today": players_today,
+        "games_today": games_today,
+        "rooms_today": None,  # filled from delta vs previous snapshot below
         "players_cumulative": players,
         "games_cumulative": games,
         "rooms_cumulative": rooms,
@@ -88,6 +103,8 @@ def main():
                 prev = json.loads(lines[-1])
             except Exception:
                 prev = None
+    if prev and isinstance(prev.get("rooms_cumulative"), int):
+        rec["rooms_today"] = rooms - prev["rooms_cumulative"]
     with LOG.open("a") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     print(json.dumps(rec, ensure_ascii=False))
