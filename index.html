@@ -2291,7 +2291,14 @@ var ONLINE_NS='bbnexdo-ludo-81a59018'; /* legacy namespace, pre-sharding */
    a fresh namespace plus slower polling below keeps the
    count alive. Presence entries are <90s-fresh, so nothing
    of value lives in the old namespace. */
-var STATS_NS='bbnexdo-ludo-stats2-81a59018';
+/* 2026-12-20 evening: stats2 AND all 8 online1 shards hit the free
+   10,000 req/24h cap (>10.3k each) and 在线人数/房间数 froze. Both now
+   rotate to a fresh namespace every hour (24 buckets), so an hour of
+   polling can never burn a whole day's quota; counts dip for <1min at
+   the hour boundary until heartbeats rewrite. Polling also slowed. */
+function statsNs(){
+  return 'bbnexdo-ludo-stats3-81a59018-h'+(Math.floor(Date.now()/3600000)%24);
+}
 var ROOM_CAP=50;
 var SLOT_ORDER=[3,0,1,2];
 var STALE_MS=60000; /* heartbeat is ~20s, so ~3 missed beats = silent */
@@ -2779,7 +2786,7 @@ function roomPresenceWanted(st,now,myId){
 }
 var roomCount=null, roomCountAt=0, roomCountTimer=null, roomCountRetryAt=0;
 async function fetchRoomCount(){
-  var r=await fetchJson('https://mantledb.sh/v2/list/'+STATS_NS,{method:'GET',cache:'no-store'});
+  var r=await fetchJson('https://mantledb.sh/v2/list/'+statsNs(),{method:'GET',cache:'no-store'});
   if(r.status===404) return 0;
   if(!r.ok) throw httpError(r,'list');
   var data=await r.json(), now=Date.now(), count=0, stale=[];
@@ -2789,14 +2796,6 @@ async function fetchRoomCount(){
     if(presenceEntryLive(en.updated_at||0,now)) count++;
     else stale.push(en.path);
   });
-  /* opportunistic cleanup so dead rooms never squat on the
-     100-entry limit; only occasionally, a few at a time */
-  if(stale.length&&Math.random()<0.3){
-    stale.slice(0,3).forEach(function(path){
-      fetchJson('https://mantledb.sh/v2/'+STATS_NS+'/'+path,{method:'DELETE'})
-        .catch(function(){});
-    });
-  }
   return count;
 }
 /* the always-visible home / lobby line: 在线 X 人 · 房间 Y/50.
@@ -2832,7 +2831,7 @@ async function refreshRoomCount(force){
   /* the counts loop ticks every few seconds for 在线人数； the room
      count itself only needs re-reading about every 9s (force=true
      for the create-room cap check) */
-  if(force!==true&&roomCount!==null&&Date.now()-roomCountAt<9000)
+  if(force!==true&&roomCount!==null&&Date.now()-roomCountAt<15000)
     return roomCount;
   try{
     roomCount=await fetchRoomCount();
@@ -2878,15 +2877,36 @@ function roomCountLoop(){
    while that line is being watched (match / online tab, lobby)
    so the number is live, backing off hard on 429/5xx. */
 var ONLINE_SHARDS=8;
-var ONLINE_PRESENCE_NS='bbnexdo-ludo-online1-81a59018-s';
+function onlinePresenceNs(shard){
+  return 'bbnexdo-ludo-online2-81a59018-h'+(Math.floor(Date.now()/3600000)%24)+'-s'+shard;
+}
 var ONLINE_FRESH_MS=90*1000;
 var ONLINE_BEAT_MS=45000;
 function onlineShardNs(pid){
-  return ONLINE_PRESENCE_NS+(hashCode(pid,777)%ONLINE_SHARDS);
+  return onlinePresenceNs(hashCode(pid,777)%ONLINE_SHARDS);
 }
 function onlinePresenceKey(pid){
   return 'u-'+hashCode(pid,2166136261).toString(16)
     +hashCode(pid,424242).toString(16);
+}
+/* cumulative players ever (妈咪 2026-12-20: 到时候想写简历): one hashed
+   entry per device, written once ever (localStorage flag), sharded over
+   32 namespaces so no shard hits the 100-entry limit for a long time.
+   No nickname, no UI. Total = sum of u- entries across the 32 lists,
+   counted by hand when she asks. Returning players from before this
+   version count on their next visit. */
+var PLAYERS_SHARDS=32;
+function countPlayerOnce(){
+  try{
+    var pid=myPlayerId();
+    if(storeGet('bbnexdoCountedV1')===pid) return;
+    var ns='bbnexdo-ludo-players1-81a59018-s'+(hashCode(pid,999)%PLAYERS_SHARDS);
+    fetchJson('https://mantledb.sh/v2/'+ns+'/'+onlinePresenceKey(pid),
+      {method:'POST',headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({t:Date.now()})})
+      .then(function(r){ if(r.ok) storeSet('bbnexdoCountedV1',pid); })
+      .catch(function(){});
+  }catch(e){}
 }
 var onlineBeatTimer=null, onlineBeatFail=0, onlinePresenceOn=false;
 async function writeOnlinePresence(){
@@ -2928,7 +2948,7 @@ async function fetchOnlineCount(){
   var jobs=[];
   for(var s=0;s<ONLINE_SHARDS;s++)(function(shard){
     jobs.push((async function(){
-      var ns=ONLINE_PRESENCE_NS+shard;
+      var ns=onlinePresenceNs(shard);
       var r=await fetchJson('https://mantledb.sh/v2/list/'+ns,
         {method:'GET',cache:'no-store'});
       if(r.status===404){ anyOk=true; return; } /* nobody there yet */
@@ -2940,14 +2960,6 @@ async function fetchOnlineCount(){
         if(en.updated_at&&now-en.updated_at<ONLINE_FRESH_MS) total++;
         else stale.push(en.path);
       });
-      /* opportunistic cleanup so dead entries never squat on the
-         per-namespace entry limit; rarely, a couple at a time */
-      if(stale.length&&Math.random()<0.15){
-        stale.slice(0,2).forEach(function(path){
-          fetchJson('https://mantledb.sh/v2/'+ns+'/'+path,{method:'DELETE'})
-            .catch(function(){});
-        });
-      }
     })());
   })(s);
   var results=await Promise.allSettled(jobs);
@@ -2968,7 +2980,7 @@ async function refreshOnlineCount(force){
   var watching=(typeof homeMode!=='undefined'&&homeMode!=='single')
     ||document.getElementById('lobbyScreen').style.display==='block';
   if(!force&&onlineCount!==null
-     &&Date.now()-onlineCountAt<(watching?3500:15000))
+     &&Date.now()-onlineCountAt<(watching?15000:15000))
     return onlineCount;
   onlineCountInFlight=true;
   try{
@@ -2999,7 +3011,7 @@ async function writePresence(){
   online.presenceTryAt=Date.now();
   online.presencePromise=(async function(){
     try{
-      var r=await fetchJson('https://mantledb.sh/v2/'+STATS_NS+'/'+presenceKey(code),
+      var r=await fetchJson('https://mantledb.sh/v2/'+statsNs()+'/'+presenceKey(code),
         {method:'POST',headers:{'Content-Type':'application/json'},
          body:JSON.stringify({t:Date.now()})});
       if(r.ok){
@@ -3025,7 +3037,7 @@ async function deletePresence(code,opts){
   try{
     var o={method:'DELETE'};
     if(opts&&opts.keepalive) o.keepalive=true; /* page going away */
-    await fetchJson('https://mantledb.sh/v2/'+STATS_NS+'/'+presenceKey(code),o);
+    await fetchJson('https://mantledb.sh/v2/'+statsNs()+'/'+presenceKey(code),o);
   }catch(e){}
 }
 function presenceLoop(){
@@ -5921,6 +5933,7 @@ document.getElementById('matchCancelBtn').addEventListener('click',function(){
   if(savedMatchNick) document.getElementById('matchNickInput').value=savedMatchNick;
   /* 在线人数： heartbeat my presence right away so the home line
      counts me, then keep it fresh; counts refresh while visible */
+  countPlayerOnce();
   writeOnlinePresence().then(refreshOnlineCount);
   refreshRoomCount();
   onlinePresenceLoop();
