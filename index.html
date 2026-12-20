@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-version="v31">
+<html lang="zh-CN" data-version="v42">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -361,6 +361,29 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 @media(prefers-reduced-motion:reduce){
   .centerdice .cd-ring,.centerdice.rolling .cd-scene,.centerdice.settled .cd-scene,.controls .dice-scene.back{animation:none}
 }
+/* someone left / was handed to the computer / came back: a banner
+   across the middle of the board, big enough to notice mid-game
+   (the one-line log under the board was too easy to miss) */
+.leavebanner{position:absolute;left:50%;top:50%;z-index:46;pointer-events:none;
+  width:max-content;max-width:92%;display:flex;align-items:center;gap:11px;
+  background:rgba(255,255,255,.97);border:3px solid #ffb3c6;border-radius:999px;
+  padding:8px 20px 8px 9px;box-shadow:0 6px 0 rgba(217,79,112,.35),0 18px 34px rgba(8,80,120,.35);
+  opacity:0;visibility:hidden;transform:translate(-50%,-50%) scale(.7);
+  transition:opacity .22s ease,transform .3s cubic-bezier(.2,1.5,.4,1),visibility 0s linear .35s}
+.leavebanner.show{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1);
+  transition:opacity .18s ease,transform .34s cubic-bezier(.2,1.5,.4,1)}
+.leavebanner .lbhead{flex:none;width:52px;height:52px;border-radius:50%;display:flex;
+  align-items:flex-end;justify-content:center;overflow:hidden;
+  background:radial-gradient(circle at 35% 30%,#fff,var(--tint,#ffe3e8) 80%)}
+.leavebanner .lbhead img{height:55px;width:auto;max-width:none;pointer-events:none}
+.leavebanner .lbtext{min-width:0;line-height:1.3}
+.leavebanner .lbtext b{display:block;font-size:19px;font-weight:800;color:#d63a4e;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.leavebanner .lbtext span{display:block;font-size:13.5px;font-weight:700;color:#41627a;line-height:1.35}
+.leavebanner.back{border-color:#8fe3bb;box-shadow:0 6px 0 rgba(20,128,77,.3),0 18px 34px rgba(8,80,120,.35)}
+.leavebanner.back .lbtext b{color:#14804d}
+@media(prefers-reduced-motion:reduce){.leavebanner{transition:opacity .2s ease,visibility 0s linear .25s}
+  .leavebanner.show{transform:translate(-50%,-50%)}}
 .ctl-text{flex:1;min-width:0}
 .ctl-text b{font-size:15px;display:block;line-height:1.3}
 .ctl-text span{font-size:12px;color:#6b8598;font-weight:700;line-height:1.45;display:block}
@@ -396,11 +419,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .hidden{display:none!important}
 /* ===== online mode ===== */
 input{font-family:inherit}
-.modebar{display:flex;gap:8px;margin:12px 0 4px;position:relative;z-index:2}
-.modebtn{flex:1;padding:10px 8px;border-radius:999px;background:rgba(20,140,200,.55);border:2px solid rgba(255,255,255,.6);
-  color:#fff;font-weight:800;font-size:16px;letter-spacing:1px;transition:all .15s;
+.modebar{display:flex;gap:7px;margin:12px 0 4px;position:relative;z-index:2}
+.modebtn{flex:1;min-width:0;padding:10px 3px;border-radius:999px;background:rgba(20,140,200,.55);border:2px solid rgba(255,255,255,.6);
+  color:#fff;font-weight:800;font-size:14.5px;letter-spacing:.5px;transition:all .15s;white-space:nowrap;
   display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
-.modebtn small{font-size:11px;font-weight:700;letter-spacing:0;opacity:.72;margin-top:2px}
+.modebtn small{font-size:9.5px;font-weight:700;letter-spacing:0;opacity:.72;margin-top:2px;white-space:nowrap}
 .modebtn.on{background:#fff;color:var(--deep);box-shadow:0 4px 0 #bfe6f7}
 .onlinepanel{position:relative;z-index:2}
 .oncard{background:rgba(255,255,255,.95);border-radius:20px;padding:14px;margin-top:10px;
@@ -425,6 +448,39 @@ input{font-family:inherit}
 .onmsg.err{color:#ffe3e8}
 .roomcount{text-align:center;color:#eaf8ff;font-weight:700;font-size:12.5px;margin:-2px 0 8px;
   text-shadow:0 1px 2px rgba(8,80,120,.45);position:relative;z-index:2}
+#roomCountLine.toppill{width:fit-content;max-width:100%;margin:6px auto 2px;
+  background:rgba(255,255,255,.24);border:1.5px solid rgba(255,255,255,.5);
+  border-radius:999px;padding:4px 15px;font-size:13.5px;color:#fff;white-space:nowrap}
+.roomcount .ondot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;
+  margin-right:5px;box-shadow:0 0 0 2px rgba(255,255,255,.55);vertical-align:1px}
+/* random matchmaking: fixed 4 players, babies assigned at random */
+.matchpanel{position:relative;z-index:2}
+.matchcount{width:fit-content;max-width:100%;margin:-3px auto 10px;
+  background:rgba(255,255,255,.24);border:1.5px solid rgba(255,255,255,.5);
+  border-radius:999px;padding:4px 15px;font-size:13.5px;color:#fff;
+  white-space:nowrap;font-weight:800}
+.matchcount b{font-size:16px;color:#ffe3a6}
+.matchinfo{margin-top:14px;background:#f4fbff;border:2.5px solid #d9f0fb;border-radius:18px;
+  padding:12px 10px 11px;text-align:center}
+.matchbabies{display:flex;justify-content:center;gap:2px;margin-bottom:7px}
+.matchbabies .mb{width:44px;height:44px;flex:none;border-radius:50%;display:flex;
+  align-items:flex-end;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#fff,var(--tint,#e8f7ff) 78%);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.05)}
+.matchbabies .mb img{height:47px;width:auto;max-width:none;pointer-events:none}
+.matchinfo p{margin:0;font-weight:800;color:var(--deep);font-size:15.5px;line-height:1.55}
+.matchinfo p span{font-size:12.5px;color:#6b8598;font-weight:700}
+.matchstatus{display:none;text-align:center;margin-top:14px}
+.matchstatus.show{display:block}
+.matchstatus .mline{color:var(--deep);font-weight:800;font-size:16.5px;line-height:1.5}
+.matchstatus .msub{color:#6b8598;font-weight:700;font-size:13px;margin-top:2px}
+.matchdots{display:flex;justify-content:center;gap:7px;margin:10px 0 4px}
+.matchdots i{width:11px;height:11px;border-radius:50%;background:#ffb3c6;animation:matchPulse 1s ease-in-out infinite}
+.matchdots i:nth-child(2){animation-delay:.18s;background:#ffd94d}
+.matchdots i:nth-child(3){animation-delay:.36s;background:#7dd3fc}
+.matchdots i:nth-child(4){animation-delay:.54s;background:#86efac}
+@keyframes matchPulse{0%,100%{transform:scale(.75);opacity:.55}50%{transform:scale(1.25);opacity:1}}
+@media(prefers-reduced-motion:reduce){.matchdots i{animation:none}}
 .roomcount.full{color:#ffe3a6}
 .roomcount.idlenote{font-size:12px;opacity:.92;margin:-4px 0 8px}
 .card.taken{opacity:.45;filter:grayscale(.5)}
@@ -447,6 +503,12 @@ input{font-family:inherit}
 .seatrow .smeta span{font-size:12px;color:#6b8598;font-weight:700}
 .seatrow .stag{flex:none;font-size:11px;font-weight:800;color:#fff;background:var(--c,#1ca9e1);border-radius:999px;padding:3px 9px}
 .seatrow .stag.off{background:#b9c9d4}
+.seatrow.ready{border-color:#8fe3bb;background:#f2fff7}
+.seatrow .stag.ready{background:#1fae6b}
+.seatrow .stag.notready{background:#ffe3ec;color:#a63a56}
+#lobbyStartBtn.isready{background:linear-gradient(180deg,#4ade80,#1fae6b);
+  box-shadow:0 6px 0 #14804d,0 14px 22px rgba(20,128,77,.3)}
+#lobbyStartBtn.isready:active:not(:disabled){box-shadow:0 2px 0 #14804d}
 .seatrow .sremove{flex:none;width:32px;height:32px;border-radius:50%;background:#ffe3e8;color:#d63a4e;font-weight:800;font-size:15px}
 #addAiCard{background:linear-gradient(135deg,rgba(255,240,244,.97),rgba(232,247,255,.97));
   border:2.5px solid #ffd3de}
@@ -522,6 +584,15 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
   font-size:11px;letter-spacing:.5px;border-radius:999px;padding:1px 8px;vertical-align:middle}
 .chathead .vertag{background:#e8f7ff;color:var(--deep)}
 .verline{text-align:center;color:rgba(255,255,255,.85);font-weight:700;font-size:12px;margin:14px 0 0;position:relative;z-index:2}
+/* signature at the very bottom of the home screen: middle size,
+   clear to read but blended into the background so it does not stand out */
+.signature{display:flex;flex-direction:column;align-items:center;gap:2px;
+  margin:7px 0 2px;position:relative;z-index:2;
+  color:rgba(255,255,255,.78);font-size:13px;font-weight:600;
+  letter-spacing:.02em;line-height:1.55;text-align:center}
+.signature .sig-line{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.signature .sig-heart{color:rgba(255,255,255,.7);font-size:12px}
+.signature .sig-id{font-weight:700;color:rgba(255,255,255,.82)}
 #updateBanner{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);
   z-index:43;width:max-content;max-width:92vw;background:#ff5f86;color:#fff;font-weight:800;font-size:15px;
   padding:12px 20px;border-radius:999px;box-shadow:0 4px 0 #d63a4e;touch-action:manipulation}
@@ -668,12 +739,14 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
   <section id="selectScreen">
     <div class="hero">
       <h1>BBNEXDO<span class="accent">飞行棋</span></h1>
+      <p class="roomcount toppill" id="roomCountLine">在线 … 人 · 房间 …/50 · 满50暂停开新房</p>
       <p class="sub">BOYNEXTDOOR</p>
     </div>
 
     <div class="modebar">
       <button class="modebtn on" id="modeSingleBtn"><span>和BBNEXDO玩</span><small>和电脑玩</small></button>
       <button class="modebtn" id="modeOnlineBtn"><span>和ONEDOOR玩</span><small>开房间邀请好友一起玩</small></button>
+      <button class="modebtn" id="modeMatchBtn"><span>随机匹配</span><small>和在线的ONEDOOR匹配</small></button>
     </div>
 
     <div id="singlePanel">
@@ -705,7 +778,6 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
 
     <div id="onlinePanel" class="onlinepanel hidden">
       <p class="hintline" id="onlineHint">和 ONEDOOR 朋友开个房间，把链接发给她一起玩</p>
-      <p class="roomcount" id="roomCountLine">房间 …/50 · 满50暂停开新房</p>
       <p class="roomcount idlenote">10分钟没人操作，房间自动结束</p>
       <div class="oncard">
         <label class="onlabel" for="nickInput">你的昵称</label>
@@ -731,19 +803,48 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
         刷新页面或重新打开链接，会回到原来的座位。
       </div>
     </div>
-    <p class="verline">BBNEXDO飞行棋 · v31（声音版）</p>
+
+    <div id="matchPanel" class="matchpanel hidden">
+      <p class="hintline">不用约朋友，和在线的 ONEDOOR 随机配对</p>
+      <p class="roomcount matchcount" id="matchCountLine"><span class="ondot"></span>当前正在匹配 … 人</p>
+      <div class="oncard">
+        <label class="onlabel" for="matchNickInput">你的昵称</label>
+        <input class="oninput" id="matchNickInput" maxlength="8" placeholder="比如：妈咪" autocomplete="off">
+        <div class="matchinfo">
+          <div class="matchbabies" id="matchBabies" aria-hidden="true"></div>
+          <p>四人匹配 · 凑齐 4 人进匹配大厅<br>
+          <span>不用选宝宝，随机分给你一个；每人点「准备」，4 人都准备好自动开局</span></p>
+        </div>
+        <button class="onbtn wide" id="matchBtn">开始匹配</button>
+        <div class="matchstatus" id="matchStatus">
+          <div class="matchdots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="mline" id="matchLine">正在匹配…</div>
+          <div class="msub" id="matchSub"></div>
+          <div style="margin-top:12px"><button class="ghostbtn" id="matchCancelBtn" type="button">取消匹配</button></div>
+        </div>
+      </div>
+      <p class="onmsg" id="matchMsg"></p>
+      <div class="rules">
+        <b>匹配玩法：</b>填昵称，点「开始匹配」就会排队等其他 ONEDOOR，凑齐 4 人自动进同一个匹配大厅。
+        不用选宝宝，凑齐后系统随机分配，每个人分到的宝宝都不重复。
+        匹配没有房主：大厅里每人点「准备」，4 人都准备好就自动开局，也可以先聊天。
+        10分钟没人操作，房间自动结束。
+      </div>
+    </div>
+    <p class="verline">BBNEXDO飞行棋</p>
+    <p class="signature"><span class="sig-line"><span class="sig-heart" aria-hidden="true">♡</span>Threads <span class="sig-id">@imoo2311</span><span class="sig-heart" aria-hidden="true">♡</span></span><span class="sig-line"><span class="sig-heart" aria-hidden="true">♡</span>GitHub <span class="sig-id">@oo2311</span><span class="sig-heart" aria-hidden="true">♡</span></span></p>
   </section>
 
   <!-- ===== LOBBY SCREEN ===== -->
   <section id="lobbyScreen">
     <div class="hero">
-      <h1>等待<span class="accent">大厅</span></h1>
+      <h1 id="lobbyTitle">等待<span class="accent">大厅</span></h1>
       <p class="sub">BBNEXDO</p>
     </div>
-    <div class="roomcode">房间号<b id="lobbyCode">------</b></div>
-    <p class="roomcount" id="lobbyRoomCount" style="margin-top:2px">房间 …/50 · 满50暂停开新房</p>
+    <div class="roomcode" id="lobbyRoomCodeWrap">房间号<b id="lobbyCode">------</b></div>
+    <p class="roomcount" id="lobbyRoomCount" style="margin-top:2px">在线 … 人 · 房间 …/50 · 满50暂停开新房</p>
     <p class="roomcount idlenote" style="margin-top:0">10分钟没人操作，房间自动结束</p>
-    <div class="oncard">
+    <div class="oncard" id="lobbyInviteCard">
       <label class="onlabel">邀请链接（发给朋友，点开就能加入）</label>
       <div class="linkrow">
         <input class="oninput" id="inviteLinkInput" readonly>
@@ -773,7 +874,7 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
   <!-- ===== GAME SCREEN ===== -->
   <section id="gameScreen">
     <div class="onlinebar" id="onlineBar">
-      <span>联机房间 <span class="ocode" id="onlineBarCode"></span></span>
+      <span id="onlineBarLabel">联机房间 <span class="ocode" id="onlineBarCode"></span></span>
       <span class="ostatus" id="onlineStatus">已连接</span>
       <span id="takeoverRow"></span>
       <button class="mini" id="copyLinkBtn2">复制邀请链接</button>
@@ -794,6 +895,10 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
           <div class="cd-halo"></div><div class="cd-ring"></div>
           <div class="dice-scene cd-scene"><div class="dice" id="diceBig"></div></div>
           <div class="cd-label" id="cdLabel"></div>
+        </div>
+        <div class="leavebanner" id="leaveBanner" role="status" aria-live="polite">
+          <span class="lbhead" id="leaveBannerHead"></span>
+          <span class="lbtext"><b id="leaveBannerTitle"></b><span id="leaveBannerSub"></span></span>
         </div>
       </div>
     </div>
@@ -821,7 +926,7 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
 <button id="updateBanner" class="hidden" type="button">有新版啦，点这里刷新到最新版</button>
 <div class="chatbackdrop" id="chatBackdrop"></div>
 <section class="chatpanel" id="chatPanel" aria-label="房间聊天" aria-hidden="true">
-  <div class="chathead"><b>房间聊天</b><span id="chatRoomCode"></span><span class="vertag">v31</span>
+  <div class="chathead"><b>房间聊天</b><span id="chatRoomCode"></span>
     <button class="chatclose" id="chatCloseBtn" type="button">收起</button></div>
   <div class="quickrow" id="quickRow">
     <button class="quickchip" data-quick="快点快点">快点快点</button>
@@ -1041,7 +1146,7 @@ musicBtn.addEventListener('click',function(){ setMusic(!musicOn); if(musicOn) SF
 
 /* ================= online state (module at the bottom) ================= */
 var online={active:false,roomCode:'',playerId:'',state:null,lastVersion:0,lastEventSeq:0,
-  processing:false,queue:[],queuedSeqs:{},handledEvents:{},localAnimSeq:0,pollTimer:null,hbTimer:null,
+  processing:false,queue:[],queuedSeqs:{},handledEvents:{},bannerSeqs:{},localAnimSeq:0,pollTimer:null,hbTimer:null,
   previewTimer:null,preview:null,previewCode:'',previewAt:0,pickId:null,boardGameId:null,drivingKey:'',leaving:false,winShownFor:'',
   roomNs:'',pollInFlight:false,failStreak:0,hbFailStreak:0,lastWriteAt:0,lastBeatAt:0,statusText:'',presenceOn:false,presenceTimer:null,
   writeChain:null,writeInFlight:0,pendingWrites:0,writeStartedAt:0};
@@ -1665,7 +1770,8 @@ function enterGameScreen(){
   document.getElementById('lobbyScreen').style.display='none';
   document.getElementById('onlineBar').classList.remove('show');
   refreshChatEntry();
-  document.getElementById('restartBtn').textContent='再来一局';
+  var rb0=document.getElementById('restartBtn');
+  rb0.textContent='再来一局'; rb0.style.display=''; rb0.disabled=false;
   document.getElementById('reselectBtn').textContent='重新选角';
   document.getElementById('winAgainBtn').textContent='再来一局';
   document.getElementById('winAgainBtn').disabled=false;
@@ -2253,7 +2359,7 @@ function roomUrl(code,ns){
     ?online.roomNs:shardNs(code));
   return 'https://mantledb.sh/v2/'+useNs+'/room-'+code;
 }
-var APP_VERSION='v31';
+var APP_VERSION='v42';
 function inviteLink(code){
   var host=window.location.hostname||'';
   if(host==='oo2311.github.io')
@@ -2509,6 +2615,21 @@ function canControlSeat(i){
   return seat.kind==='human'&&!seat.aiControlled&&seat.playerId===myPlayerId();
 }
 function isHost(){ return !!(online.state&&online.state.hostId===myPlayerId()); }
+/* 随机匹配 rooms have no host: nobody is shown as 房主, nobody presses
+   start for the others — each player taps 准备 and the 4th ready starts
+   the game in the same write. hostId stays only as an invisible
+   coordinator (room presence + driving computer-taken-over seats). */
+function isMatchedRoom(st){ return !!(st&&st.matched); }
+function mySeatIn(st){
+  if(!st||!st.seats) return null;
+  for(var i=0;i<st.seats.length;i++)
+    if(st.seats[i].playerId===myPlayerId()) return st.seats[i];
+  return null;
+}
+function iAmSeatedHuman(st){
+  var seat=mySeatIn(st);
+  return !!(seat&&seat.kind==='human'&&!seat.aiControlled);
+}
 function mySeatIndex(){
   var st=online.state; if(!st) return -1;
   for(var i=0;i<st.seats.length;i++)
@@ -2578,15 +2699,31 @@ function clearRoomSelection(){
   var row=document.getElementById('resumeRow'); if(row) row.classList.add('hidden');
   refreshOnlineGrid();
 }
-function setMode(onlineMode){
-  document.getElementById('modeSingleBtn').classList.toggle('on',!onlineMode);
-  document.getElementById('modeOnlineBtn').classList.toggle('on',onlineMode);
-  document.getElementById('singlePanel').classList.toggle('hidden',onlineMode);
-  document.getElementById('onlinePanel').classList.toggle('hidden',!onlineMode);
-  if(onlineMode){ refreshOnlineGrid(); refreshRoomCount(); }
+/* three home entries: 和BBNEXDO玩 (single) / 和ONEDOOR玩 (rooms) /
+   随机匹配 (matchmaking). Legacy boolean calls still work. */
+var homeMode='single';
+function setMode(mode){
+  if(mode===true) mode='online'; else if(mode===false) mode='single';
+  if(homeMode==='match'&&mode!=='match'&&typeof cancelMatchmaking==='function')
+    cancelMatchmaking(true); /* leaving the match page leaves the queue */
+  homeMode=mode;
+  document.getElementById('modeSingleBtn').classList.toggle('on',mode==='single');
+  document.getElementById('modeOnlineBtn').classList.toggle('on',mode==='online');
+  document.getElementById('modeMatchBtn').classList.toggle('on',mode==='match');
+  document.getElementById('singlePanel').classList.toggle('hidden',mode!=='single');
+  document.getElementById('onlinePanel').classList.toggle('hidden',mode!=='online');
+  document.getElementById('matchPanel').classList.toggle('hidden',mode!=='match');
+  if(mode==='online'){ refreshOnlineGrid(); refreshRoomCount(); refreshOnlineCount(true); }
+  if(mode==='match'){
+    var mn=document.getElementById('matchNickInput');
+    if(mn&&!mn.value) mn.value=storeGet('bbnexdoNickname')||'';
+    refreshRoomCount(); refreshOnlineCount(true);
+    if(typeof startMatchCountWatch==='function') startMatchCountWatch();
+  }else if(typeof stopMatchCountWatch==='function') stopMatchCountWatch();
 }
-document.getElementById('modeSingleBtn').addEventListener('click',function(){ SFX.pop(); setMode(false); });
-document.getElementById('modeOnlineBtn').addEventListener('click',function(){ SFX.pop(); setMode(true); });
+document.getElementById('modeSingleBtn').addEventListener('click',function(){ SFX.pop(); setMode('single'); });
+document.getElementById('modeOnlineBtn').addEventListener('click',function(){ SFX.pop(); setMode('online'); });
+document.getElementById('modeMatchBtn').addEventListener('click',function(){ SFX.pop(); setMode('match'); });
 
 function readNickname(){
   var nick=document.getElementById('nickInput').value.trim().slice(0,8);
@@ -2656,29 +2793,41 @@ async function fetchRoomCount(){
   }
   return count;
 }
+/* the always-visible home / lobby line: 在线 X 人 · 房间 Y/50.
+   Online = a presence heartbeat inside the last 90s (see below);
+   either number still loading shows … and a stats failure keeps
+   the last known number (or 0), never a hidden line. */
+var onlineCount=null;
 function renderRoomCount(){
   var lines=[document.getElementById('roomCountLine'),
              document.getElementById('lobbyRoomCount')];
+  var onlineTxt='在线 '+(onlineCount===null?'…':onlineCount)+' 人';
   lines.forEach(function(el){
     if(!el) return;
-    el.classList.remove('hidden'); /* the X/50 line never hides */
+    el.classList.remove('hidden'); /* the counts line never hides */
     if(roomCount===null){
       el.classList.remove('full');
-      el.textContent='房间 …/'+ROOM_CAP+' · 满'+ROOM_CAP+'暂停开新房';
+      el.innerHTML='<span class="ondot"></span>'+onlineTxt
+        +' · 房间 …/'+ROOM_CAP+' · 满'+ROOM_CAP+'暂停开新房';
       return;
     }
     el.classList.toggle('full',roomCount>=ROOM_CAP);
-    el.textContent=roomCount>=ROOM_CAP
-      ? '房间 '+roomCount+'/'+ROOM_CAP+' · 满啦，等一会儿再开'
-      : '房间 '+roomCount+'/'+ROOM_CAP+' · 满'+ROOM_CAP+'暂停开新房';
+    el.innerHTML='<span class="ondot"></span>'+onlineTxt+(roomCount>=ROOM_CAP
+      ? ' · 房间 '+roomCount+'/'+ROOM_CAP+' · 满啦，等一会儿再开'
+      : ' · 房间 '+roomCount+'/'+ROOM_CAP+' · 满'+ROOM_CAP+'暂停开新房');
   });
   var btn=document.getElementById('createRoomBtn');
   if(btn&&!btn.dataset.creating)
     btn.disabled=(roomCount!==null&&roomCount>=ROOM_CAP);
 }
-async function refreshRoomCount(){
+async function refreshRoomCount(force){
   renderRoomCount(); /* …/50 while loading, never blank/hidden */
   if(Date.now()<roomCountRetryAt) return roomCount; /* backing off */
+  /* the counts loop ticks every few seconds for 在线人数； the room
+     count itself only needs re-reading about every 9s (force=true
+     for the create-room cap check) */
+  if(force!==true&&roomCount!==null&&Date.now()-roomCountAt<9000)
+    return roomCount;
   try{
     roomCount=await fetchRoomCount();
     roomCountAt=Date.now(); roomCountRetryAt=0;
@@ -2695,13 +2844,136 @@ async function refreshRoomCount(){
 function roomCountLoop(){
   if(roomCountTimer) clearTimeout(roomCountTimer);
   var tick=function(){
-    var panelVisible=!document.getElementById('onlinePanel').classList.contains('hidden')
-      &&document.getElementById('selectScreen').style.display!=='none';
+    /* the counts line lives on the home screen (all three entries)
+       and in the lobby; only spend requests while it is on screen.
+       Ticks every ~4s so 在线人数 / 房间数 update by themselves —
+       nobody should have to tap or refresh to see the newest
+       number. Each refresh throttles/backoff-protects itself. */
+    var homeVisible=document.getElementById('selectScreen').style.display!=='none';
     var lobbyVisible=document.getElementById('lobbyScreen').style.display==='block';
-    if(!document.hidden&&(panelVisible||lobbyVisible)) refreshRoomCount();
-    roomCountTimer=setTimeout(tick,jitter(60000));
+    if(!document.hidden&&(homeVisible||lobbyVisible)){
+      refreshRoomCount(); refreshOnlineCount();
+    }
+    roomCountTimer=setTimeout(tick,jitter(4000));
   };
-  roomCountTimer=setTimeout(tick,jitter(60000));
+  roomCountTimer=setTimeout(tick,jitter(4000));
+}
+
+/* ---------- online people count （在线 X 人） ----------
+   Everyone with the game open heartbeats one hashed presence entry
+   every ~45s; the count trusts entries younger than 90s, closing /
+   hiding the page deletes the entry at once, and a vanished page's
+   leftover expires out of the count within ~90s. Entries are
+   sharded over 8 fresh namespaces (by player id) so neither the
+   heartbeats nor the count lists can exhaust one namespace's free
+   10,000 requests/day, and a hiccup here can never touch rooms,
+   the room count, or matchmaking. Counting lists the 8 shards —
+   only while the home / lobby line is on screen — every ~3.5s
+   while that line is being watched (match / online tab, lobby)
+   so the number is live, backing off hard on 429/5xx. */
+var ONLINE_SHARDS=8;
+var ONLINE_PRESENCE_NS='bbnexdo-ludo-online1-81a59018-s';
+var ONLINE_FRESH_MS=90*1000;
+var ONLINE_BEAT_MS=45000;
+function onlineShardNs(pid){
+  return ONLINE_PRESENCE_NS+(hashCode(pid,777)%ONLINE_SHARDS);
+}
+function onlinePresenceKey(pid){
+  return 'u-'+hashCode(pid,2166136261).toString(16)
+    +hashCode(pid,424242).toString(16);
+}
+var onlineBeatTimer=null, onlineBeatFail=0, onlinePresenceOn=false;
+async function writeOnlinePresence(){
+  if(document.hidden) return;
+  var pid=myPlayerId();
+  try{
+    var r=await fetchJson('https://mantledb.sh/v2/'+onlineShardNs(pid)
+      +'/'+onlinePresenceKey(pid),
+      {method:'POST',headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({t:Date.now()})});
+    if(!r.ok) throw httpError(r,'online-presence');
+    onlinePresenceOn=true; onlineBeatFail=0;
+    if(onlineCount!==null&&onlineCount<1){ onlineCount=1; renderRoomCount(); }
+  }catch(e){ onlineBeatFail++; }
+}
+function deleteOnlinePresence(opts){
+  if(!onlinePresenceOn&&!(opts&&opts.force)) return;
+  onlinePresenceOn=false;
+  var pid=myPlayerId();
+  var o={method:'DELETE'};
+  if(opts&&opts.keepalive) o.keepalive=true; /* page going away */
+  fetchJson('https://mantledb.sh/v2/'+onlineShardNs(pid)
+    +'/'+onlinePresenceKey(pid),o).catch(function(){});
+}
+function onlinePresenceLoop(){
+  if(onlineBeatTimer) clearTimeout(onlineBeatTimer);
+  var tick=async function(){
+    if(!document.hidden) await writeOnlinePresence();
+    var base=ONLINE_BEAT_MS;
+    if(onlineBeatFail>0)
+      base=Math.min(300000,base*Math.pow(2,Math.min(onlineBeatFail,3)));
+    onlineBeatTimer=setTimeout(tick,jitter(base));
+  };
+  onlineBeatTimer=setTimeout(tick,jitter(ONLINE_BEAT_MS));
+}
+var onlineCountAt=0, onlineCountRetryAt=0, onlineCountInFlight=false;
+async function fetchOnlineCount(){
+  var now=Date.now(), total=0, anyOk=false;
+  var jobs=[];
+  for(var s=0;s<ONLINE_SHARDS;s++)(function(shard){
+    jobs.push((async function(){
+      var ns=ONLINE_PRESENCE_NS+shard;
+      var r=await fetchJson('https://mantledb.sh/v2/list/'+ns,
+        {method:'GET',cache:'no-store'});
+      if(r.status===404){ anyOk=true; return; } /* nobody there yet */
+      if(!r.ok) throw httpError(r,'online-list');
+      anyOk=true;
+      var data=await r.json(), stale=[];
+      (data.entries||[]).forEach(function(en){
+        if(en.path.indexOf('u-')!==0) return;
+        if(en.updated_at&&now-en.updated_at<ONLINE_FRESH_MS) total++;
+        else stale.push(en.path);
+      });
+      /* opportunistic cleanup so dead entries never squat on the
+         per-namespace entry limit; rarely, a couple at a time */
+      if(stale.length&&Math.random()<0.15){
+        stale.slice(0,2).forEach(function(path){
+          fetchJson('https://mantledb.sh/v2/'+ns+'/'+path,{method:'DELETE'})
+            .catch(function(){});
+        });
+      }
+    })());
+  })(s);
+  var results=await Promise.allSettled(jobs);
+  var failed=results.filter(function(x){ return x.status==='rejected'; });
+  if(!anyOk&&failed.length) throw failed[0].reason;
+  /* my own heartbeat may not have landed yet: I am online too */
+  if(!document.hidden&&total<1) total=1;
+  return total;
+}
+async function refreshOnlineCount(force){
+  renderRoomCount();
+  if(onlineCountInFlight) return onlineCount;
+  if(Date.now()<onlineCountRetryAt) return onlineCount; /* backing off */
+  /* near-realtime while the 在线人数 line is being watched (match /
+     online tab, lobby): re-read every ~3.5s so people arriving or
+     leaving show up on their own. The single-player tab, where
+     nobody is counting heads, re-reads every ~15s to save quota. */
+  var watching=(typeof homeMode!=='undefined'&&homeMode!=='single')
+    ||document.getElementById('lobbyScreen').style.display==='block';
+  if(!force&&onlineCount!==null
+     &&Date.now()-onlineCountAt<(watching?3500:15000))
+    return onlineCount;
+  onlineCountInFlight=true;
+  try{
+    onlineCount=await fetchOnlineCount();
+    onlineCountAt=Date.now(); onlineCountRetryAt=0;
+  }catch(e){
+    if(onlineCount===null) onlineCount=document.hidden?0:1;
+    onlineCountRetryAt=Date.now()+90000;
+  }finally{ onlineCountInFlight=false; }
+  renderRoomCount();
+  return onlineCount;
 }
 /* host keeps the room's presence entry fresh; guests never write it.
    The moment the room stops being live (finished / closed / idle /
@@ -2769,6 +3041,10 @@ function presenceLoop(){
    so her room leaves the count immediately instead of lingering.
    Coming back re-adds it via the visibilitychange handler below. */
 function dropPresenceOnHide(){
+  /* online-people presence + matchmaking queue spot go at once too,
+     so a closed / hidden page never inflates 在线人数 or the queue */
+  deleteOnlinePresence({keepalive:true});
+  if(typeof matchDropOnHide==='function') matchDropOnHide();
   if(!online.active||!online.roomCode||online.leaving) return;
   if(!online.state||online.state.hostId!==myPlayerId()) return;
   if(online.presenceOn) deletePresence(online.roomCode,{keepalive:true});
@@ -2786,7 +3062,7 @@ async function createRoom(){
   try{
     /* 50-room cap: check the live count first (joining an existing
        room is never blocked). Stats failure fails open. */
-    var count=await refreshRoomCount();
+    var count=await refreshRoomCount(true);
     if(count!==null&&count>=ROOM_CAP){
       setOnlineMsg('房间满啦（'+count+'/'+ROOM_CAP+'），等一会儿再开吧',true);
       return;
@@ -2836,6 +3112,12 @@ async function previewRoom(code,silent){
     }
     var mine=st.seats.some(function(x){ return x.playerId===myPlayerId(); });
     if(mine) return st;
+    if(isMatchedRoom(st)){
+      if(!silent) setOnlineMsg(st.phase==='lobby'
+        ?'这是随机匹配的房间，不能中途加入哦，去随机匹配排队吧'
+        :'这局随机匹配已经开局啦，去随机匹配排下一局吧',true);
+      return st;
+    }
     if(st.phase==='lobby'){
       document.getElementById('createRoomBtn').textContent='自己另外创建房间';
       document.getElementById('onlineHint').textContent='找到朋友的房间啦，填昵称、选宝宝，点下面「加入房间」';
@@ -2875,6 +3157,7 @@ async function joinRoom(code){
       clearRoomSelection();
       setOnlineMsg('房间太久没人动，已经自动结束啦',true); return;
     }
+    if(isMatchedRoom(st)) return; /* matched rooms take no walk-ins */
     if(st.phase!=='lobby'||st.seats.length>=4) return; /* message already shown */
     var nick=readNickname();
     if(!nick){ setOnlineMsg('先填一下你的昵称吧',true); return; }
@@ -2885,7 +3168,7 @@ async function joinRoom(code){
     setOnlineMsg('正在加入房间…');
     var pick=online.pickId;
     var res=await transactRoom(code,function(draft){
-      if(draft.phase!=='lobby'||draft.seats.length>=4) return false;
+      if(draft.matched||draft.phase!=='lobby'||draft.seats.length>=4) return false;
       if(draft.seats.some(function(x){ return x.charId===pick; })) return false;
       if(draft.seats.some(function(x){ return x.playerId===myPlayerId(); })) return false;
       var now=Date.now();
@@ -2923,8 +3206,9 @@ async function reclaimSeat(code){
       seat.lastSeen=Date.now();
       if(seat.aiControlled&&draft.phase!=='finished'){
         seat.aiControlled=false;
+        if(draft.matched&&draft.phase==='lobby') seat.ready=false;
         if(draft.phase==='playing')
-          pushEvent(draft,{type:'log',seat:draft.seats.indexOf(seat),
+          pushEvent(draft,{type:'log',seat:draft.seats.indexOf(seat),notice:'back',
             log:seat.nickname+' 回来啦，继续自己玩'});
       }
       return true;
@@ -2951,8 +3235,9 @@ function enterRoom(code,state){
   online.active=true; online.leaving=false; online.roomCode=code;
   if(!online.roomNs) online.roomNs=shardNs(code);
   online.lastVersion=0; online.lastEventSeq=0; online.queue=[]; online.queuedSeqs={};
-  online.handledEvents={}; online.boardGameId=null; online.winShownFor='';
+  online.handledEvents={}; online.bannerSeqs={}; online.boardGameId=null; online.winShownFor='';
   online.failStreak=0; online.hbFailStreak=0; online.presenceOn=false;
+  online.lastPhase=''; matchReadyPending=false; lobbyRenderSig='';
   online.writeChain=null; online.writeInFlight=0; online.pendingWrites=0;
   online.deferredState=null;
   chatReset(code); refreshChatEntry();
@@ -2964,6 +3249,7 @@ function enterRoom(code,state){
   handleOnlineState(state);
   startOnlineLoops();
   writePresence().then(refreshRoomCount); presenceLoop();
+  refreshOnlineCount(true); /* lobby line shows fresh 在线人数 */
 }
 function stopOnlineLoops(){
   if(online.pollTimer) clearTimeout(online.pollTimer);
@@ -3090,6 +3376,11 @@ function startOnlineLoops(){
    of waiting out the slow hidden-tab cadence */
 document.addEventListener('visibilitychange',function(){
   if(document.hidden){ dropPresenceOnHide(); return; }
+  /* back on screen: I count as online again right away, and the
+     counts line re-reads at once instead of waiting for its tick */
+  writeOnlinePresence().then(function(){ refreshOnlineCount(true); });
+  refreshRoomCount();
+  if(typeof matchResumeOnShow==='function') matchResumeOnShow();
   if(online.active&&!online.leaving){
     schedulePoll(0);
     if(Date.now()-online.lastBeatAt>15000&&Date.now()-online.lastWriteAt>15000)
@@ -3114,21 +3405,30 @@ async function closeIdleRoomHere(){
   }finally{ online.idleClosing=false; }
 }
 function roomClosed(st){
+  var wasMatched=isMatchedRoom(st)||isMatchedRoom(online.state);
   stopOnlineLoops();
   if(online.roomCode) deletePresence(online.roomCode).then(refreshRoomCount);
   online.active=false; online.state=null; online.boardGameId=null; online.roomNs='';
   online.roomCode='';
   storeDel('bbnexdoRoomSession');
   clearRoomSelection();
-  backToSelect(); setMode(true);
-  setOnlineMsg(st&&st.closedReason==='idle'
-    ?'房间太久没人动，已经自动结束啦'
-    :'房间已经关闭啦，可以重新创建一个',true);
+  backToSelect(); setMode(wasMatched?'match':true);
+  var closedMsg=(st&&st.closedReason==='matchLeft')
+    ?'有人退出匹配啦，这局散了，重新匹配吧'
+    :(st&&st.closedReason==='idle'
+      ?(wasMatched?'匹配太久没人动，已经自动结束啦，重新匹配吧'
+                  :'房间太久没人动，已经自动结束啦')
+      :(wasMatched?'这局匹配已经结束啦，重新匹配吧'
+                  :'房间已经关闭啦，可以重新创建一个'));
+  if(wasMatched) setMatchMsg(closedMsg,true);
+  else setOnlineMsg(closedMsg,true);
 }
 function leaveOnlineRoom(){
   if(!online.active){ backToSelect(); return; }
   var code=online.roomCode, ns=online.roomNs, pid=myPlayerId();
   var wasHost=!!(online.state&&online.state.hostId===pid);
+  var wasMatched=isMatchedRoom(online.state);
+  var wasMatchedLobby=wasMatched&&online.state.phase==='lobby';
   /* host leaving: drop the room from the count RIGHT NOW, before the
      seat-handover write below — opening a room and immediately
      exiting must not leave it counted. If friends remain, the new
@@ -3150,8 +3450,10 @@ function leaveOnlineRoom(){
   try{
     window.history.replaceState(null,'',window.location.pathname);
   }catch(e){}
-  backToSelect(); setMode(true);
-  setOnlineMsg('已经离开房间啦');
+  backToSelect(); setMode(wasMatched?'match':true);
+  if(wasMatchedLobby) setMatchMsg('已经退出匹配啦');
+  else if(wasMatched) setMatchMsg('已经离开这局啦，电脑接手你的宝宝');
+  else setOnlineMsg('已经离开房间啦');
   online.leaving=false;
   /* background sync: hand my seat to the computer / close the room
      if I was the last human. Skipped if I already rejoined this
@@ -3165,7 +3467,12 @@ function leaveOnlineRoom(){
         draft.seats.forEach(function(x,i){ if(x.playerId===pid) idx=i; });
         if(idx<0) return false;
         var seat=draft.seats[idx];
-        if(draft.phase==='lobby'){
+        if(draft.matched&&draft.phase==='lobby'){
+          /* a matched lobby cannot refill the empty seat, so one
+             player leaving dissolves the match for everyone instead
+             of leaving three people waiting forever */
+          draft.phase='closed'; draft.closedReason='matchLeft';
+        }else if(draft.phase==='lobby'){
           draft.seats.splice(idx,1);
           var humans=draft.seats.filter(function(x){ return x.kind==='human'; });
           if(!humans.length){ draft.phase='closed'; }
@@ -3183,7 +3490,7 @@ function leaveOnlineRoom(){
             return x.kind==='human'&&!x.aiControlled; });
           if(!humansLeft.length) draft.phase='closed';
           else if(draft.phase==='playing')
-            pushEvent(draft,{type:'log',seat:idx,
+            pushEvent(draft,{type:'log',seat:idx,notice:'leave',
               log:seat.nickname+' 离开啦，电脑接手这个宝宝'});
         }
         return true;
@@ -3231,32 +3538,45 @@ document.getElementById('copyLinkBtn').addEventListener('click',function(){ copy
 document.getElementById('copyLinkBtn2').addEventListener('click',function(){ copyInvite(this); });
 
 var lobbyRenderSig='';
+var matchReadyPending=false;
 function renderLobby(st){
   document.getElementById('selectScreen').style.display='none';
   document.getElementById('gameScreen').style.display='none';
   document.getElementById('lobbyScreen').style.display='block';
   document.getElementById('winOverlay').classList.remove('show');
+  var matched=isMatchedRoom(st);
+  var readyCount=st.seats.filter(function(x){ return !!x.ready; }).length;
+  /* chrome first (also on a seat-list cache hit below): a matched lobby
+     has no room code, no invite link and no host — just 准备 */
+  document.getElementById('lobbyTitle').innerHTML=matched
+    ?'匹配<span class="accent">大厅</span>'
+    :'等待<span class="accent">大厅</span>';
+  document.getElementById('lobbyRoomCodeWrap').style.display=matched?'none':'';
+  document.getElementById('lobbyInviteCard').style.display=matched?'none':'';
   document.getElementById('lobbyCode').textContent=st.roomCode;
   document.getElementById('inviteLinkInput').value=inviteLink(st.roomCode);
-  document.getElementById('lobbyPlayersTitle').textContent=
-    '已加入的玩家（'+st.seats.length+'/4）';
+  document.getElementById('lobbyPlayersTitle').textContent=matched
+    ?'匹配到的玩家（'+st.seats.length+'/4）· 已准备 '+readyCount+'/4'
+    :'已加入的玩家（'+st.seats.length+'/4）';
+  document.getElementById('leaveLobbyBtn').textContent=matched?'退出匹配':'离开房间';
   var now=Date.now(), list=document.getElementById('seatList');
   /* identical lobby = no rebuild: re-creating every seat row re-decodes
      every head image and reflows the list, which froze chat taps */
-  var sig=st.roomCode+'|'+st.hostId+'|'+st.seats.map(function(seat){
+  var sig=st.roomCode+'|'+(matched?'m':'')+'|'+st.hostId+'|'+st.seats.map(function(seat){
     var on=seat.kind==='human'&&(now-(seat.lastSeen||0)<STALE_MS);
     var bub=(typeof chat!=='undefined'&&chat&&seat.playerId)?chat.bubbles[seat.playerId]:null;
     return seat.charId+','+seat.nickname+','+seat.kind+','+(seat.playerId||'')+','
-      +(on?1:0)+','+((bub&&bub.until>now)?bub.text:'');
+      +(on?1:0)+','+(seat.ready?1:0)+','+(seat.aiControlled?1:0)+','
+      +((bub&&bub.until>now)?bub.text:'');
   }).join(';')+'|'+Object.keys(lobbySeatPending).join(',')
     ;
-  if(sig===lobbyRenderSig&&list.children.length===st.seats.length) return;
+  if(sig!==lobbyRenderSig||list.children.length!==st.seats.length){
   lobbyRenderSig=sig;
   list.innerHTML='';
   st.seats.forEach(function(seat,i){
     var c=charById(seat.charId);
     var row=document.createElement('div');
-    row.className='seatrow';
+    row.className='seatrow'+(matched&&seat.ready?' ready':'');
     if(online.justAddedAi&&online.justAddedAi.charId===seat.charId
        &&Date.now()-online.justAddedAi.at<900){
       row.classList.add('justadded');
@@ -3265,27 +3585,38 @@ function renderLobby(st){
     row.style.setProperty('--c',c.color); row.style.setProperty('--tint',c.tint);
     if(seat.playerId) row.dataset.pid=seat.playerId;
     var onlineNow=seat.kind==='human'&&(now-(seat.lastSeen||0)<STALE_MS);
-    var tag=seat.kind==='ai'?'电脑'
-      :(seat.playerId===st.hostId?'房主':(onlineNow?'在线':'可能掉线'));
+    var tag, tagCls='';
+    if(matched){
+      /* who is ready is the whole point of this lobby; no 房主 tag */
+      if(seat.aiControlled){ tag='电脑托管'; tagCls=seat.ready?' ready':' off'; }
+      else if(seat.ready){ tag='已准备'; tagCls=' ready'; }
+      else if(!onlineNow){ tag='未准备 · 可能掉线'; tagCls=' off'; }
+      else { tag='未准备'; tagCls=' notready'; }
+    }else{
+      tag=seat.kind==='ai'?'电脑'
+        :(seat.playerId===st.hostId?'房主':(onlineNow?'在线':'可能掉线'));
+      tagCls=(seat.kind==='human'&&!onlineNow?' off':'');
+    }
     var who=seat.playerId===myPlayerId()?'（你）':'';
     var bubble=(typeof chat!=='undefined'&&chat&&seat.playerId)?chat.bubbles[seat.playerId]:null;
     row.innerHTML='<div class="shead">'+headImgSmall(seat.charId)+'</div>'
       +(bubble&&bubble.until>Date.now()
         ?'<span class="lobbybubble">'+escHtml(bubble.text)+'</span>':'')
       +'<div class="smeta"><b>'+escHtml(seat.nickname)+who+'</b><span>'+c.name+'</span></div>'
-      +'<span class="stag'+(seat.kind==='human'&&!onlineNow?' off':'')+'">'+tag+'</span>'
-      +(isHost()&&seat.kind==='ai'
+      +'<span class="stag'+tagCls+'">'+tag+'</span>'
+      +(!matched&&isHost()&&seat.kind==='ai'
         ?'<button class="sremove" data-remove-ai="'+seat.charId+'" aria-label="移除BBNEXDO（电脑）">×</button>':'');
     list.appendChild(row);
   });
   list.querySelectorAll('[data-remove-ai]').forEach(function(b){
     b.addEventListener('click',function(){ removeAiSeat(b.dataset.removeAi); });
   });
-  /* host: add computer seats with unchosen babies */
+  }
+  /* host: add computer seats with unchosen babies (never in a match) */
   var addCard=document.getElementById('addAiCard');
   var chosen={}; st.seats.forEach(function(x){ chosen[x.charId]=1; });
   var free=CHARS.filter(function(c){ return !chosen[c.id]; });
-  if(isHost()&&st.seats.length<4&&free.length){
+  if(!matched&&isHost()&&st.seats.length<4&&free.length){
     addCard.classList.remove('hidden');
     var row2=document.getElementById('addAiRow'); row2.innerHTML='';
     free.forEach(function(c){
@@ -3306,13 +3637,32 @@ function renderLobby(st){
   }else addCard.classList.add('hidden');
   var startBtn=document.getElementById('lobbyStartBtn');
   var hint=document.getElementById('lobbyHint');
-  if(isHost()){
+  if(matched){
+    /* my own 准备 button: tap to ready up, tap again to cancel;
+       the 4th ready starts the game for everyone at once */
+    var mine=mySeatIn(st);
+    var iReady=!!(mine&&mine.ready);
+    startBtn.style.display='';
+    startBtn.classList.toggle('isready',iReady);
+    startBtn.disabled=matchReadyPending||!iAmSeatedHuman(st);
+    startBtn.textContent=matchReadyPending
+      ?(iReady?'正在取消…':'正在准备…')
+      :(iReady?'已准备 ✓（点我取消）':'准备');
+    hint.textContent=readyCount>=4
+      ?'4 个人都准备好啦，马上开局！'
+      :(iReady
+        ?'你已准备好啦，等其他人准备（'+readyCount+'/4）'
+        :'点「准备」，4 个人都准备好就自动开局啦（已准备 '+readyCount+'/4）');
+  }else if(isHost()){
+    startBtn.classList.remove('isready');
     startBtn.style.display='';
     startBtn.disabled=st.seats.length<2||Object.keys(lobbySeatPending).length>0;
+    startBtn.textContent='开始游戏';
     hint.textContent=st.seats.length<2
       ?'把邀请链接发给朋友，或者加个BBNEXDO（电脑）补位，就能开始啦'
       :'人到齐啦？点开始游戏吧（'+st.seats.length+' 个宝宝参赛）';
   }else{
+    startBtn.classList.remove('isready');
     startBtn.style.display='none';
     hint.textContent='等房主开始游戏…朋友到齐了房主会点开始';
   }
@@ -3398,7 +3748,7 @@ function addAiSeat(charId){
   SFX.pop();
   online.justAddedAi={charId:charId,at:Date.now()};
   var ok=optimisticLobbySeat('add:'+charId,function(draft){
-    if(draft.phase!=='lobby'||draft.hostId!==myPlayerId()) return false;
+    if(draft.matched||draft.phase!=='lobby'||draft.hostId!==myPlayerId()) return false;
     if(draft.seats.length>=4) return false;
     if(draft.seats.some(function(x){ return x.charId===charId; })) return false;
     draft.seats.push({playerId:null,nickname:'电脑',charId:charId,kind:'ai',
@@ -3413,7 +3763,7 @@ function removeAiSeat(charId){
   if(lobbySeatPending['rm:'+charId]) return;
   SFX.pop();
   optimisticLobbySeat('rm:'+charId,function(draft){
-    if(draft.phase!=='lobby'||draft.hostId!==myPlayerId()) return false;
+    if(draft.matched||draft.phase!=='lobby'||draft.hostId!==myPlayerId()) return false;
     var idx=-1;
     draft.seats.forEach(function(x,i){
       if(x.charId===charId&&x.kind==='ai') idx=i;
@@ -3425,7 +3775,48 @@ function removeAiSeat(charId){
     return !st.seats.some(function(x){ return x.charId===charId&&x.kind==='ai'; });
   });
 }
+/* 随机匹配: my 准备 toggle. Setting (not flipping) my ready flag keeps
+   the write idempotent under transactRoom retries, and the write that
+   makes all 4 ready starts the game in the same transaction — nobody
+   is host, nobody presses start for anyone else. */
+async function toggleMatchReady(){
+  var st=online.state;
+  if(matchReadyPending||!st||!isMatchedRoom(st)||st.phase!=='lobby') return;
+  var mine=mySeatIn(st);
+  if(!mine||!iAmSeatedHuman(st)) return;
+  var target=!mine.ready;
+  matchReadyPending=true; renderLobby(st);
+  ac(); if(target) SFX.select(); else SFX.pop();
+  try{
+    var res=await transactRoom(online.roomCode,function(draft){
+      if(!draft.matched||draft.phase!=='lobby') return false;
+      var seat=null;
+      draft.seats.forEach(function(x){
+        if(x.playerId===myPlayerId()) seat=x; });
+      if(!seat||seat.kind!=='human'||seat.aiControlled) return false;
+      seat.ready=target;
+      if(target&&draft.seats.length===4
+         &&draft.seats.every(function(x){ return !!x.ready; })){
+        var keepSeq=(draft.game&&draft.game.eventSeq)||0;
+        draft.game=freshGame(draft.seats.length);
+        draft.game.eventSeq=keepSeq;
+        draft.game.log='4 个人都准备好啦，游戏开始！先把 4 个宝宝都送回家的一家获胜';
+        draft.phase='playing';
+        pushEvent(draft,{type:'start',seat:0,log:draft.game.log});
+      }
+      return true;
+    });
+    if(res.state) handleOnlineState(res.state);
+  }catch(e){
+    document.getElementById('lobbyHint').textContent='网络不太好，再点一次准备吧';
+  }finally{
+    matchReadyPending=false;
+    if(online.active&&online.state&&online.state.phase==='lobby')
+      renderLobby(online.state);
+  }
+}
 document.getElementById('lobbyStartBtn').addEventListener('click',async function(){
+  if(isMatchedRoom(online.state)){ toggleMatchReady(); return; }
   if(Object.keys(lobbySeatPending).length){
     document.getElementById('lobbyHint').textContent='宝宝正在坐进来，稍等一下下再开始';
     return;
@@ -3433,7 +3824,7 @@ document.getElementById('lobbyStartBtn').addEventListener('click',async function
   ac(); SFX.launch();
   try{
     var res=await transactRoom(online.roomCode,function(draft){
-      if(draft.phase!=='lobby'||draft.hostId!==myPlayerId()) return false;
+      if(draft.matched||draft.phase!=='lobby'||draft.hostId!==myPlayerId()) return false;
       if(draft.seats.length<2) return false;
       var keepSeq=(draft.game&&draft.game.eventSeq)||0;
       draft.game=freshGame(draft.seats.length);
@@ -3445,19 +3836,43 @@ document.getElementById('lobbyStartBtn').addEventListener('click',async function
     if(res.state) handleOnlineState(res.state);
   }catch(e){ setOnlineStatus('网络不太好，再试一次'); }
 });
-/* host: rematch after a win, or back to lobby mid-game */
+/* rematch after a win, or back to lobby mid-game. Normal rooms: host
+   only. Matched rooms have no host: after a finished game anyone can
+   send everyone back to the 匹配大厅 to ready up again; mid-game a
+   match cannot be reset by anybody. */
 async function onlineRestartOrLobby(){
   var st=online.state; if(!st) return;
-  if(!isHost()){ say('等房主来操作哦'); return; }
+  var matched=isMatchedRoom(st);
+  if(matched){
+    if(st.phase!=='finished'){ say('这局打完才能再来一局哦'); return; }
+    if(!iAmSeatedHuman(st)){ say('等其他人回大厅准备哦'); return; }
+  }else if(!isHost()){ say('等房主来操作哦'); return; }
   if(online.restarting) return;
   online.restarting=true;
   document.getElementById('winOverlay').classList.remove('show');
   /* instant visible response; the room syncs behind it */
   var rb=document.getElementById('restartBtn'), label=rb.textContent;
-  var busyTxt=st.phase==='finished'?'正在再来一局…':'正在回到大厅…';
+  var busyTxt=matched?'正在回匹配大厅…'
+    :(st.phase==='finished'?'正在再来一局…':'正在回到大厅…');
   rb.disabled=true; rb.textContent=busyTxt; setOnlineStatus(busyTxt);
+  var wb=document.getElementById('winAgainBtn');
+  if(wb) wb.disabled=true;
   try{
     var res=await transactRoom(online.roomCode,function(draft){
+      if(draft.matched){
+        if(draft.phase!=='finished') return false;
+        var seat=null;
+        draft.seats.forEach(function(x){
+          if(x.playerId===myPlayerId()) seat=x; });
+        if(!seat||seat.kind!=='human'||seat.aiControlled) return false;
+        draft.phase='lobby';
+        /* everyone readies up again; a computer-taken-over seat is
+           ready by default so a dropped player cannot block the
+           rematch (coming back in person un-readies it, see
+           reclaimSeat) */
+        draft.seats.forEach(function(x){ x.ready=!!x.aiControlled; });
+        return true;
+      }
       if(draft.hostId!==myPlayerId()) return false;
       if(draft.phase==='finished'){
         var keepSeq=draft.game.eventSeq||0;
@@ -3472,9 +3887,9 @@ async function onlineRestartOrLobby(){
       return true;
     });
     if(res.state) handleOnlineState(res.state);
-    else{ rb.disabled=false; rb.textContent=label; }
+    else{ rb.disabled=false; rb.textContent=label; if(wb) wb.disabled=false; }
   }catch(e){
-    rb.disabled=false; rb.textContent=label;
+    rb.disabled=false; rb.textContent=label; if(wb) wb.disabled=false;
     setOnlineStatus('网络不太好，再试一次');
   }finally{ online.restarting=false; }
 }
@@ -3488,6 +3903,14 @@ function syncPlayerMeta(st){
     pl.isHuman=seat.kind==='human';
     pl.isMine=seat.playerId===myPlayerId()&&!seat.aiControlled;
   });
+}
+function syncOnlineBar(st){
+  var matched=isMatchedRoom(st);
+  document.getElementById('onlineBarLabel').innerHTML=matched
+    ?'随机匹配'
+    :'联机房间 <span class="ocode" id="onlineBarCode">'+escHtml(st.roomCode)+'</span>';
+  /* a matched game is already full: no invite link to hand out */
+  document.getElementById('copyLinkBtn2').style.display=matched?'none':'';
 }
 function buildOnlineBoard(st){
   gameToken++;
@@ -3506,9 +3929,10 @@ function buildOnlineBoard(st){
   document.getElementById('lobbyScreen').style.display='none';
   document.getElementById('gameScreen').style.display='block';
   document.getElementById('onlineBar').classList.add('show');
-  document.getElementById('onlineBarCode').textContent=st.roomCode;
+  syncOnlineBar(st);
   document.getElementById('winOverlay').classList.remove('show');
   buildBoard(); buildPieces(); showDice(diceValue,false); hideCenterDice();
+  hideLeaveBanner();
   window.scrollTo(0,0);
 }
 function applySnapshot(st){
@@ -3526,10 +3950,12 @@ function applyOnlineUI(st){
   var g=st.game, pl=players[current];
   if(!pl) return;
   var c=charById(pl.charId), mine=canControlSeat(current);
-  document.getElementById('onlineBarCode').textContent=st.roomCode;
-  /* takeover buttons: host can hand a long-silent friend's seat to the computer */
+  syncOnlineBar(st);
+  /* takeover buttons: hand a long-silent player's seat to the
+     computer — the host in a normal room, anyone seated in a match */
   var tRow=document.getElementById('takeoverRow'); tRow.innerHTML='';
-  if(isHost()&&st.phase==='playing'){
+  if(st.phase==='playing'&&(isHost()
+     ||(isMatchedRoom(st)&&iAmSeatedHuman(st)))){
     var now=Date.now();
     st.seats.forEach(function(seat,i){
       if(seat.kind==='human'&&!seat.aiControlled&&seat.playerId!==myPlayerId()
@@ -3545,10 +3971,23 @@ function applyOnlineUI(st){
   var restartBtn=document.getElementById('restartBtn');
   var reselectBtn=document.getElementById('reselectBtn');
   reselectBtn.textContent='退出房间';
-  if(st.phase==='finished'){
+  if(isMatchedRoom(st)){
+    /* no host: mid-game nobody can reset the match; once finished,
+       anyone can take everyone back to the ready lobby */
+    if(st.phase==='finished'){
+      restartBtn.style.display='';
+      restartBtn.textContent='回匹配大厅';
+      restartBtn.disabled=!iAmSeatedHuman(st);
+    }else{
+      restartBtn.style.display='none';
+      restartBtn.disabled=true;
+    }
+  }else if(st.phase==='finished'){
+    restartBtn.style.display='';
     restartBtn.textContent=isHost()?'再来一局':'等房主再来一局';
     restartBtn.disabled=!isHost();
   }else{
+    restartBtn.style.display='';
     restartBtn.textContent=isHost()?'回到大厅':'等房主操作';
     restartBtn.disabled=!isHost();
   }
@@ -3560,8 +3999,11 @@ function applyOnlineUI(st){
     var key=g.id+'-'+g.winner;
     if(online.winShownFor!==key){
       online.winShownFor=key;
-      document.getElementById('winAgainBtn').textContent=isHost()?'再来一局':'等房主再来一局';
-      document.getElementById('winAgainBtn').disabled=!isHost();
+      document.getElementById('winAgainBtn').textContent=isMatchedRoom(st)
+        ?'回大厅再来一局'
+        :(isHost()?'再来一局':'等房主再来一局');
+      document.getElementById('winAgainBtn').disabled=isMatchedRoom(st)
+        ?!iAmSeatedHuman(st):!isHost();
       document.getElementById('winReselectBtn').textContent='退出房间';
       winGame(players[g.winner]);
     }
@@ -3601,6 +4043,8 @@ function handleOnlineState(st){
       pageLock.savedY=0; syncPageLockToViewport();
     }else document.body.style.top='0px';
   }
+  if(online.lastPhase==='lobby'&&st.phase==='playing'&&isMatchedRoom(st))
+    SFX.launch(); /* 4th 准备 landed: the match starts for everyone */
   online.lastPhase=st.phase;
   online.lastVersion=st.version;
   online.state=st;
@@ -3620,6 +4064,7 @@ function handleOnlineState(st){
     if(online.boardGameId) gameToken++;
     online.boardGameId=null; online.winShownFor='';
     gameOver=true; busy=false; awaitingMove=false; hideCenterDice();
+    hideLeaveBanner();
     renderLobby(st);
     return;
   }
@@ -3638,11 +4083,65 @@ function handleOnlineState(st){
   var unseen=(st.game.events||[]).filter(function(ev){
     return ev.seq>online.lastEventSeq&&!online.queuedSeqs[ev.seq];
   });
-  unseen.forEach(function(ev){ online.queuedSeqs[ev.seq]=1; online.queue.push(ev); });
+  unseen.forEach(function(ev){ online.queuedSeqs[ev.seq]=1; online.queue.push(ev);
+    /* leave/takeover/comeback banner shows right away, not behind
+       dice/move animations in the queue (a busy or backgrounded tab
+       could delay it past noticing, or an own-action seq jump could
+       skip it entirely); deduped by seq in showLeaveBanner */
+    var notice=ev.notice
+      ||(ev.type==='log'&&/离开啦/.test(ev.log||'')?'leave'
+        :ev.type==='log'&&/掉线啦/.test(ev.log||'')?'takeover'
+        :ev.type==='log'&&/回来啦/.test(ev.log||'')?'back':'');
+    if(notice) showLeaveBanner(notice,ev.seat,ev.seq);
+  });
   if(online.processing) return;
   if(unseen.length){ processOnlineQueue(); return; }
   applySnapshot(st); applyOnlineUI(st);
   maybeDriveOnline();
+}
+/* board-middle banner when a player leaves / is handed to the
+   computer / comes back, so everyone still playing actually sees
+   it happen instead of only a one-line log under the board.
+   Notices queue up and show one at a time, ~3.6s each. */
+var leaveBannerQueue=[], leaveBannerTimer=null;
+function showLeaveBanner(kind,seatIdx,seq){
+  var pl=players[seatIdx]; if(!pl) return;
+  if(seq){ if(online.bannerSeqs[seq]) return; online.bannerSeqs[seq]=1; }
+  var c=charById(pl.charId), nick=pl.nickname||'有位朋友';
+  var title,sub;
+  if(kind==='back'){ title=nick+' 回来啦'; sub='继续自己玩啦，其他人继续'; }
+  else if(kind==='takeover'){ title=nick+' 好像掉线啦';
+    sub='电脑先替她玩'+(c?'（'+c.name+'）':'')+'，其他人继续'; }
+  else{ title=nick+' 离开啦';
+    sub='电脑接手这个宝宝'+(c?'（'+c.name+'）':'')+'，其他人继续玩'; }
+  leaveBannerQueue.push({kind:kind,title:title,sub:sub,
+    charId:pl.charId,tint:c?c.tint:''});
+  if(!leaveBannerTimer) nextLeaveBanner();
+}
+function nextLeaveBanner(){
+  var el=document.getElementById('leaveBanner');
+  var item=leaveBannerQueue.shift();
+  if(!el||!item){ leaveBannerTimer=null; return; }
+  var head=document.getElementById('leaveBannerHead');
+  head.innerHTML=headImgSmall(item.charId);
+  head.style.setProperty('--tint',item.tint||'#ffe3e8');
+  document.getElementById('leaveBannerTitle').textContent=item.title;
+  document.getElementById('leaveBannerSub').textContent=item.sub;
+  el.classList.toggle('back',item.kind==='back');
+  el.classList.remove('show');
+  void el.offsetWidth; /* restart the pop-in for back-to-back notices */
+  el.classList.add('show');
+  SFX.pop();
+  leaveBannerTimer=setTimeout(function(){
+    el.classList.remove('show');
+    leaveBannerTimer=setTimeout(nextLeaveBanner,320);
+  },3600);
+}
+function hideLeaveBanner(){
+  leaveBannerQueue=[];
+  if(leaveBannerTimer){ clearTimeout(leaveBannerTimer); leaveBannerTimer=null; }
+  var el=document.getElementById('leaveBanner');
+  if(el) el.classList.remove('show');
 }
 async function processOnlineQueue(){
   if(online.processing) return;
@@ -3672,6 +4171,14 @@ async function processOnlineQueue(){
         busy=false;
       }else if(ev.log){
         say(ev.log);
+        /* leave / takeover / comeback news gets the board banner;
+           the log-text fallback covers friends still on an older
+           cached version that sends no notice field */
+        var notice=ev.notice
+          ||(ev.type==='log'&&/离开啦/.test(ev.log)?'leave'
+            :ev.type==='log'&&/掉线啦/.test(ev.log)?'takeover'
+            :ev.type==='log'&&/回来啦/.test(ev.log)?'back':'');
+        if(notice) showLeaveBanner(notice,ev.seat,ev.seq);
       }
       /* settle on the event's authoritative snapshot */
       if(online.state&&online.boardGameId===online.state.game.id){
@@ -3898,12 +4405,24 @@ async function takeoverSeat(idx){
   SFX.pop();
   try{
     var res=await transactRoom(online.roomCode,function(draft){
-      if(draft.hostId!==myPlayerId()||draft.phase!=='playing') return false;
+      if(draft.phase!=='playing') return false;
       var seat=draft.seats[idx];
       if(!seat||seat.kind!=='human'||seat.aiControlled) return false;
+      if(draft.hostId!==myPlayerId()){
+        /* matched rooms have no host: any seated player may hand a
+           silent seat to the computer, and quietly takes over as
+           the invisible coordinator if that seat was coordinating */
+        if(!draft.matched) return false;
+        var me=null;
+        draft.seats.forEach(function(x){
+          if(x.playerId===myPlayerId()) me=x; });
+        if(!me||me.kind!=='human'||me.aiControlled
+           ||seat.playerId===myPlayerId()) return false;
+        if(draft.hostId===seat.playerId) draft.hostId=myPlayerId();
+      }
       seat.aiControlled=true;
       draft.game.log=seat.nickname+' 好像掉线啦，电脑先替她玩，回来还能接手';
-      pushEvent(draft,{type:'log',seat:idx,log:draft.game.log});
+      pushEvent(draft,{type:'log',seat:idx,notice:'takeover',log:draft.game.log});
       return true;
     });
     if(res.state) handleOnlineState(res.state);
@@ -3952,7 +4471,8 @@ function updateChatBadge(){
     if(el.classList.contains('hidden')!==hide) el.classList.toggle('hidden',hide);
   });
   var codeEl=document.getElementById('chatRoomCode');
-  var codeTxt=online.roomCode?('房间 '+online.roomCode):'';
+  var codeTxt=isMatchedRoom(online.state)?'随机匹配'
+    :(online.roomCode?('房间 '+online.roomCode):'');
   if(codeEl&&codeEl.textContent!==codeTxt) codeEl.textContent=codeTxt;
 }
 /* entry buttons live in the turn bar (in-game) and the lobby seat card,
@@ -4835,6 +5355,488 @@ document.addEventListener('pointerdown',function(e){
 });
 renderChatMessages(true);
 
+/* ---------- random matchmaking （随机匹配） ----------
+   One queue document in its own fresh namespace. A player fills a
+   nickname and joins the queue; matching is fixed at 4 players.
+   When 4 fresh waiters are queued, the earliest waiter claims the
+   group, creates the room already in the 匹配大厅 (matched:true,
+   everyone ready:false) and writes a match record the others pick
+   up on their next poll to enter the same lobby. There is no host:
+   each player taps 准备, the lobby shows who is ready, and the write
+   that makes all 4 ready starts the game (see toggleMatchReady).
+   Nobody picks a baby: the six babies are shuffled and dealt one to
+   each player, so all four are different. hostId is kept only as an
+   invisible coordinator for presence / computer-seat driving.
+   Waiters heartbeat with a top-level seen-<pid> PATCH every ~6s
+   (never clobbers the queue) and poll the queue every ~2.5s with
+   jitter + exponential backoff, so a handful of matchers cannot
+   burn the namespace's free quota. Hiding / closing the page
+   zeroes my seen stamp at once; a vanished waiter's spot expires
+   within ~14s and is pruned by whoever writes next. */
+var MATCH_NS='bbnexdo-ludo-match4-81a59018';
+var MATCH_FRESH_MS=14000;
+var MATCH_WANT=4; /* fixed: 四人匹配 only */
+var match={active:false,entering:false,forming:false,
+  nick:'',startedAt:0,timer:null,beatTimer:null,elapsedTimer:null,
+  failStreak:0,queueHere:0,handledId:'',statusOverride:''};
+function matchQueueUrl(){ return 'https://mantledb.sh/v2/'+MATCH_NS+'/queue'; }
+/* 当前正在匹配 X 人: fresh waiters in the queue right now, shown
+   under the match title whether or not I have joined yet. While I
+   am matching, my own 2s queue poll feeds the number; before
+   that (and after cancelling) a light watcher polls the same queue
+   doc every ~2s, only while this page is on screen. A failed read
+   keeps the last known number (… if never read) instead of
+   claiming nobody is waiting. */
+var matchQueueCount=null, matchCountTimer=null, matchCountFail=0;
+function renderMatchCount(){
+  var el=document.getElementById('matchCountLine');
+  if(!el) return;
+  var txt=matchQueueCount===null
+    ? '<span class="ondot"></span>当前正在匹配 … 人'
+    : '<span class="ondot"></span>当前正在匹配 <b>'+matchQueueCount+'</b> 人';
+  if(el.innerHTML!==txt) el.innerHTML=txt;
+}
+function setMatchQueueCount(n){
+  if(typeof n!=='number'||n<0) return;
+  matchQueueCount=n; renderMatchCount();
+}
+function countFreshWaiters(doc,now){
+  var seenPid={}, count=0;
+  freshWaiters(doc,now).forEach(function(w){
+    if(seenPid[w.pid]) return; /* one person, however many tabs */
+    seenPid[w.pid]=1; count++;
+  });
+  return count;
+}
+async function refreshMatchQueueCount(){
+  try{
+    var doc=await getMatchQueue();
+    matchCountFail=0;
+    setMatchQueueCount(countFreshWaiters(doc,Date.now()));
+  }catch(e){ matchCountFail++; renderMatchCount(); }
+}
+function stopMatchCountWatch(){
+  if(matchCountTimer) clearTimeout(matchCountTimer);
+  matchCountTimer=null;
+}
+function startMatchCountWatch(){
+  renderMatchCount();
+  stopMatchCountWatch();
+  var tick=async function(){
+    matchCountTimer=null;
+    if(homeMode!=='match') return;
+    var homeVisible=document.getElementById('selectScreen').style.display!=='none';
+    if(!document.hidden&&homeVisible&&!match.active)
+      await refreshMatchQueueCount();
+    if(homeMode!=='match') return;
+    /* ~2s cadence: 当前正在匹配 X 人 moves by itself as people
+       join / leave the queue, no tap or refresh needed */
+    var base=matchCountFail>0
+      ? Math.min(8000,2000*Math.pow(2,matchCountFail)) : 2000;
+    matchCountTimer=setTimeout(tick,jitter(base));
+  };
+  matchCountTimer=setTimeout(tick,0);
+}
+function setMatchMsg(msg,isErr){
+  var el=document.getElementById('matchMsg');
+  el.textContent=msg||''; el.classList.toggle('err',!!isErr);
+}
+/* the six babies, shown only as the random pool — not selectable */
+(function(){
+  var row=document.getElementById('matchBabies');
+  if(!row) return;
+  CHARS.forEach(function(c){
+    var d=document.createElement('span');
+    d.className='mb'; d.style.setProperty('--tint',c.tint);
+    d.innerHTML=headImgSmall(c.id);
+    row.appendChild(d);
+  });
+})();
+function renderMatchUI(){
+  document.getElementById('matchBtn').disabled=match.active;
+  document.getElementById('matchStatus').classList.toggle('show',match.active);
+  document.getElementById('matchNickInput').disabled=match.active;
+  var cancel=document.getElementById('matchCancelBtn');
+  cancel.disabled=match.forming||match.entering;
+  cancel.textContent=(match.forming||match.entering)?'正在进大厅…':'取消匹配';
+}
+function updateMatchStatus(){
+  if(!match.active) return;
+  var line=document.getElementById('matchLine');
+  var sub=document.getElementById('matchSub');
+  if(match.statusOverride){ line.textContent=match.statusOverride; }
+  else line.textContent='正在四人匹配… 已有 '
+    +Math.min(MATCH_WANT,Math.max(1,match.queueHere))+'/'+MATCH_WANT+' 人';
+  var secs=Math.max(0,Math.round((Date.now()-match.startedAt)/1000));
+  sub.textContent='已等 '+secs+' 秒 · 凑齐自动进大厅'
+    +(match.failStreak>0?' · 连接有点慢，正在重连…':'');
+}
+async function getMatchQueue(){
+  var r=await fetchJson(matchQueueUrl(),{method:'GET',cache:'no-store'});
+  if(r.status===404) return {version:0,waiters:[],matches:[]};
+  if(!r.ok) throw httpError(r,'match-get');
+  var doc=await r.json();
+  doc.waiters=Array.isArray(doc.waiters)?doc.waiters:[];
+  doc.matches=Array.isArray(doc.matches)?doc.matches:[];
+  doc.waiters.forEach(function(w){
+    var seen=doc['seen-'+w.pid]||0;
+    w.seen=Math.max(w.at||0,seen);
+  });
+  return doc;
+}
+function freshWaiters(doc,now){
+  return (doc.waiters||[]).filter(function(w){
+    return now-(w.seen||w.at||0)<MATCH_FRESH_MS;
+  }).sort(function(a,b){ return (a.at||0)-(b.at||0); });
+}
+function pruneMatchDoc(draft,now){
+  draft.waiters=(draft.waiters||[]).filter(function(w){
+    var seen=Math.max(w.at||0,draft['seen-'+w.pid]||0);
+    if(now-seen>=MATCH_FRESH_MS) return false;
+    if(w.formingAt&&now-w.formingAt>25000){
+      delete w.formingBy; delete w.formingAt; /* stale claim released */
+    }
+    return true;
+  });
+  draft.matches=(draft.matches||[]).filter(function(m){
+    return m.at&&now-m.at<180000;
+  });
+  var waiting={};
+  draft.waiters.forEach(function(w){ waiting[w.pid]=1; });
+  Object.keys(draft).forEach(function(k){
+    if(k.indexOf('seen-')===0&&!waiting[k.slice(5)]) delete draft[k];
+  });
+}
+async function transactMatch(mutator){
+  var netFails=0;
+  for(var attempt=0;attempt<4;attempt++){
+    try{
+      var latest=await getMatchQueue();
+      var draft=JSON.parse(JSON.stringify(latest));
+      pruneMatchDoc(draft,Date.now());
+      if(mutator(draft)===false) return {ok:false,state:latest};
+      draft.version=(latest.version||0)+1;
+      draft.updatedAt=Date.now();
+      var nonce=randToken(10);
+      draft.lastWriter=nonce;
+      var r=await fetchJson(matchQueueUrl(),{method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(draft,function(k,v){
+          return k==='seen'?undefined:v;
+        })});
+      if(!r.ok) throw httpError(r,'match-put');
+      var verify=await getMatchQueue();
+      if(verify&&verify.version===draft.version
+         &&verify.lastWriter===nonce)
+        return {ok:true,state:verify};
+      if(attempt<3) await sleep(jitter(200*(attempt+1)));
+    }catch(e){
+      if(!isRetryable(e)||attempt>=3||netFails>=2) throw e;
+      netFails++;
+      await sleep(e.retryAfterMs
+        ||jitter(Math.min(6000,700*Math.pow(2,netFails-1))));
+    }
+  }
+  throw new Error('match-conflict');
+}
+async function joinMatchQueue(){
+  var me=myPlayerId();
+  return transactMatch(function(draft){
+    var now=Date.now();
+    var already=(draft.matches||[]).some(function(m){
+      return m.members.indexOf(me)>=0&&m.at>=match.startedAt-120000
+        &&m.id!==match.handledId;
+    });
+    if(already) return false; /* the poll will take me into the room */
+    draft.waiters=draft.waiters.filter(function(w){ return w.pid!==me; });
+    draft.waiters.push({pid:me,nick:match.nick,want:MATCH_WANT,at:now});
+    draft['seen-'+me]=now;
+    return true;
+  });
+}
+function stopMatchLoops(){
+  if(match.timer) clearTimeout(match.timer);
+  if(match.beatTimer) clearTimeout(match.beatTimer);
+  if(match.elapsedTimer) clearInterval(match.elapsedTimer);
+  match.timer=null; match.beatTimer=null; match.elapsedTimer=null;
+}
+function scheduleMatchPoll(delay){
+  if(match.timer) clearTimeout(match.timer);
+  match.timer=setTimeout(async function(){
+    await pollMatchOnce();
+    if(!match.active||match.entering) return;
+    var base=2000;
+    if(match.failStreak>0)
+      base=Math.min(20000,base*Math.pow(2,Math.min(match.failStreak,3)));
+    scheduleMatchPoll(jitter(base));
+  },delay);
+}
+function scheduleMatchBeat(delay){
+  if(match.beatTimer) clearTimeout(match.beatTimer);
+  match.beatTimer=setTimeout(async function(){
+    if(match.active&&!document.hidden){
+      try{
+        var body={}; body['seen-'+myPlayerId()]=Date.now();
+        await fetchJson(matchQueueUrl(),{method:'PATCH',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify(body)});
+      }catch(e){ /* the poll's backoff covers a struggling store */ }
+    }
+    if(match.active) scheduleMatchBeat(jitter(6000));
+  },delay);
+}
+async function pollMatchOnce(){
+  if(!match.active||match.entering) return;
+  try{
+    var doc=await getMatchQueue();
+    match.failStreak=0;
+    var me=myPlayerId(), now=Date.now();
+    var found=null;
+    (doc.matches||[]).forEach(function(m){
+      if(m.members.indexOf(me)>=0&&m.at>=match.startedAt-120000
+         &&m.id!==match.handledId) found=m;
+    });
+    setMatchQueueCount(countFreshWaiters(doc,now));
+    if(found){ await enterMatchedRoom(found); return; }
+    var fresh=freshWaiters(doc,now);
+    var mine=fresh.some(function(w){ return w.pid===me; });
+    if(!mine){
+      /* pruned while hidden / a write was lost: quietly rejoin */
+      await joinMatchQueue();
+      setMatchQueueCount(countFreshWaiters(doc,now)+1);
+      match.queueHere=1; updateMatchStatus();
+      return;
+    }
+    var group=fresh.filter(function(w){ return w.want===MATCH_WANT; });
+    match.queueHere=group.length;
+    if(!match.forming) match.statusOverride='';
+    updateMatchStatus();
+    if(group.length>=MATCH_WANT&&group[0].pid===me&&!match.forming)
+      await formMatch(group.slice(0,MATCH_WANT));
+  }catch(e){
+    match.failStreak++;
+    updateMatchStatus();
+  }
+}
+async function releaseMatchClaim(){
+  var me=myPlayerId();
+  try{
+    await transactMatch(function(draft){
+      var changed=false;
+      draft.waiters.forEach(function(w){
+        if(w.formingBy===me){
+          delete w.formingBy; delete w.formingAt; changed=true;
+        }
+      });
+      return changed;
+    });
+  }catch(e){}
+}
+async function formMatch(group){
+  match.forming=true; renderMatchUI();
+  match.statusOverride='凑齐啦，正在进大厅…'; updateMatchStatus();
+  var me=myPlayerId(), code='', ns='', roomState=null;
+  try{
+    var claim=await transactMatch(function(draft){
+      var now=Date.now();
+      var byPid={};
+      draft.waiters.forEach(function(w){ byPid[w.pid]=w; });
+      for(var i=0;i<group.length;i++){
+        var w=byPid[group[i].pid];
+        if(!w||w.want!==MATCH_WANT
+           ||now-Math.max(w.at||0,draft['seen-'+w.pid]||0)>=MATCH_FRESH_MS)
+          return false;
+        if(w.formingBy&&w.formingBy!==me
+           &&now-(w.formingAt||0)<25000) return false;
+      }
+      group.forEach(function(g){
+        byPid[g.pid].formingBy=me; byPid[g.pid].formingAt=now;
+      });
+      return true;
+    });
+    if(!claim.ok){ match.forming=false; renderMatchUI(); return; }
+    var count=await refreshRoomCount(true);
+    if(count!==null&&count>=ROOM_CAP){
+      await releaseMatchClaim();
+      match.forming=false; renderMatchUI();
+      match.statusOverride='房间满啦（'+count+'/'+ROOM_CAP+'），继续排队等空位…';
+      updateMatchStatus();
+      return;
+    }
+    /* babies are dealt at random: shuffle the six, one each,
+       so nobody duplicates */
+    var pool=CHARS.map(function(c){ return c.id; });
+    for(var si=pool.length-1;si>0;si--){
+      var sj=Math.floor(Math.random()*(si+1));
+      var tmp=pool[si]; pool[si]=pool[sj]; pool[sj]=tmp;
+    }
+    var seats=group.map(function(g,gi){
+      return {playerId:g.pid,nickname:g.nick,charId:pool[gi],
+        kind:'human',ready:false,lastSeen:Date.now()};
+    });
+    var chars={};
+    seats.forEach(function(s){ chars[s.playerId]=s.charId; });
+    for(var tries=0;tries<5&&!roomState;tries++){
+      code=randToken(6); ns=shardNs(code);
+      if(await getRoom(code,ns)) continue;
+      var now2=Date.now();
+      var state={version:1,roomCode:code,hostId:me,matched:true,phase:'lobby',
+        createdAt:now2,updatedAt:now2,lastWriter:randToken(10),
+        seats:seats,messages:[],game:freshGame(seats.length)};
+      await putRoom(code,state,ns);
+      var verify=await getRoom(code,ns);
+      if(verify&&verify.hostId===me) roomState=verify;
+    }
+    if(!roomState) throw new Error('match-room');
+    var matchId='m'+Date.now().toString(36)+randToken(6);
+    var fin=await transactMatch(function(draft){
+      var now3=Date.now();
+      var present=group.every(function(g){
+        return draft.waiters.some(function(w){
+          return w.pid===g.pid
+            &&now3-Math.max(w.at||0,draft['seen-'+w.pid]||0)<20000;
+        });
+      });
+      if(!present) return false; /* someone cancelled at the last moment */
+      var pids=group.map(function(g){ return g.pid; });
+      draft.waiters=draft.waiters.filter(function(w){
+        return pids.indexOf(w.pid)<0;
+      });
+      draft.matches.push({id:matchId,code:code,hostId:me,
+        members:pids,chars:chars,at:now3});
+      return true;
+    });
+    if(!fin.ok){
+      /* do not strand the others in a room nobody enters */
+      try{
+        await transactRoom(code,function(draft){
+          draft.phase='closed'; return true;
+        },{ns:ns,bestEffort:true});
+      }catch(e){}
+      await releaseMatchClaim();
+      match.forming=false; renderMatchUI();
+      match.statusOverride='有人取消啦，继续匹配…'; updateMatchStatus();
+      return;
+    }
+    match.handledId=matchId;
+    match.active=false; match.forming=false; match.statusOverride='';
+    stopMatchLoops(); renderMatchUI();
+    online.roomNs=ns;
+    SFX.launch();
+    enterRoom(code,roomState);
+    noteMatchedChar(chars[me]);
+  }catch(e){
+    await releaseMatchClaim();
+    match.forming=false; renderMatchUI();
+    match.statusOverride='网络有点慢，继续匹配…'; updateMatchStatus();
+  }
+}
+function noteMatchedChar(myCharId){
+  var text=(myCharId&&charById(myCharId))
+    ? '匹配成功！系统随机分给你 '+charById(myCharId).name
+      +'。点「准备」，4 个人都准备好就自动开局啦'
+    : '匹配成功进大厅啦！点「准备」，4 个人都准备好就自动开局啦';
+  setTimeout(function(){
+    var hint=document.getElementById('lobbyHint');
+    if(hint&&document.getElementById('lobbyScreen').style.display==='block'){
+      /* announce my baby, then hand the hint back to the ready count */
+      hint.textContent=text;
+      setTimeout(function(){
+        if(online.active&&online.state&&online.state.phase==='lobby')
+          renderLobby(online.state);
+      },3600);
+    }else say(text);
+  },350);
+}
+async function enterMatchedRoom(m){
+  if(match.entering) return;
+  match.entering=true; match.handledId=m.id;
+  match.statusOverride='匹配成功，正在进房间…';
+  renderMatchUI(); updateMatchStatus();
+  for(var i=0;i<8;i++){
+    try{
+      var found=await locateRoom(m.code);
+      var st=found.state;
+      if(st&&st.seats.some(function(x){ return x.playerId===myPlayerId(); })){
+        match.active=false; match.entering=false; match.statusOverride='';
+        stopMatchLoops(); renderMatchUI();
+        online.roomNs=found.ns;
+        SFX.launch();
+        enterRoom(m.code,st);
+        noteMatchedChar(m.chars?m.chars[myPlayerId()]:null);
+        return;
+      }
+    }catch(e){}
+    await sleep(1500);
+  }
+  match.entering=false; match.active=false; match.statusOverride='';
+  stopMatchLoops(); renderMatchUI();
+  setMatchMsg('进房间失败啦，再点一次开始匹配吧',true);
+}
+async function startMatchmaking(){
+  ac();
+  if(match.active) return;
+  var nick=document.getElementById('matchNickInput').value.trim().slice(0,8);
+  if(!nick){ setMatchMsg('先填一下你的昵称吧',true); return; }
+  storeSet('bbnexdoNickname',nick);
+  document.getElementById('nickInput').value=nick;
+  match.nick=nick;
+  match.active=true; match.entering=false; match.forming=false;
+  match.startedAt=Date.now(); match.queueHere=1; match.failStreak=0;
+  if(matchQueueCount!==null) setMatchQueueCount(matchQueueCount+1);
+  match.statusOverride='';
+  setMatchMsg('');
+  renderMatchUI(); updateMatchStatus();
+  refreshOnlineCount();
+  match.elapsedTimer=setInterval(updateMatchStatus,1000);
+  scheduleMatchBeat(jitter(6000));
+  try{ await joinMatchQueue(); }
+  catch(e){ match.failStreak++; updateMatchStatus(); }
+  if(match.active) scheduleMatchPoll(500);
+}
+function cancelMatchmaking(silent){
+  if(!match.active) return;
+  if(match.forming||match.entering){
+    if(!silent) setMatchMsg('正在进大厅，稍等一下下',true);
+    return;
+  }
+  match.active=false; match.statusOverride='';
+  stopMatchLoops(); renderMatchUI();
+  if(matchQueueCount!==null&&matchQueueCount>0)
+    setMatchQueueCount(matchQueueCount-1);
+  if(!silent) setMatchMsg('已经取消匹配啦');
+  var me=myPlayerId();
+  transactMatch(function(draft){
+    var before=draft.waiters.length;
+    draft.waiters=draft.waiters.filter(function(w){ return w.pid!==me; });
+    draft.waiters.forEach(function(w){
+      if(w.formingBy===me){ delete w.formingBy; delete w.formingAt; }
+    });
+    return draft.waiters.length!==before;
+  }).then(function(){
+    if(homeMode==='match') refreshMatchQueueCount();
+  }).catch(function(){});
+}
+function matchDropOnHide(){
+  if(!match.active) return;
+  try{
+    var body={}; body['seen-'+myPlayerId()]=0;
+    fetchJson(matchQueueUrl(),{method:'PATCH',keepalive:true,
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body)}).catch(function(){});
+  }catch(e){}
+}
+function matchResumeOnShow(){
+  if(homeMode==='match'&&!match.active) refreshMatchQueueCount();
+  if(!match.active) return;
+  scheduleMatchBeat(0);
+  scheduleMatchPoll(0);
+}
+document.getElementById('matchBtn').addEventListener('click',startMatchmaking);
+document.getElementById('matchCancelBtn').addEventListener('click',function(){
+  SFX.pop(); cancelMatchmaking(false);
+});
+
 /* ---------- new-version check (cached old page guard) ---------- */
 (function checkForNewVersion(){
   if(!/^https?:$/.test(window.location.protocol)) return;
@@ -4909,6 +5911,13 @@ renderChatMessages(true);
     restoreSingleGame();
   }
   refreshOnlineGrid();
+  var savedMatchNick=storeGet('bbnexdoNickname');
+  if(savedMatchNick) document.getElementById('matchNickInput').value=savedMatchNick;
+  /* 在线人数： heartbeat my presence right away so the home line
+     counts me, then keep it fresh; counts refresh while visible */
+  writeOnlinePresence().then(refreshOnlineCount);
+  refreshRoomCount();
+  onlinePresenceLoop();
   roomCountLoop();
 })();
 
