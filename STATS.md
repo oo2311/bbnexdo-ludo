@@ -25,7 +25,7 @@ python3 stats/count_stats.py
 
 ## 每天自动记录
 
-`.github/workflows/daily-stats.yml` 每天 23:55（Asia/Shanghai）自动跑一次上面的脚本，
+`.github/workflows/daily-stats.yml` 每天 23:59（Asia/Shanghai）自动跑一次上面的脚本，
 把新的一行提交回 `stats/stats_daily.jsonl`。不依赖 Muse 账号，换账号后照样记。
 也可以在仓库 Actions 页手动点 Run workflow 立刻记一行。
 
