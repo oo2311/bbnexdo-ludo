@@ -1221,7 +1221,7 @@ function flashHint(msg){
   var h=document.getElementById('selectHint'); h.textContent=msg;
 }
 function refreshSelect(){
-  document.getElementById('selectGrid').querySelectorAll('.card').forEach(function(card){
+  document.getElementById('charGrid').querySelectorAll('.card').forEach(function(card){
     var id=card.dataset.id, badge=card.querySelector('.badge');
     card.classList.remove('is-me','is-opp');
     if(id===myId){ card.classList.add('is-me'); badge.textContent='你'; }
