@@ -781,7 +781,7 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
       <p class="roomcount idlenote">10分钟没人操作，房间自动结束</p>
       <div class="oncard">
         <label class="onlabel" for="nickInput">你的昵称</label>
-        <input class="oninput" id="nickInput" maxlength="8" placeholder="比如：妈咪" autocomplete="off">
+        <input class="oninput" id="nickInput" maxlength="8" placeholder="比如：胖胖" autocomplete="off">
         <label class="onlabel">选你的宝宝（不能和朋友重复）</label>
         <div class="grid" id="onlineGrid"></div>
         <button class="onbtn wide" id="createRoomBtn">创建房间</button>
@@ -809,7 +809,7 @@ body.chatopen *,body.chatopen *::before,body.chatopen *::after{animation-play-st
       <p class="roomcount matchcount" id="matchCountLine"><span class="ondot"></span>当前正在匹配 … 人</p>
       <div class="oncard">
         <label class="onlabel" for="matchNickInput">你的昵称</label>
-        <input class="oninput" id="matchNickInput" maxlength="8" placeholder="比如：妈咪" autocomplete="off">
+        <input class="oninput" id="matchNickInput" maxlength="8" placeholder="比如：胖胖" autocomplete="off">
         <div class="matchinfo">
           <div class="matchbabies" id="matchBabies" aria-hidden="true"></div>
           <p>四人匹配 · 凑齐 4 人进匹配大厅<br>
@@ -1221,7 +1221,7 @@ function flashHint(msg){
   var h=document.getElementById('selectHint'); h.textContent=msg;
 }
 function refreshSelect(){
-  document.querySelectorAll('.card').forEach(function(card){
+  document.getElementById('selectGrid').querySelectorAll('.card').forEach(function(card){
     var id=card.dataset.id, badge=card.querySelector('.badge');
     card.classList.remove('is-me','is-opp');
     if(id===myId){ card.classList.add('is-me'); badge.textContent='你'; }
@@ -2668,7 +2668,7 @@ function takenCharIds(){
     });
   return taken;
 }
-function refreshOnlineGrid(){
+function refreshOnlineGrid(){document.querySelectorAll('#onlineGrid .card').forEach(function(c){c.classList.remove('is-me','is-opp');var b=c.querySelector('.badge');if(b)b.textContent='';});
   var taken=takenCharIds();
   onlineGrid.querySelectorAll('.card').forEach(function(card){
     var id=card.dataset.id,badge=card.querySelector('.badge');
