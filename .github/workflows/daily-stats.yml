@@ -1,9 +1,9 @@
 name: daily-stats
 
-# 每天 23:55 (Asia/Shanghai = 15:55 UTC) 记录累计玩家/对局/房间数到 stats/stats_daily.jsonl
+# 每天 23:59 (Asia/Shanghai = 15:55 UTC) 记录累计玩家/对局/房间数到 stats/stats_daily.jsonl
 on:
   schedule:
-    - cron: "55 15 * * *"
+    - cron: "59 15 * * *"
   workflow_dispatch:
 
 permissions:
