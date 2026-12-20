@@ -5373,7 +5373,7 @@ renderChatMessages(true);
    burn the namespace's free quota. Hiding / closing the page
    zeroes my seen stamp at once; a vanished waiter's spot expires
    within ~14s and is pruned by whoever writes next. */
-var MATCH_NS='bbnexdo-ludo-match5-81a59018';
+var MATCH_NS='bbnexdo-ludo-match'+(5+Math.floor(Date.now()/86400000)%4)+'-81a59018';
 var MATCH_FRESH_MS=14000;
 var MATCH_WANT=4; /* fixed: 四人匹配 only */
 var match={active:false,entering:false,forming:false,
@@ -5432,7 +5432,7 @@ function startMatchCountWatch(){
     /* ~2s cadence: 当前正在匹配 X 人 moves by itself as people
        join / leave the queue, no tap or refresh needed */
     var base=matchCountFail>0
-      ? Math.min(8000,2000*Math.pow(2,matchCountFail)) : 2000;
+      ? Math.min(30000,5000*Math.pow(2,matchCountFail)) : 5000;
     matchCountTimer=setTimeout(tick,jitter(base));
   };
   matchCountTimer=setTimeout(tick,0);
