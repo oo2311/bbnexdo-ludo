@@ -1045,16 +1045,18 @@ function headImgSmall(id){
 
 /* ================= audio ================= */
 var audioCtx=null, soundOn=true, musicOn=false, musicTimer=null, musicStep=0;
-/* iPhone: WebAudio alone follows the silent switch (ringer category), so SFX
-   vanished whenever the switch was off. Put the page on the media-playback
-   channel instead: navigator.audioSession (iOS 16.4+) where available, plus a
-   looping silent <audio> track, which switches older iOS to the playback
-   category the same way. The game's own sound/music toggles still rule. */
+/* iPhone audio tradeoff (妈咪拍板 2026-12-20: 不打断系统音乐优先):
+   'playback' is exclusive - it plays through the silent switch but pauses
+   the player's own music. 'ambient' mixes with their music, but the silent
+   switch mutes SFX. So: ambient by default (entering / tapping / SFX never
+   interrupt system music), and only claim 'playback' (+ the looping silent
+   <audio> track for older iOS) while the player has explicitly turned the
+   game's background music on. Turning game music off hands the channel back. */
 var silentAudio=null;
-function setPlaybackSession(){
-  try{ if(navigator.audioSession && navigator.audioSession.type!=='playback') navigator.audioSession.type='playback'; }catch(e){}
+function setAudioSessionType(type){
+  try{ if(navigator.audioSession && navigator.audioSession.type!==type) navigator.audioSession.type=type; }catch(e){}
 }
-setPlaybackSession();
+setAudioSessionType('ambient');
 function silentWavUrl(){
   var rate=8000, samples=rate/2, bytes=44+samples*2, buf=new ArrayBuffer(bytes), v=new DataView(buf);
   function str(off,s){ for(var i=0;i<s.length;i++) v.setUint8(off+i,s.charCodeAt(i)); }
@@ -1065,8 +1067,12 @@ function silentWavUrl(){
   try{ return URL.createObjectURL(new Blob([buf],{type:'audio/wav'})); }catch(e){ return ''; }
 }
 function ensureAudible(){
-  setPlaybackSession();
-  if(!soundOn && !musicOn){ if(silentAudio && !silentAudio.paused) silentAudio.pause(); return; }
+  if(!musicOn){
+    setAudioSessionType('ambient');
+    if(silentAudio && !silentAudio.paused) silentAudio.pause();
+    return;
+  }
+  setAudioSessionType('playback');
   if(!silentAudio){
     silentAudio=document.createElement('audio');
     silentAudio.setAttribute('playsinline',''); silentAudio.setAttribute('webkit-playsinline','');
