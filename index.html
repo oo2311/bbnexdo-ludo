@@ -1854,6 +1854,7 @@ function restoreSingleGame(){
   return true;
 }
 function startGame(){
+  countGame('single');
   gameToken++;
   var slotOrder=[3,0,1,2]; /* human bottom-left, opponents clockwise */
   players=[{charId:myId,isHuman:true,isMine:true,isAI:false,nickname:'',seatIndex:0,slot:slotOrder[0],pieces:[-1,-1,-1,-1],mood:'normal',say:''}];
@@ -2908,6 +2909,21 @@ function countPlayerOnce(){
       .catch(function(){});
   }catch(e){}
 }
+/* cumulative games started, same secret-keeping as above: one entry
+   per game, sharded over 128 namespaces (100-entry limit each), mode
+   only, nothing shown in the UI. Counted once per game: single-player
+   locally, room games by the host who starts them, matched games by
+   whoever presses the last 准备. Total = sum of g- entries. */
+var GAMES_SHARDS=128;
+function countGame(mode){
+  try{
+    var key='g-'+Date.now().toString(36)+randToken(10).toLowerCase();
+    var ns='bbnexdo-ludo-games1-81a59018-s'+(hashCode(key,555)%GAMES_SHARDS);
+    fetchJson('https://mantledb.sh/v2/'+ns+'/'+key,
+      {method:'POST',headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({t:Date.now(),m:mode})}).catch(function(){});
+  }catch(e){}
+}
 var onlineBeatTimer=null, onlineBeatFail=0, onlinePresenceOn=false;
 async function writeOnlinePresence(){
   if(document.hidden) return;
@@ -3824,7 +3840,10 @@ async function toggleMatchReady(){
       }
       return true;
     });
-    if(res.state) handleOnlineState(res.state);
+    if(res.state){
+      if(target&&res.state.phase==='playing') countGame('match');
+      handleOnlineState(res.state);
+    }
   }catch(e){
     document.getElementById('lobbyHint').textContent='网络不太好，再点一次准备吧';
   }finally{
@@ -3851,7 +3870,10 @@ document.getElementById('lobbyStartBtn').addEventListener('click',async function
       pushEvent(draft,{type:'start',seat:0,log:draft.game.log});
       return true;
     });
-    if(res.state) handleOnlineState(res.state);
+    if(res.state){
+      if(res.state.phase==='playing') countGame('room');
+      handleOnlineState(res.state);
+    }
   }catch(e){ setOnlineStatus('网络不太好，再试一次'); }
 });
 /* rematch after a win, or back to lobby mid-game. Normal rooms: host
@@ -3904,7 +3926,10 @@ async function onlineRestartOrLobby(){
       }else return false;
       return true;
     });
-    if(res.state) handleOnlineState(res.state);
+    if(res.state){
+      if(!matched&&st.phase==='finished'&&res.state.phase==='playing') countGame('room');
+      handleOnlineState(res.state);
+    }
     else{ rb.disabled=false; rb.textContent=label; if(wb) wb.disabled=false; }
   }catch(e){
     rb.disabled=false; rb.textContent=label; if(wb) wb.disabled=false;
